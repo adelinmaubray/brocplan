@@ -1,4 +1,8 @@
+import 'package:brocplan_flutter/views/contact.dart';
+import 'package:brocplan_flutter/views/map.dart';
+import 'package:brocplan_flutter/views/webview.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class BrocplanApp extends StatefulWidget {
   const BrocplanApp({Key? key}) : super(key: key);
@@ -11,30 +15,9 @@ class BrocplanAppState extends State<BrocplanApp> {
   int selectedIndex = 0;
 
   static const List<Widget> pages = <Widget>[
-    Center(
-      child: Icon(
-        Icons.call,
-        size: 150,
-      ),
-    ),
-    Center(
-      child: Icon(
-        Icons.camera,
-        size: 150,
-      ),
-    ),
-    Center(
-      child: Padding(
-        padding: EdgeInsets.all(16.0),
-        child: TextField(
-          style: TextStyle(fontSize: 50),
-          decoration: InputDecoration(
-            labelText: 'Find contact',
-            labelStyle: TextStyle(fontWeight: FontWeight.bold),
-          ),
-        ),
-      ),
-    ),
+    MapWidget(),
+    WebviewWidget(),
+    ContactWidget(),
   ];
 
   void _onItemTapped(int index) {
@@ -47,7 +30,16 @@ class BrocplanAppState extends State<BrocplanApp> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Brocplan'),
+        title: const Text(
+          'Brocplan',
+          style: TextStyle(fontWeight: FontWeight.w600, color: Colors.white),
+        ),
+        backgroundColor: Colors.amber,
+        systemOverlayStyle: const SystemUiOverlayStyle(
+          statusBarColor: Colors.black,
+          statusBarIconBrightness: Brightness.light, // Android
+          statusBarBrightness: Brightness.light, // iOS
+        ),
       ),
       body: IndexedStack(
         index: selectedIndex,
