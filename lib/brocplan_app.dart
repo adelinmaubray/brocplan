@@ -13,6 +13,8 @@ class BrocplanApp extends StatefulWidget {
 
 class BrocplanAppState extends State<BrocplanApp> {
   int selectedIndex = 0;
+  String appBarTitle = 'Map';
+  bool displayAppBar = true;
 
   static const List<Widget> pages = <Widget>[
     MapWidget(),
@@ -23,24 +25,41 @@ class BrocplanAppState extends State<BrocplanApp> {
   void _onItemTapped(int index) {
     setState(() {
       selectedIndex = index;
+      switch (index) {
+        case 0:
+          appBarTitle = 'Map';
+          displayAppBar = true;
+          break;
+        case 1:
+          displayAppBar = false;
+          break;
+        case 2:
+          appBarTitle = 'Contact';
+          displayAppBar = true;
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Brocplan',
-          style: TextStyle(fontWeight: FontWeight.w600, color: Colors.white),
-        ),
-        backgroundColor: Colors.amber,
-        systemOverlayStyle: const SystemUiOverlayStyle(
-          statusBarColor: Colors.black,
-          statusBarIconBrightness: Brightness.light, // Android
-          statusBarBrightness: Brightness.light, // iOS
-        ),
-      ),
+      appBar: displayAppBar
+          ? AppBar(
+              title: Text(
+                appBarTitle,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+              backgroundColor: Colors.amber,
+              systemOverlayStyle: const SystemUiOverlayStyle(
+                statusBarColor: Colors.black,
+                statusBarIconBrightness: Brightness.light, // Android
+                statusBarBrightness: Brightness.light, // iOS
+              ),
+            )
+          : null,
       body: IndexedStack(
         index: selectedIndex,
         children: pages,
