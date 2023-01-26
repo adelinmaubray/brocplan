@@ -1,3 +1,4 @@
+import 'package:brocplan_flutter/colors/colors.dart';
 import 'package:flutter/material.dart';
 
 import 'brocplan_app.dart';
@@ -15,11 +16,11 @@ class Brocplan extends StatelessWidget {
       title: 'Brocplan',
       theme: ThemeData(
         useMaterial3: true,
-        backgroundColor: const Color.fromRGBO(252, 245, 222, 1),
-        primaryColor: Colors.amber,
+        backgroundColor: BrocplanColor.light,
+        primaryColor: BrocplanColor.primary,
         // primaryColorDark: const Color.fromRGBO(136, 92, 26, 1),
-        primaryColorDark: Colors.brown,
-        primaryColorLight: const Color.fromRGBO(252, 245, 222, 1),
+        primaryColorDark: BrocplanColor.secondary,
+        primaryColorLight: BrocplanColor.light,
         fontFamily: 'BalooChettan2',
         // colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrange),
       ),

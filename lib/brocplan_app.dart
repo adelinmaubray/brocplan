@@ -1,6 +1,7 @@
-import 'package:brocplan_flutter/views/contact.dart';
-import 'package:brocplan_flutter/views/map.dart';
-import 'package:brocplan_flutter/views/webview.dart';
+import 'package:brocplan_flutter/colors/colors.dart';
+import 'package:brocplan_flutter/widgets/contact.dart';
+import 'package:brocplan_flutter/widgets/map.dart';
+import 'package:brocplan_flutter/widgets/webview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -36,6 +37,9 @@ class BrocplanAppState extends State<BrocplanApp> {
         case 2:
           appBarTitle = 'Contact';
           displayAppBar = true;
+          break;
+        default:
+          throw UnimplementedError('No Widget for $index');
       }
     });
   }
@@ -45,14 +49,14 @@ class BrocplanAppState extends State<BrocplanApp> {
     return Scaffold(
       appBar: displayAppBar
           ? AppBar(
-              title: Text(
+        title: Text(
                 appBarTitle,
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
                 ),
               ),
-              backgroundColor: Colors.amber,
+              backgroundColor: BrocplanColor.primary,
               systemOverlayStyle: const SystemUiOverlayStyle(
                 statusBarColor: Colors.black,
                 statusBarIconBrightness: Brightness.light, // Android
@@ -75,17 +79,17 @@ class BrocplanAppState extends State<BrocplanApp> {
           BottomNavigationBarItem(
             icon: Icon(Icons.map),
             label: 'Map',
-            backgroundColor: Colors.amber,
+            backgroundColor: BrocplanColor.primary,
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.web),
             label: 'Website',
-            backgroundColor: Colors.amber,
+            backgroundColor: BrocplanColor.primary,
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.phone_in_talk),
             label: 'Contact',
-            backgroundColor: Colors.amber,
+            backgroundColor: BrocplanColor.primary,
           ),
         ],
       ),
