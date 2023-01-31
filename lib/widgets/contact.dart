@@ -1,15 +1,169 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:mailto/mailto.dart';
+import 'package:map_launcher/map_launcher.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:url_launcher/url_launcher_string.dart';
+
+import '../colors/colors.dart';
 
 class ContactWidget extends StatelessWidget {
   const ContactWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Icon(
-        Icons.call,
-        size: 150,
+    mailTo() async {
+      final mailto = Mailto(
+        to: ['brocante@maubray.be'],
+        subject: 'Demande d\'informations',
+      );
+      if (!await launchUrlString(mailto.toString())) {
+        openSnackBar(context, 'Impossible de créer un nouveau mail');
+      }
+    }
+
+    phoneTo() async {
+      if (!await launchUrlString('tel:+32 494 47 66 55')) {
+        openSnackBar(context, 'Impossible de composer le numéro de téléphone');
+      }
+    }
+
+    mapTo() async {
+      final coords = Coords(50.551497, 3.502374);
+      const title = "Maubray";
+      const zoom = 15;
+      final availableMaps = await MapLauncher.installedMaps;
+
+      showModalBottomSheet(
+        context: context,
+        builder: (context) {
+          return SafeArea(
+            child: SingleChildScrollView(
+              child: Wrap(
+                children: [
+                  for (var map in availableMaps)
+                    ListTile(
+                      onTap: () => map.showMarker(
+                        coords: coords,
+                        title: title,
+                        zoom: zoom,
+                      ),
+                      title: Text(map.mapName),
+                      leading: SvgPicture.asset(
+                        map.icon,
+                        height: 30,
+                        width: 30,
+                      ),
+                    )
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    webTo() async {
+      if (!await launchUrl(Uri.https('brocante.maubray.be', '/contact.html'),
+          mode: LaunchMode.externalApplication)) {
+        openSnackBar(context, 'Impossible d\'ouvrir le site web');
+      }
+    }
+
+    launchInstagram() async {
+      try {
+        const nativeUrl = "instagram://user?username=brocantedumarais";
+        await launchUrlString(
+          nativeUrl,
+          mode: LaunchMode.externalNonBrowserApplication,
+        );
+      } catch (e) {
+        if (await launchUrl(
+          Uri.https('www.instagram.com', '/brocantedumarais'),
+          mode: LaunchMode.externalApplication,
+        )) {
+          openSnackBar(context, 'Impossible d\'ouvrir Instagram');
+        }
+      }
+    }
+
+    launchFacebook() async {
+      try {
+        const nativeUrl = "fb://page/1773378096230772";
+        await launchUrlString(
+          nativeUrl,
+          mode: LaunchMode.externalNonBrowserApplication,
+        );
+      } catch (e) {
+        if (await launchUrl(
+          Uri.https('www.facebook.com', '/brocantedumarais'),
+          mode: LaunchMode.externalApplication,
+        )) {
+          openSnackBar(context, 'Impossible d\'ouvrir Facebook');
+        }
+      }
+    }
+
+    return LayoutBuilder(builder: (context, constraints) {
+      return Container(
+        color: BrocplanColor.light,
+        child: Center(
+          child: GridView.count(
+            primary: false,
+            shrinkWrap: true,
+            crossAxisCount: 2,
+            childAspectRatio: 1 / 1,
+            children: [
+              getIconButton(constraints, Icons.email_outlined, mailTo),
+              getIconButton(constraints, Icons.phone_in_talk, phoneTo),
+              getIconButton(constraints, Icons.pin_drop_outlined, mapTo),
+              getIconButton(constraints, Icons.web, webTo),
+              getIconButton(
+                constraints,
+                FontAwesomeIcons.instagram,
+                launchInstagram,
+              ),
+              getIconButton(
+                constraints,
+                FontAwesomeIcons.facebookF,
+                launchFacebook,
+              ),
+            ],
+          ),
+        ),
+      );
+    });
+  }
+
+  getIconButton(
+    BoxConstraints constraints,
+    IconData icon,
+    Function() onPressedAction,
+  ) {
+    return Container(
+      padding: EdgeInsets.all(constraints.maxWidth / 20),
+      child: OutlinedButton(
+        onPressed: onPressedAction,
+        style: OutlinedButton.styleFrom(
+          side: const BorderSide(
+            width: 8,
+            color: BrocplanColor.primaryDark,
+          ),
+          foregroundColor: BrocplanColor.primaryDark,
+        ),
+        child: Icon(
+          icon,
+          size: constraints.biggest.width / 3.8,
+        ),
       ),
     );
+  }
+
+  openSnackBar(BuildContext context, String text) {
+    final snackBar = SnackBar(
+      content: Text(text),
+    );
+    ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }
 }

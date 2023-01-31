@@ -18,11 +18,9 @@ class Brocplan extends StatelessWidget {
         useMaterial3: true,
         backgroundColor: BrocplanColor.light,
         primaryColor: BrocplanColor.primary,
-        // primaryColorDark: const Color.fromRGBO(136, 92, 26, 1),
         primaryColorDark: BrocplanColor.secondary,
         primaryColorLight: BrocplanColor.light,
         fontFamily: 'BalooChettan2',
-        // colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrange),
       ),
       home: const BrocplanApp(),
     );

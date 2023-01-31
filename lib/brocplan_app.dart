@@ -83,11 +83,11 @@ class BrocplanAppState extends State<BrocplanApp> {
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.web),
-            label: 'Website',
+            label: 'Booking',
             backgroundColor: BrocplanColor.primary,
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.phone_in_talk),
+            icon: Icon(Icons.info_outline),
             label: 'Contact',
             backgroundColor: BrocplanColor.primary,
           ),
