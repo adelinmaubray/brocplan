@@ -58,6 +58,9 @@
         <string>tomtomgo</string>
         <string>instagram</string>
     </array>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+    </array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

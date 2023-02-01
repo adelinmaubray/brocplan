@@ -1,5 +1,6 @@
 import 'package:brocplan_flutter/colors/colors.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'brocplan_app.dart';
 
@@ -12,6 +13,10 @@ class Brocplan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+    ]);
+
     return MaterialApp(
       title: 'Brocplan',
       theme: ThemeData(
