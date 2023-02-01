@@ -136,7 +136,7 @@ class ContactWidget extends StatelessWidget {
     });
   }
 
-  getIconButton(
+  static getIconButton(
     BoxConstraints constraints,
     IconData icon,
     Function() onPressedAction,
@@ -160,7 +160,7 @@ class ContactWidget extends StatelessWidget {
     );
   }
 
-  openSnackBar(BuildContext context, String text) {
+  static openSnackBar(BuildContext context, String text) {
     final snackBar = SnackBar(
       content: Text(text),
     );
