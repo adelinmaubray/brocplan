@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 import '../colors/colors.dart';
+import '../utils/snackbar_utils.dart';
 
 class ContactWidget extends StatelessWidget {
   const ContactWidget({super.key});
@@ -19,13 +20,15 @@ class ContactWidget extends StatelessWidget {
         subject: 'Demande d\'informations',
       );
       if (!await launchUrlString(mailto.toString())) {
-        openSnackBar(context, 'Impossible de créer un nouveau mail');
+        SnackBarUtils.openSimpleSnackBar(
+            context, 'Impossible de créer un nouveau mail');
       }
     }
 
     phoneTo() async {
       if (!await launchUrlString('tel:+32 494 47 66 55')) {
-        openSnackBar(context, 'Impossible de composer le numéro de téléphone');
+        SnackBarUtils.openSimpleSnackBar(
+            context, 'Impossible de composer le numéro de téléphone');
       }
     }
 
@@ -67,7 +70,8 @@ class ContactWidget extends StatelessWidget {
     webTo() async {
       if (!await launchUrl(Uri.https('brocante.maubray.be', '/contact.html'),
           mode: LaunchMode.externalApplication)) {
-        openSnackBar(context, 'Impossible d\'ouvrir le site web');
+        SnackBarUtils.openSimpleSnackBar(
+            context, 'Impossible d\'ouvrir le site web');
       }
     }
 
@@ -83,7 +87,8 @@ class ContactWidget extends StatelessWidget {
           Uri.https('www.instagram.com', '/brocantedumarais'),
           mode: LaunchMode.externalApplication,
         )) {
-          openSnackBar(context, 'Impossible d\'ouvrir Instagram');
+          SnackBarUtils.openSimpleSnackBar(
+              context, 'Impossible d\'ouvrir Instagram');
         }
       }
     }
@@ -100,7 +105,8 @@ class ContactWidget extends StatelessWidget {
           Uri.https('www.facebook.com', '/brocantedumarais'),
           mode: LaunchMode.externalApplication,
         )) {
-          openSnackBar(context, 'Impossible d\'ouvrir Facebook');
+          SnackBarUtils.openSimpleSnackBar(
+              context, 'Impossible d\'ouvrir Facebook');
         }
       }
     }
@@ -158,12 +164,5 @@ class ContactWidget extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  static openSnackBar(BuildContext context, String text) {
-    final snackBar = SnackBar(
-      content: Text(text),
-    );
-    ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }
 }
