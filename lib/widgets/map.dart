@@ -4,7 +4,11 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class MapWidget extends StatefulWidget {
-  const MapWidget({super.key});
+  final MapType mapType;
+  final Set<Marker> markers;
+
+  MapWidget({Key? key, required this.mapType, required this.markers})
+      : super(key: key);
 
   @override
   State<StatefulWidget> createState() => _MapState();
@@ -53,6 +57,7 @@ class _MapState extends State<MapWidget> {
   @override
   Widget build(BuildContext context) {
     _askForLocationPermission();
+    print('map built');
 
     return GoogleMap(
       onMapCreated: _onMapCreated,
@@ -60,6 +65,8 @@ class _MapState extends State<MapWidget> {
         target: LatLng(50.551200, 3.499936),
         zoom: 15.0,
       ),
+      mapType: widget.mapType,
+      markers: widget.markers,
       myLocationEnabled: _locationPermissionStatus.isGranted,
       myLocationButtonEnabled: _locationPermissionStatus.isGranted,
     );
