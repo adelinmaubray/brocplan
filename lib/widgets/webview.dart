@@ -1,4 +1,4 @@
-import 'package:brocplan_flutter/colors/colors.dart';
+import 'package:brocplan_flutter/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 

@@ -1,4 +1,4 @@
-import 'package:brocplan_flutter/colors/colors.dart';
+import 'package:brocplan_flutter/constants/colors.dart';
 import 'package:brocplan_flutter/utils/divider_utils.dart';
 import 'package:brocplan_flutter/utils/list_tite_utils.dart';
 import 'package:brocplan_flutter/widgets/contact.dart';
@@ -27,7 +27,7 @@ class BrocplanAppState extends State<BrocplanApp> {
     List<Widget> pages = <Widget>[
       MapWidget(mapType: mapType, markers: markers),
       const WebviewWidget(),
-      const ContactWidget(),
+      ContactWidget(),
     ];
 
     print('build app');
@@ -105,13 +105,13 @@ class BrocplanAppState extends State<BrocplanApp> {
                     text: 'Roadmap',
                     icon: Icons.map_rounded,
                     isSelected: mapType == MapType.normal,
-                    onTapFunction: _setRoadMap,
+                    onTapFunction: () =>_setMapType(MapType.normal),
                   ),
                   ListTileUtils.getDrawerListTile(
                     text: 'Satellite',
                     icon: Icons.satellite_rounded,
                     isSelected: mapType == MapType.satellite,
-                    onTapFunction: _setSatellite,
+                    onTapFunction: () => _setMapType(MapType.satellite),
                   ),
                   ListTileUtils.getDrawerListTile(
                     text: 'List',
@@ -209,15 +209,9 @@ class BrocplanAppState extends State<BrocplanApp> {
     });
   }
 
-  _setRoadMap() {
+  _setMapType(MapType newMapType) {
     setState(() {
-      mapType = MapType.normal;
-    });
-  }
-
-  _setSatellite() {
-    setState(() {
-      mapType = MapType.satellite;
+      mapType = newMapType;
     });
   }
 
