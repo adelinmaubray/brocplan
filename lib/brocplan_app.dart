@@ -25,13 +25,11 @@ class BrocplanAppState extends State<BrocplanApp> {
   @override
   Widget build(BuildContext context) {
     List<Widget> pages = <Widget>[
-      MapWidget(mapType: mapType, markers: markers),
+      MapWidget(mapType: mapType, customMarkers: markers),
       const WebviewWidget(),
       ContactWidget(),
     ];
 
-    print('build app');
-    print('mapstyle: $mapType');
     return Scaffold(
       appBar: displayAppBar
           ? AppBar(

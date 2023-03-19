@@ -1,13 +1,25 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:brocplan_flutter/layer/utils/layer_utils.dart';
+import 'package:brocplan_flutter/utils/file_utils.dart';
 import 'package:brocplan_flutter/utils/snackbar_utils.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_archive/flutter_archive.dart';
+import 'package:ftpconnect/ftpconnect.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:xml/xml.dart';
+
+import '../constants/ftp.dart';
+import '../layer/layer.dart';
 
 class MapWidget extends StatefulWidget {
   final MapType mapType;
-  final Set<Marker> markers;
+  final Set<Marker> customMarkers;
 
-  MapWidget({Key? key, required this.mapType, required this.markers})
+  MapWidget({Key? key, required this.mapType, required this.customMarkers})
       : super(key: key);
 
   @override
@@ -18,9 +30,94 @@ class _MapState extends State<MapWidget> {
   PermissionStatus _locationPermissionStatus = PermissionStatus.denied;
 
   late GoogleMapController mapController;
+  late SnackBarUtils snackBarUtils;
+  late Set<Marker> kmzMarkers;
+  late String mapStyle;
+
+  @override
+  void initState() {
+    super.initState();
+    getKmzFiles();
+    setMapStyle();
+  }
+
+  getKmzFiles() async {
+    // Get the file name in the assets
+    final Map<String, dynamic> manifestMap =
+        jsonDecode(await rootBundle.loadString('AssetManifest.json'));
+
+    // Get only kmz layer files
+    final List<String> assetsKmzFilesName = manifestMap.keys
+        .where((String key) => key.contains('layer_'))
+        .where((String key) => key.endsWith('.kmz'))
+        .map((filePath) => filePath.split('/').last)
+        .toList();
+
+    // Establish connection to FTP
+    final FTPConnect ftpClient = FTPConnect(
+      BrocplanFtp.server,
+      user: BrocplanFtp.user,
+      pass: BrocplanFtp.password,
+    );
+
+    // Local path of application storage
+    final String localPath = await FileUtils.appLocalPath();
+
+    await ftpClient.connect();
+    await ftpClient.downloadDirectory('/', Directory(localPath));
+
+    Map<String, Layer> layers = {};
+
+    for (String layerFileName in assetsKmzFilesName) {
+      final File kmzFile = File("$localPath/$layerFileName");
+
+      // Unzip the KMZ file
+      final String layerName = layerFileName.split('.').first;
+      final Directory kmlDirectory = Directory("$localPath/$layerName");
+
+      await ZipFile.extractToDirectory(
+        zipFile: kmzFile,
+        destinationDir: kmlDirectory,
+      );
+
+      // Get the KML file
+      final String kmlDirectoryPath = kmlDirectory.path;
+      final File kmlFile = File('$kmlDirectoryPath/doc.kml');
+      final XmlDocument kmlDocument =
+          XmlDocument.parse(kmlFile.readAsStringSync());
+
+      layers[layerName] = LayerUtils.kmlToLayer(kmlDocument, kmlDirectoryPath);
+    }
+
+    await ftpClient.disconnect();
+    print(layers.length);
+  }
+
+  setMapStyle() async {
+    mapStyle = await rootBundle.loadString('assets/layers/map_style.txt');
+  }
 
   void _onMapCreated(GoogleMapController controller) {
     mapController = controller;
+    mapController.setMapStyle(mapStyle);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    snackBarUtils = SnackBarUtils(context);
+    _askForLocationPermission();
+
+    return GoogleMap(
+      onMapCreated: _onMapCreated,
+      initialCameraPosition: const CameraPosition(
+        target: LatLng(50.551200, 3.499936),
+        zoom: 15.0,
+      ),
+      mapType: widget.mapType,
+      // markers: kmzMarkers,
+      myLocationEnabled: _locationPermissionStatus.isGranted,
+      myLocationButtonEnabled: _locationPermissionStatus.isGranted,
+    );
   }
 
   void _askForLocationPermission() async {
@@ -39,37 +136,17 @@ class _MapState extends State<MapWidget> {
           _updateStatus(locationStatus);
         } else {
           // The permission has not been granted)
-          SnackBarUtils.openSnackBarOpenSettings(
-            context,
+          snackBarUtils.openSnackBarOpenSettings(
             'Veuillez autoriser la localisation afin de profiter de toutes les fonctionnalités',
           );
         }
       }
     } else {
       // Location disable on the device
-      SnackBarUtils.openLongSnackBar(
-        context,
+      snackBarUtils.openLongSnackBar(
         'Veuillez activer la localisation !',
       );
     }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    _askForLocationPermission();
-    print('map built');
-
-    return GoogleMap(
-      onMapCreated: _onMapCreated,
-      initialCameraPosition: const CameraPosition(
-        target: LatLng(50.551200, 3.499936),
-        zoom: 15.0,
-      ),
-      mapType: widget.mapType,
-      markers: widget.markers,
-      myLocationEnabled: _locationPermissionStatus.isGranted,
-      myLocationButtonEnabled: _locationPermissionStatus.isGranted,
-    );
   }
 
   void _updateStatus(PermissionStatus status) {
