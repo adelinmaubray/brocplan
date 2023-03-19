@@ -31,7 +31,8 @@ class _MapState extends State<MapWidget> {
 
   late GoogleMapController mapController;
   late SnackBarUtils snackBarUtils;
-  late Set<Marker> kmzMarkers;
+  late Set<Marker> markers = {};
+  late Map<String, Layer> layers = {};
   late String mapStyle;
 
   @override
@@ -66,7 +67,7 @@ class _MapState extends State<MapWidget> {
     await ftpClient.connect();
     await ftpClient.downloadDirectory('/', Directory(localPath));
 
-    Map<String, Layer> layers = {};
+    final Set<Marker> markersFromServer = {};
 
     for (String layerFileName in assetsKmzFilesName) {
       final File kmzFile = File("$localPath/$layerFileName");
@@ -86,11 +87,15 @@ class _MapState extends State<MapWidget> {
       final XmlDocument kmlDocument =
           XmlDocument.parse(kmlFile.readAsStringSync());
 
-      layers[layerName] = LayerUtils.kmlToLayer(kmlDocument, kmlDirectoryPath);
+      final Layer layer = LayerUtils.kmlToLayer(kmlDocument, kmlDirectoryPath);
+      layers[layerName] = layer;
+      markersFromServer.addAll(await LayerUtils.layerToMarkers(layer));
     }
 
     await ftpClient.disconnect();
-    print(layers.length);
+    setState(() {
+      markers = markersFromServer;
+    });
   }
 
   setMapStyle() async {
@@ -104,6 +109,7 @@ class _MapState extends State<MapWidget> {
 
   @override
   Widget build(BuildContext context) {
+    print('map built');
     snackBarUtils = SnackBarUtils(context);
     _askForLocationPermission();
 
@@ -114,9 +120,10 @@ class _MapState extends State<MapWidget> {
         zoom: 15.0,
       ),
       mapType: widget.mapType,
-      // markers: kmzMarkers,
+      markers: markers,
       myLocationEnabled: _locationPermissionStatus.isGranted,
       myLocationButtonEnabled: _locationPermissionStatus.isGranted,
+      mapToolbarEnabled: false,
     );
   }
 
