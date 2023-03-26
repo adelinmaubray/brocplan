@@ -1,13 +1,34 @@
 import 'dart:io';
 
 import 'package:brocplan_flutter/layer/placemark.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter_archive/flutter_archive.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:uuid/uuid.dart';
 import 'package:xml/xml.dart';
 
 import '../layer.dart';
 
 class LayerUtils {
+
+  static Future<Layer> extractOneLayerFromKmzFile(String localPath, String layerName, File kmzFile) async {
+
+    // Unzip the KMZ file
+    final Directory kmlDirectory = Directory("$localPath/$layerName");
+
+    await ZipFile.extractToDirectory(
+      zipFile: kmzFile,
+      destinationDir: kmlDirectory,
+    );
+
+    // Get the KML file
+    final String kmlDirectoryPath = kmlDirectory.path;
+    final File kmlFile = File('$kmlDirectoryPath/doc.kml');
+    final XmlDocument kmlDocument =
+    XmlDocument.parse(kmlFile.readAsStringSync());
+
+    return LayerUtils.kmlToLayer(kmlDocument, kmlDirectoryPath);
+  }
+
   static kmlToLayer(XmlDocument kml, String kmlDirectoryPath) {
     final documentTag = kml.findAllElements('Document').first;
 
@@ -63,18 +84,22 @@ class LayerUtils {
   }
 
   static Future<Set<Marker>> layerToMarkers(Layer layer) async {
+    if (!layer.display) {
+      return {};
+    }
+
     final Set<Marker> markers = {};
     for (PlaceMark placeMark in layer.placeMarks) {
       markers.add(Marker(
-        markerId: MarkerId('${layer.name}-${placeMark.name}'),
-        infoWindow: InfoWindow(
-          title: placeMark.name,
-          snippet: placeMark.description,
-        ),
-        position: placeMark.position,
-        icon: BitmapDescriptor.fromBytes(
-            (await rootBundle.load(placeMark.icon.path)).buffer.asUint8List()),
-      ));
+          markerId:
+              MarkerId('${layer.name}-${placeMark.name}-${const Uuid().v4()}'),
+          infoWindow: InfoWindow(
+            title: placeMark.name,
+            snippet: placeMark.description,
+          ),
+          position: placeMark.position,
+          icon:
+              BitmapDescriptor.fromBytes(await placeMark.icon.readAsBytes())));
     }
 
     return markers;

@@ -1,5 +1,10 @@
+import 'dart:io';
+
 import 'package:brocplan_flutter/constants/colors.dart';
+import 'package:brocplan_flutter/layer/layer.dart';
 import 'package:brocplan_flutter/utils/divider_utils.dart';
+import 'package:brocplan_flutter/utils/file_utils.dart';
+import 'package:brocplan_flutter/utils/ftp_utils.dart';
 import 'package:brocplan_flutter/utils/list_tite_utils.dart';
 import 'package:brocplan_flutter/widgets/contact.dart';
 import 'package:brocplan_flutter/widgets/map.dart';
@@ -7,6 +12,8 @@ import 'package:brocplan_flutter/widgets/webview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+
+import 'layer/utils/layer_utils.dart';
 
 class BrocplanApp extends StatefulWidget {
   const BrocplanApp({Key? key}) : super(key: key);
@@ -19,13 +26,21 @@ class BrocplanAppState extends State<BrocplanApp> {
   int selectedPageIndex = 0;
   String appBarTitle = 'Map';
   bool displayAppBar = true;
+
   static MapType mapType = MapType.normal;
-  static Set<Marker> markers = {};
+  static Map<String, Layer> layers = {};
+  Set<Marker> markers = {};
+
+  @override
+  void initState() {
+    super.initState();
+    getKmzFiles();
+  }
 
   @override
   Widget build(BuildContext context) {
     List<Widget> pages = <Widget>[
-      MapWidget(mapType: mapType, customMarkers: markers),
+      MapWidget(mapType: mapType, markers: markers),
       const WebviewWidget(),
       ContactWidget(),
     ];
@@ -103,13 +118,13 @@ class BrocplanAppState extends State<BrocplanApp> {
                     text: 'Roadmap',
                     icon: Icons.map_rounded,
                     isSelected: mapType == MapType.normal,
-                    onTapFunction: () =>_setMapType(MapType.normal),
+                    onTapFunction: () => setMapType(MapType.normal),
                   ),
                   ListTileUtils.getDrawerListTile(
                     text: 'Satellite',
                     icon: Icons.satellite_rounded,
                     isSelected: mapType == MapType.satellite,
-                    onTapFunction: () => _setMapType(MapType.satellite),
+                    onTapFunction: () => setMapType(MapType.satellite),
                   ),
                   ListTileUtils.getDrawerListTile(
                     text: 'List',
@@ -129,55 +144,79 @@ class BrocplanAppState extends State<BrocplanApp> {
                   ),
                   DividerUtils.getDrawerDivider(),
                   ListTileUtils.getDrawerListTile(
-                      text: 'Tent',
-                      icon: Icons.local_drink_rounded,
-                      onTapFunction: _tentLayer,
-                      isSelected: true),
+                    text: 'Tent',
+                    icon: Icons.local_drink_rounded,
+                    onTapFunction: () => layerTap('layer_chapiteaux'),
+                    isSelected: layers['layer_chapiteaux'] != null
+                        ? layers['layer_chapiteaux']!.display
+                        : false,
+                  ),
                   ListTileUtils.getDrawerListTile(
-                      text: 'Food Trucks',
-                      icon: Icons.restaurant_rounded,
-                      onTapFunction: _foodTruckLayer,
-                      isSelected: true),
+                    text: 'Food Trucks',
+                    icon: Icons.restaurant_rounded,
+                    onTapFunction: () => layerTap('layer_foodtruck'),
+                    isSelected: layers['layer_foodtruck'] != null
+                        ? layers['layer_foodtruck']!.display
+                        : false,
+                  ),
                   ListTileUtils.getDrawerListTile(
-                      text: 'Parking',
-                      icon: Icons.local_parking_rounded,
-                      onTapFunction: _parkingsLayer,
-                      isSelected: true),
+                    text: 'Parking',
+                    icon: Icons.local_parking_rounded,
+                    onTapFunction: () => layerTap('layer_parking'),
+                    isSelected: layers['layer_parking'] != null
+                        ? layers['layer_parking']!.display
+                        : false,
+                  ),
                   ListTileUtils.getDrawerListTile(
-                      text: 'Toilets',
-                      icon: Icons.family_restroom_rounded,
-                      onTapFunction: _toiletsLayers,
-                      isSelected: true),
+                    text: 'Toilets',
+                    icon: Icons.family_restroom_rounded,
+                    onTapFunction: () => layerTap('layer_toilettes'),
+                    isSelected: layers['layer_toilettes'] != null
+                        ? layers['layer_toilettes']!.display
+                        : false,
+                  ),
                   ListTileUtils.getDrawerListTile(
-                      text: 'Rescue Squad',
-                      icon: Icons.local_hospital_rounded,
-                      onTapFunction: _rescueSquadLayer,
-                      isSelected: true),
+                    text: 'Rescue Squad',
+                    icon: Icons.local_hospital_rounded,
+                    onTapFunction: () => layerTap('layer_secours'),
+                    isSelected: layers['layer_secours'] != null
+                        ? layers['layer_secours']!.display
+                        : false,
+                  ),
                   ListTileUtils.getDrawerListTile(
-                      text: 'Info',
-                      icon: Icons.info_rounded,
-                      onTapFunction: _infoLayer,
-                      isSelected: true),
+                    text: 'Info',
+                    icon: Icons.info_rounded,
+                    onTapFunction: () => layerTap('layer_info'),
+                    isSelected: layers['layer_info'] != null
+                        ? layers['layer_info']!.display
+                        : false,
+                  ),
                   ListTileUtils.getDrawerListTile(
-                      text: 'Entries',
-                      icon: Icons.exit_to_app_rounded,
-                      onTapFunction: _entriesLayer,
-                      isSelected: true),
+                    text: 'Entries',
+                    icon: Icons.exit_to_app_rounded,
+                    onTapFunction: () => layerTap('layer_entrees'),
+                    isSelected: layers['layer_entrees'] != null
+                        ? layers['layer_entrees']!.display
+                        : false,
+                  ),
                   ListTileUtils.getDrawerListTile(
-                      text: 'Activities',
-                      icon: Icons.smart_toy_rounded,
-                      onTapFunction: _activitiesSquadLayer,
-                      isSelected: true),
+                    text: 'Activities',
+                    icon: Icons.smart_toy_rounded,
+                    onTapFunction: () => layerTap('layer_activitees'),
+                    isSelected: layers['layer_activitees'] != null
+                        ? layers['layer_activitees']!.display
+                        : false,
+                  ),
                   DividerUtils.getDrawerDivider(),
                   ListTileUtils.getDrawerListTile(
                     text: 'Display all layers',
                     icon: Icons.layers_rounded,
-                    onTapFunction: _allLayers,
+                    onTapFunction: displayAllLayers,
                   ),
                   ListTileUtils.getDrawerListTile(
                     text: 'Hide all layers',
                     icon: Icons.layers_clear_rounded,
-                    onTapFunction: _clearAllLayers,
+                    onTapFunction: hideAllLayers,
                   ),
                   DividerUtils.getDrawerDivider(),
                 ],
@@ -207,7 +246,49 @@ class BrocplanAppState extends State<BrocplanApp> {
     });
   }
 
-  _setMapType(MapType newMapType) {
+  getKmzFiles() async {
+    // Get the name of the KMZ layer files
+    final List<String> assetsKmzFilesName = await FileUtils.getLayerNames();
+
+    // Local path of application storage
+    final String localPath = await FileUtils.appLocalPath();
+
+    // For each layer...
+    for (String layerFileName in assetsKmzFilesName) {
+      final layerName = layerFileName.split('.').first;
+      final File kmzFile = File("$localPath/$layerFileName");
+
+      // Check if KMZ file already exists
+      // If not, copy from assets
+      if (!kmzFile.existsSync()) {
+        final ByteData kmzFileFromAsset =
+            await rootBundle.load('assets/layers/$layerFileName');
+
+        await kmzFile.writeAsBytes(kmzFileFromAsset.buffer.asUint8List(
+          kmzFileFromAsset.offsetInBytes,
+          kmzFileFromAsset.lengthInBytes,
+        ));
+      }
+
+      // Compute the layers
+      layers[layerName] = await LayerUtils.extractOneLayerFromKmzFile(
+        localPath,
+        layerName,
+        kmzFile,
+      );
+    }
+    setMarkers();
+
+    // Download the KMZ from the server to update the existing ones
+    layers = await FtpUtils.downloadKmzFileFromServer(
+      layers,
+      localPath,
+      assetsKmzFilesName,
+    );
+    setMarkers();
+  }
+
+  setMapType(MapType newMapType) {
     setState(() {
       mapType = newMapType;
     });
@@ -231,63 +312,33 @@ class BrocplanAppState extends State<BrocplanApp> {
     });
   }
 
-  _tentLayer() {
-    setState(() {
-      print('tent');
-    });
+  layerTap(String layerName) {
+    layers[layerName]!.display = !layers[layerName]!.display;
+    setMarkers();
   }
 
-  _foodTruckLayer() {
-    setState(() {
-      print('food trucs');
-    });
+  displayAllLayers() {
+    for (Layer layer in layers.values) {
+      layer.display = true;
+    }
+    setMarkers();
   }
 
-  _parkingsLayer() {
-    setState(() {
-      print('Parkings');
-    });
+  hideAllLayers() {
+    for (Layer layer in layers.values) {
+      layer.display = false;
+    }
+    setMarkers();
   }
 
-  _toiletsLayers() {
-    setState(() {
-      print('toilets');
-    });
-  }
+  void setMarkers() async {
+    final Set<Marker> newMarkers = {};
+    for (Layer layer in layers.values) {
+      newMarkers.addAll(await LayerUtils.layerToMarkers(layer));
+    }
 
-  _rescueSquadLayer() {
     setState(() {
-      print('rescue');
-    });
-  }
-
-  _infoLayer() {
-    setState(() {
-      print('info');
-    });
-  }
-
-  _entriesLayer() {
-    setState(() {
-      print('entries');
-    });
-  }
-
-  _activitiesSquadLayer() {
-    setState(() {
-      print('activities');
-    });
-  }
-
-  _allLayers() {
-    setState(() {
-      print('all layers');
-    });
-  }
-
-  _clearAllLayers() {
-    setState(() {
-      print('clear all layers');
+      markers = newMarkers;
     });
   }
 }
