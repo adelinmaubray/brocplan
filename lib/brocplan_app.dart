@@ -13,6 +13,7 @@ import 'utils/divider_utils.dart';
 import 'utils/file_utils.dart';
 import 'utils/ftp_utils.dart';
 import 'utils/list_tite_utils.dart';
+import 'utils/snackbar_utils.dart';
 import 'widgets/contact.dart';
 import 'widgets/map.dart';
 import 'widgets/webview.dart';
@@ -28,6 +29,7 @@ class BrocplanAppState extends State<BrocplanApp> {
   int selectedPageIndex = 0;
   String appBarTitle = 'Map';
   bool displayAppBar = true;
+  late SnackBarUtils snackBarUtils;
 
   static MapType mapType = MapType.normal;
   static Map<String, Layer> layers = {};
@@ -41,6 +43,9 @@ class BrocplanAppState extends State<BrocplanApp> {
 
   @override
   Widget build(BuildContext context) {
+
+    snackBarUtils = SnackBarUtils(context);
+
     List<Widget> pages = <Widget>[
       MapWidget(mapType: mapType, markers: markers),
       const WebviewWidget(),
@@ -288,6 +293,7 @@ class BrocplanAppState extends State<BrocplanApp> {
       localPath,
       assetsKmzFilesName,
     );
+    snackBarUtils.openSimpleSnackBar('Points d\'intérêt mis à jour');
     setMarkers();
   }
 
