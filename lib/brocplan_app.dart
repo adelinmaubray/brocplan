@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:brocplan_flutter/constants/colors.dart';
+import 'package:brocplan_flutter/constants/vibration.dart';
 import 'package:brocplan_flutter/layer/layer.dart';
 import 'package:brocplan_flutter/utils/divider_utils.dart';
 import 'package:brocplan_flutter/utils/file_utils.dart';
@@ -12,6 +13,7 @@ import 'package:brocplan_flutter/widgets/webview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:vibration/vibration.dart';
 
 import 'layer/utils/layer_utils.dart';
 
@@ -74,7 +76,7 @@ class BrocplanAppState extends State<BrocplanApp> {
         unselectedItemColor: Theme.of(context).primaryColorLight,
         showUnselectedLabels: false,
         currentIndex: selectedPageIndex,
-        onTap: _onBottomNavigationBarTap,
+        onTap: onBottomNavigationBarTap,
         items: const <BottomNavigationBarItem>[
           BottomNavigationBarItem(
             icon: Icon(Icons.map_rounded),
@@ -225,7 +227,8 @@ class BrocplanAppState extends State<BrocplanApp> {
     );
   }
 
-  void _onBottomNavigationBarTap(int index) {
+  void onBottomNavigationBarTap(int index) {
+    Vibration.vibrate(duration: VibrationDuration.short);
     setState(() {
       selectedPageIndex = index;
       switch (index) {
@@ -289,6 +292,7 @@ class BrocplanAppState extends State<BrocplanApp> {
   }
 
   setMapType(MapType newMapType) {
+    Vibration.vibrate(duration: VibrationDuration.short);
     setState(() {
       mapType = newMapType;
     });
@@ -313,11 +317,13 @@ class BrocplanAppState extends State<BrocplanApp> {
   }
 
   layerTap(String layerName) {
+    Vibration.vibrate(duration: VibrationDuration.short);
     layers[layerName]!.display = !layers[layerName]!.display;
     setMarkers();
   }
 
   displayAllLayers() {
+    Vibration.vibrate(duration: VibrationDuration.short);
     for (Layer layer in layers.values) {
       layer.display = true;
     }
@@ -325,6 +331,7 @@ class BrocplanAppState extends State<BrocplanApp> {
   }
 
   hideAllLayers() {
+    Vibration.vibrate(duration: VibrationDuration.short);
     for (Layer layer in layers.values) {
       layer.display = false;
     }

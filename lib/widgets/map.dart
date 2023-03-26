@@ -39,7 +39,6 @@ class _MapState extends State<MapWidget> {
 
   @override
   Widget build(BuildContext context) {
-    print('map built');
     snackBarUtils = SnackBarUtils(context);
     _askForLocationPermission();
 
