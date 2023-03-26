@@ -1,12 +1,12 @@
 import 'dart:io';
 
-import 'package:brocplan_flutter/layer/placemark.dart';
 import 'package:flutter_archive/flutter_archive.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:uuid/uuid.dart';
 import 'package:xml/xml.dart';
 
 import '../layer.dart';
+import '../placemark.dart';
 
 class LayerUtils {
 

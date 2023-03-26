@@ -1,6 +1,7 @@
-import 'package:brocplan_flutter/constants/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+
+import '../constants/colors.dart';
 
 class WebviewWidget extends StatefulWidget {
   const WebviewWidget({super.key});

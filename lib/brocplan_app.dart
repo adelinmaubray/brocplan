@@ -1,21 +1,21 @@
 import 'dart:io';
 
-import 'package:brocplan_flutter/constants/colors.dart';
-import 'package:brocplan_flutter/constants/vibration.dart';
-import 'package:brocplan_flutter/layer/layer.dart';
-import 'package:brocplan_flutter/utils/divider_utils.dart';
-import 'package:brocplan_flutter/utils/file_utils.dart';
-import 'package:brocplan_flutter/utils/ftp_utils.dart';
-import 'package:brocplan_flutter/utils/list_tite_utils.dart';
-import 'package:brocplan_flutter/widgets/contact.dart';
-import 'package:brocplan_flutter/widgets/map.dart';
-import 'package:brocplan_flutter/widgets/webview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:vibration/vibration.dart';
 
+import 'constants/colors.dart';
+import 'constants/vibration.dart';
+import 'layer/layer.dart';
 import 'layer/utils/layer_utils.dart';
+import 'utils/divider_utils.dart';
+import 'utils/file_utils.dart';
+import 'utils/ftp_utils.dart';
+import 'utils/list_tite_utils.dart';
+import 'widgets/contact.dart';
+import 'widgets/map.dart';
+import 'widgets/webview.dart';
 
 class BrocplanApp extends StatefulWidget {
   const BrocplanApp({Key? key}) : super(key: key);
