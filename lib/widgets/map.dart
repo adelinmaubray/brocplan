@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:permission_handler/permission_handler.dart';
 
+import '../utils/location_utils.dart';
 import '../utils/snackbar_utils.dart';
 
 class MapWidget extends StatefulWidget {
@@ -17,7 +18,7 @@ class MapWidget extends StatefulWidget {
 }
 
 class _MapState extends State<MapWidget> {
-  PermissionStatus _locationPermissionStatus = PermissionStatus.denied;
+  LocationPermission locationPermissionStatus = LocationPermission.denied;
 
   late GoogleMapController mapController;
   late SnackBarUtils snackBarUtils;
@@ -41,7 +42,7 @@ class _MapState extends State<MapWidget> {
   @override
   Widget build(BuildContext context) {
     snackBarUtils = SnackBarUtils(context);
-    _askForLocationPermission();
+    LocationUtils.askForLocationPermission(snackBarUtils, updateStatus);
 
     return GoogleMap(
       onMapCreated: _onMapCreated,
@@ -51,45 +52,18 @@ class _MapState extends State<MapWidget> {
       ),
       mapType: widget.mapType,
       markers: widget.markers,
-      myLocationEnabled: _locationPermissionStatus.isGranted,
-      myLocationButtonEnabled: _locationPermissionStatus.isGranted,
+      myLocationEnabled:
+          locationPermissionStatus == LocationPermission.whileInUse,
+      myLocationButtonEnabled:
+          locationPermissionStatus == LocationPermission.whileInUse,
       mapToolbarEnabled: false,
     );
   }
 
-  void _askForLocationPermission() async {
-    if (await Permission.locationWhenInUse.serviceStatus.isEnabled) {
-      var status = await Permission.location.status;
-      _updateStatus(status);
-
-      if (status.isGranted) {
-        // Location is granted, nothing to do
-      } else if (status.isDenied) {
-        // Request for permission
-        var locationStatus = await Permission.locationWhenInUse.request();
-
-        // The permission has been granted
-        if (locationStatus.isGranted) {
-          _updateStatus(locationStatus);
-        } else {
-          // The permission has not been granted)
-          snackBarUtils.openSnackBarOpenSettings(
-            'Veuillez autoriser la localisation afin de profiter de toutes les fonctionnalités',
-          );
-        }
-      }
-    } else {
-      // Location disable on the device
-      snackBarUtils.openLongSnackBar(
-        'Veuillez activer la localisation !',
-      );
-    }
-  }
-
-  void _updateStatus(PermissionStatus status) {
-    if (status != _locationPermissionStatus) {
+  void updateStatus(LocationPermission status) {
+    if (status != locationPermissionStatus) {
       setState(() {
-        _locationPermissionStatus = status;
+        locationPermissionStatus = status;
       });
     }
   }

@@ -1,17 +1,17 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_archive/flutter_archive.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:uuid/uuid.dart';
 import 'package:xml/xml.dart';
 
-import '../layer.dart';
-import '../placemark.dart';
+import '../layer/layer.dart';
+import '../layer/placemark.dart';
 
 class LayerUtils {
-
-  static Future<Layer> extractOneLayerFromKmzFile(String localPath, String layerName, File kmzFile) async {
-
+  static Future<Layer> extractOneLayerFromKmzFile(
+      String localPath, String layerName, File kmzFile) async {
     // Unzip the KMZ file
     final Directory kmlDirectory = Directory("$localPath/$layerName");
 
@@ -24,7 +24,7 @@ class LayerUtils {
     final String kmlDirectoryPath = kmlDirectory.path;
     final File kmlFile = File('$kmlDirectoryPath/doc.kml');
     final XmlDocument kmlDocument =
-    XmlDocument.parse(kmlFile.readAsStringSync());
+        XmlDocument.parse(kmlFile.readAsStringSync());
 
     return LayerUtils.kmlToLayer(kmlDocument, kmlDirectoryPath);
   }
@@ -90,7 +90,8 @@ class LayerUtils {
 
     final Set<Marker> markers = {};
     for (PlaceMark placeMark in layer.placeMarks) {
-      markers.add(Marker(
+      markers.add(
+        Marker(
           markerId:
               MarkerId('${layer.name}-${placeMark.name}-${const Uuid().v4()}'),
           infoWindow: InfoWindow(
@@ -98,8 +99,10 @@ class LayerUtils {
             snippet: placeMark.description,
           ),
           position: placeMark.position,
-          icon:
-              BitmapDescriptor.fromBytes(await placeMark.icon.readAsBytes())));
+          icon: BitmapDescriptor.fromBytes(await placeMark.icon.readAsBytes()),
+          onTap: () => HapticFeedback.vibrate()
+        ),
+      );
     }
 
     return markers;

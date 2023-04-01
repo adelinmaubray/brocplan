@@ -48,7 +48,6 @@ dependencies:
     url_launcher: 6.1.8
     map_launcher: 2.4.0
     flutter_svg: 1.1.6
-    location: 5.0.0-dev.8
     flutter_polyline_points: 1.0.0
     permission_handler: 10.2.0
     ftpconnect: 2.0.2
@@ -57,7 +56,7 @@ dependencies:
     xml: ^6.1.0
     uuid: ^3.0.7
     connectivity_plus: ^3.0.3
-    vibration: ^1.7.6
+    geolocator: ^9.0.2
 
 dev_dependencies:
     flutter_test:

@@ -5,7 +5,7 @@ import 'package:ftpconnect/ftpconnect.dart';
 
 import '../constants/ftp.dart';
 import '../layer/layer.dart';
-import '../layer/utils/layer_utils.dart';
+import 'layer_utils.dart';
 
 class FtpUtils {
   static Future<Map<String, Layer>> downloadKmzFileFromServer(

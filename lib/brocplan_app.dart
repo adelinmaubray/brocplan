@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:uuid/uuid.dart';
 
 import 'constants/colors.dart';
 import 'layer/layer.dart';
@@ -26,16 +27,21 @@ class BrocplanApp extends StatefulWidget {
 }
 
 class BrocplanAppState extends State<BrocplanApp> {
-
   // Widgets
   int selectedPageIndex = 0;
   String appBarTitle = 'Map';
   bool displayAppBar = true;
-  late SnackBarUtils snackBarUtils;
 
-  static MapType mapType = MapType.normal;
-  static Map<String, Layer> layers = {};
+  // Maps
+  MapType mapType = MapType.normal;
+  Map<String, Layer> layers = {};
   Set<Marker> markers = {};
+  List<Marker> personalMarkers = [];
+  TextEditingController personalMarkerController = TextEditingController();
+  LocationPermission locationPermissionStatus = LocationPermission.denied;
+
+  // Utils
+  late SnackBarUtils snackBarUtils;
 
   @override
   void initState() {
@@ -45,7 +51,6 @@ class BrocplanAppState extends State<BrocplanApp> {
 
   @override
   Widget build(BuildContext context) {
-
     snackBarUtils = SnackBarUtils(context);
 
     List<Widget> pages = <Widget>[
@@ -127,13 +132,13 @@ class BrocplanAppState extends State<BrocplanApp> {
                     text: 'Roadmap',
                     icon: Icons.map_rounded,
                     isSelected: mapType == MapType.normal,
-                    onTapFunction: () => setMapType(MapType.normal),
+                    onTapFunction: () => setMapType(context, MapType.normal),
                   ),
                   ListTileUtils.getDrawerListTile(
                     text: 'Satellite',
                     icon: Icons.satellite_rounded,
                     isSelected: mapType == MapType.satellite,
-                    onTapFunction: () => setMapType(MapType.satellite),
+                    onTapFunction: () => setMapType(context, MapType.satellite),
                   ),
                   ListTileUtils.getDrawerListTile(
                     text: 'List',
@@ -144,12 +149,12 @@ class BrocplanAppState extends State<BrocplanApp> {
                   ListTileUtils.getDrawerListTile(
                     text: 'Add a marker',
                     icon: Icons.add_location_alt_rounded,
-                    onTapFunction: addMarker,
+                    onTapFunction: () => addMarker(context),
                   ),
                   ListTileUtils.getDrawerListTile(
                     text: 'Remove all makers',
                     icon: Icons.location_off_rounded,
-                    onTapFunction: _removeMarker,
+                    onTapFunction: () => removeMarkers(context),
                   ),
                   DividerUtils.getDrawerDivider(),
                   ListTileUtils.getDrawerListTile(
@@ -299,8 +304,9 @@ class BrocplanAppState extends State<BrocplanApp> {
     setMarkers();
   }
 
-  setMapType(MapType newMapType) {
+  setMapType(BuildContext context, MapType newMapType) {
     HapticFeedback.vibrate();
+    Navigator.pop(context);
     setState(() {
       mapType = newMapType;
     });
@@ -312,16 +318,70 @@ class BrocplanAppState extends State<BrocplanApp> {
     });
   }
 
-  _addMarker() {
-    setState(() {
-      print('add marker');
-    });
+  addMarker(BuildContext context) async {
+    HapticFeedback.vibrate();
+    Navigator.pop(context);
+
+    await LocationUtils.askForLocationPermission(
+      snackBarUtils,
+      updateLocationStatus,
+    );
+
+    if (locationPermissionStatus == LocationPermission.whileInUse) {
+      showDialog(
+        context: context,
+        useSafeArea: true,
+        builder: (context) => AlertDialog(
+          backgroundColor: BrocplanColor.light,
+          title: const Text(
+            'Quel est le nom de votre pin ?',
+            style: TextStyle(color: BrocplanColor.secondary),
+          ),
+          content: TextField(
+            controller: personalMarkerController,
+            autofocus: true,
+            cursorColor: BrocplanColor.secondary,
+            decoration: const InputDecoration(
+                focusedBorder: UnderlineInputBorder(
+                    borderSide: BorderSide(color: BrocplanColor.secondary))),
+          ),
+          actions: [
+            TextButton(
+              child: const Text(
+                'ANNULER',
+                style: TextStyle(color: BrocplanColor.secondary),
+              ),
+              onPressed: () {
+                HapticFeedback.vibrate();
+                Navigator.pop(context);
+                personalMarkerController.text = '';
+              },
+            ),
+            TextButton(
+              child: const Text(
+                'OK',
+                style: TextStyle(color: BrocplanColor.secondary),
+              ),
+              onPressed: () {
+                HapticFeedback.vibrate();
+                Navigator.pop(context);
+                addPersonalMarker();
+              },
+            ),
+          ],
+        ),
+      );
+    } else {
+      snackBarUtils.openSimpleSnackBar(
+          'Veuillez activer et accepter la localisation pour ajouter un point');
+    }
   }
 
-  _removeMarker() {
-    setState(() {
-      print('remove marker');
-    });
+  removeMarkers(BuildContext context) {
+    HapticFeedback.vibrate();
+    Navigator.pop(context);
+    personalMarkers = [];
+    setMarkers();
   }
 
   layerTap(String layerName) {
@@ -347,7 +407,7 @@ class BrocplanAppState extends State<BrocplanApp> {
   }
 
   void setMarkers() async {
-    final Set<Marker> newMarkers = {};
+    final Set<Marker> newMarkers = Set.from(personalMarkers);
     for (Layer layer in layers.values) {
       newMarkers.addAll(await LayerUtils.layerToMarkers(layer));
     }
@@ -355,5 +415,23 @@ class BrocplanAppState extends State<BrocplanApp> {
     setState(() {
       markers = newMarkers;
     });
+  }
+
+  addPersonalMarker() async {
+    final currentLocation = await Geolocator.getCurrentPosition();
+    personalMarkers.add(Marker(
+        markerId: MarkerId('custom-${const Uuid().v4()}'),
+        infoWindow: InfoWindow(
+          title: personalMarkerController.text,
+        ),
+        position: LatLng(currentLocation.latitude, currentLocation.longitude),
+        icon: BitmapDescriptor.defaultMarkerWithHue(46),
+        onTap: () => HapticFeedback.vibrate()));
+    setMarkers();
+    personalMarkerController.text = '';
+  }
+
+  void updateLocationStatus(LocationPermission status) {
+    locationPermissionStatus = status;
   }
 }
