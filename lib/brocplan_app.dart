@@ -1,17 +1,17 @@
 import 'dart:io';
 
+import 'package:brocplan_flutter/utils/location_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:vibration/vibration.dart';
 
 import 'constants/colors.dart';
-import 'constants/vibration.dart';
 import 'layer/layer.dart';
-import 'layer/utils/layer_utils.dart';
 import 'utils/divider_utils.dart';
 import 'utils/file_utils.dart';
 import 'utils/ftp_utils.dart';
+import 'utils/layer_utils.dart';
 import 'utils/list_tite_utils.dart';
 import 'utils/snackbar_utils.dart';
 import 'widgets/contact.dart';
@@ -26,6 +26,8 @@ class BrocplanApp extends StatefulWidget {
 }
 
 class BrocplanAppState extends State<BrocplanApp> {
+
+  // Widgets
   int selectedPageIndex = 0;
   String appBarTitle = 'Map';
   bool displayAppBar = true;
@@ -142,7 +144,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                   ListTileUtils.getDrawerListTile(
                     text: 'Add a marker',
                     icon: Icons.add_location_alt_rounded,
-                    onTapFunction: _addMarker,
+                    onTapFunction: addMarker,
                   ),
                   ListTileUtils.getDrawerListTile(
                     text: 'Remove all makers',
@@ -233,7 +235,7 @@ class BrocplanAppState extends State<BrocplanApp> {
   }
 
   void onBottomNavigationBarTap(int index) {
-    Vibration.vibrate(duration: VibrationDuration.short);
+    HapticFeedback.vibrate();
     setState(() {
       selectedPageIndex = index;
       switch (index) {
@@ -298,7 +300,7 @@ class BrocplanAppState extends State<BrocplanApp> {
   }
 
   setMapType(MapType newMapType) {
-    Vibration.vibrate(duration: VibrationDuration.short);
+    HapticFeedback.vibrate();
     setState(() {
       mapType = newMapType;
     });
@@ -323,13 +325,13 @@ class BrocplanAppState extends State<BrocplanApp> {
   }
 
   layerTap(String layerName) {
-    Vibration.vibrate(duration: VibrationDuration.short);
+    HapticFeedback.vibrate();
     layers[layerName]!.display = !layers[layerName]!.display;
     setMarkers();
   }
 
   displayAllLayers() {
-    Vibration.vibrate(duration: VibrationDuration.short);
+    HapticFeedback.vibrate();
     for (Layer layer in layers.values) {
       layer.display = true;
     }
@@ -337,7 +339,7 @@ class BrocplanAppState extends State<BrocplanApp> {
   }
 
   hideAllLayers() {
-    Vibration.vibrate(duration: VibrationDuration.short);
+    HapticFeedback.vibrate();
     for (Layer layer in layers.values) {
       layer.display = false;
     }

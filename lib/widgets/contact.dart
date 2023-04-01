@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mailto/mailto.dart';
@@ -78,6 +79,7 @@ class ContactWidget extends StatelessWidget {
   }
 
   mailTo() async {
+    HapticFeedback.vibrate();
     final mailto = Mailto(
       to: ['brocante@maubray.be'],
       subject: 'Demande d\'informations',
@@ -88,6 +90,7 @@ class ContactWidget extends StatelessWidget {
   }
 
   phoneTo() async {
+    HapticFeedback.vibrate();
     if (!await launchUrlString('tel:+32 494 47 66 55')) {
       snackBarUtils
           .openSimpleSnackBar('Impossible de composer le numéro de téléphone');
@@ -95,6 +98,7 @@ class ContactWidget extends StatelessWidget {
   }
 
   mapTo(BuildContext context) async {
+    HapticFeedback.vibrate();
     final coords = Coords(50.551497, 3.502374);
     const title = "Maubray";
     const zoom = 15;
@@ -130,6 +134,7 @@ class ContactWidget extends StatelessWidget {
   }
 
   webTo() async {
+    HapticFeedback.vibrate();
     if (!await launchUrl(Uri.https('brocante.maubray.be', '/contact.html'),
         mode: LaunchMode.externalApplication)) {
       snackBarUtils.openSimpleSnackBar('Impossible d\'ouvrir le site web');
@@ -137,6 +142,7 @@ class ContactWidget extends StatelessWidget {
   }
 
   launchInstagram() async {
+    HapticFeedback.vibrate();
     try {
       const nativeUrl = "instagram://user?username=brocantedumarais";
       await launchUrlString(
@@ -154,6 +160,7 @@ class ContactWidget extends StatelessWidget {
   }
 
   launchFacebook() async {
+    HapticFeedback.vibrate();
     try {
       const nativeUrl = "fb://page/1773378096230772";
       await launchUrlString(
