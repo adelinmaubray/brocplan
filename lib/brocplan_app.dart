@@ -5,15 +5,14 @@ import 'package:brocplan_flutter/utils/location_utils.dart';
 import 'package:brocplan_flutter/utils/marker_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import 'constants/colors.dart';
-import 'constants/ftp.dart';
 import 'layer/layer.dart';
+import 'layer/placemark.dart';
 import 'utils/divider_utils.dart';
 import 'utils/file_utils.dart';
 import 'utils/ftp_utils.dart';
@@ -42,11 +41,11 @@ class BrocplanAppState extends State<BrocplanApp> {
   Map<String, Layer> layers = {};
   Set<Marker> markers = {};
   List<Marker> personalMarkers = [];
-  List<LatLng> polylines = [];
   TextEditingController personalMarkerController = TextEditingController();
   LocationPermission locationPermissionStatus = LocationPermission.denied;
   late SharedPreferences sharedPreferences;
   final String sharedPreferenceMarkersKey = 'personal_markers';
+  final GlobalKey<MapState> mapKey = GlobalKey();
 
   // Utils
   late SnackBarUtils snackBarUtils;
@@ -62,7 +61,7 @@ class BrocplanAppState extends State<BrocplanApp> {
     snackBarUtils = SnackBarUtils(context);
 
     List<Widget> pages = <Widget>[
-      MapWidget(mapType: mapType, markers: markers, polylines: polylines),
+      MapWidget(key: mapKey, mapType: mapType, markers: markers),
       const WebviewWidget(),
       ContactWidget(),
     ];
@@ -149,9 +148,9 @@ class BrocplanAppState extends State<BrocplanApp> {
                     onTapFunction: () => setMapType(context, MapType.satellite),
                   ),
                   ListTileUtils.getDrawerListTile(
-                    text: 'List',
+                    text: 'Se restaurer',
                     icon: Icons.list_rounded,
-                    onTapFunction: _displayList,
+                    onTapFunction: () => displayList(context),
                   ),
                   DividerUtils.getDrawerDivider(),
                   ListTileUtils.getDrawerListTile(
@@ -272,7 +271,8 @@ class BrocplanAppState extends State<BrocplanApp> {
   getKmzFiles() async {
     // Get the previously
     sharedPreferences = await SharedPreferences.getInstance();
-    final retrievedMarkers = sharedPreferences.getStringList(sharedPreferenceMarkersKey);
+    final retrievedMarkers =
+        sharedPreferences.getStringList(sharedPreferenceMarkersKey);
     if (retrievedMarkers != null) {
       personalMarkers = retrievedMarkers
           .map((marker) => MarkerUtils.fromJson(jsonDecode(marker)))
@@ -329,10 +329,79 @@ class BrocplanAppState extends State<BrocplanApp> {
     });
   }
 
-  _displayList() {
-    setState(() {
-      print('display list');
-    });
+  displayList(BuildContext context) {
+    Layer? foodTrucksLayer = layers['layer_foodtruck'];
+    if (foodTrucksLayer == null) {
+      return;
+    }
+
+    final List<PlaceMark> foodTrucks = foodTrucksLayer.placeMarks;
+
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: false,
+      // should dialog be dismissed when tapped outside
+      barrierLabel: "Modal",
+      // label for barrier
+      pageBuilder: (_, __, ___) => Scaffold(
+        appBar: AppBar(
+          backgroundColor: BrocplanColor.light,
+          centerTitle: true,
+          leading: IconButton(
+            icon: const Icon(
+              Icons.close,
+              color: Colors.black,
+            ),
+            onPressed: () {
+              Navigator.pop(context);
+            },
+          ),
+          title: const Text(
+            "Se restaurer",
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 25,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          systemOverlayStyle: const SystemUiOverlayStyle(
+            statusBarColor: Colors.black,
+            statusBarIconBrightness: Brightness.light, // Android
+            statusBarBrightness: Brightness.light, // iOS
+          ),
+        ),
+        backgroundColor: BrocplanColor.light,
+        body: Container(
+          padding: const EdgeInsets.all(20),
+          child: ListView.separated(
+            separatorBuilder: (context, _) => const Divider(
+              thickness: 1.5,
+              height: 25,
+            ),
+            itemCount: foodTrucks.length,
+            itemBuilder: (context, index) => ListTile(
+              dense: true,
+              title: Text(
+                foodTrucks[index].name,
+                style: const TextStyle(
+                  color: BrocplanColor.secondary,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              subtitle: Text(
+                foodTrucks[index].description,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              onTap: () => foodTruckTapped(context, index),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   addMarker(BuildContext context) async {
@@ -421,14 +490,15 @@ class BrocplanAppState extends State<BrocplanApp> {
     for (Layer layer in layers.values) {
       layer.display = false;
     }
-    polylines = [];
+
+    mapKey.currentState?.removePolyline();
     setMarkers();
   }
 
   void setMarkers() async {
     final Set<Marker> newMarkers = Set.from(personalMarkers);
     for (Layer layer in layers.values) {
-      newMarkers.addAll(await LayerUtils.layerToMarkers(layer, getPolylines));
+      newMarkers.addAll(await LayerUtils.layerToMarkers(layer, mapKey.currentState?.getPolylines));
     }
 
     setState(() {
@@ -438,17 +508,17 @@ class BrocplanAppState extends State<BrocplanApp> {
 
   addPersonalMarker() async {
     final currentLocation = await Geolocator.getCurrentPosition();
-    final location = LatLng(currentLocation.latitude, currentLocation.longitude);
+    final location =
+        LatLng(currentLocation.latitude, currentLocation.longitude);
     personalMarkers.add(
       Marker(
-        markerId: MarkerId('custom-${const Uuid().v4()}'),
-        infoWindow: InfoWindow(
-          title: personalMarkerController.text,
-        ),
-        position: location,
-        icon: BitmapDescriptor.defaultMarkerWithHue(46),
-        onTap: () => MarkerUtils.markerTapped(getPolylines, location)
-      ),
+          markerId: MarkerId('custom-${const Uuid().v4()}'),
+          infoWindow: InfoWindow(
+            title: personalMarkerController.text,
+          ),
+          position: location,
+          icon: BitmapDescriptor.defaultMarkerWithHue(46),
+          onTap: () => MarkerUtils.markerTapped(mapKey.currentState?.getPolylines, location)),
     );
 
     setMarkers();
@@ -466,30 +536,15 @@ class BrocplanAppState extends State<BrocplanApp> {
     personalMarkerController.text = '';
   }
 
-  void getPolylines(LatLng destination) async {
-    await LocationUtils.askForLocationPermission(
-      snackBarUtils,
-      updateLocationStatus,
-    );
+  void foodTruckTapped(BuildContext context, int index) {
+    HapticFeedback.vibrate();
+    Navigator.pop(context);
+    Navigator.pop(context);
 
-    if (locationPermissionStatus == LocationPermission.whileInUse) {
-      final currentLocation = await Geolocator.getCurrentPosition();
-      PolylinePoints polylinePoints = PolylinePoints();
-
-      PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(
-        GoogleApiKey.value,
-        PointLatLng(currentLocation.latitude, currentLocation.longitude),
-        PointLatLng(destination.latitude, destination.longitude),
-        travelMode: TravelMode.walking,
-      );
-
-      if (result.points.isNotEmpty) {
-        setState(() {
-          polylines = result.points
-              .map((point) => LatLng(point.latitude, point.longitude))
-              .toList();
-        });
-      }
+    final PlaceMark? selectedFoodTruck =
+        layers['layer_foodtruck']?.placeMarks[index];
+    if (selectedFoodTruck != null) {
+      mapKey.currentState?.moveCamera(selectedFoodTruck.position);
     }
   }
 

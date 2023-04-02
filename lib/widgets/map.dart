@@ -1,34 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../constants/colors.dart';
+import '../constants/ftp.dart';
 import '../utils/location_utils.dart';
 import '../utils/snackbar_utils.dart';
 
 class MapWidget extends StatefulWidget {
   final MapType mapType;
   final Set<Marker> markers;
-  final List<LatLng> polylines;
 
   const MapWidget({
-    Key? key,
+    required Key key,
     required this.mapType,
     required this.markers,
-    required this.polylines,
   }) : super(key: key);
 
   @override
-  State<StatefulWidget> createState() => _MapState();
+  State<StatefulWidget> createState() => MapState();
 }
 
-class _MapState extends State<MapWidget> {
+class MapState extends State<MapWidget> {
   LocationPermission locationPermissionStatus = LocationPermission.denied;
 
   late GoogleMapController mapController;
   late SnackBarUtils snackBarUtils;
   late String mapStyle;
+
+
+  List<LatLng> polylines = [];
 
   @override
   void initState() {
@@ -40,7 +43,7 @@ class _MapState extends State<MapWidget> {
     mapStyle = await rootBundle.loadString('assets/layers/map_style.txt');
   }
 
-  void _onMapCreated(GoogleMapController controller) {
+  void onMapCreated(GoogleMapController controller) {
     mapController = controller;
     mapController.setMapStyle(mapStyle);
   }
@@ -51,7 +54,7 @@ class _MapState extends State<MapWidget> {
     LocationUtils.askForLocationPermission(snackBarUtils, updateStatus);
 
     return GoogleMap(
-      onMapCreated: _onMapCreated,
+      onMapCreated: onMapCreated,
       initialCameraPosition: const CameraPosition(
         target: LatLng(50.551200, 3.499936),
         zoom: 15.0,
@@ -65,12 +68,62 @@ class _MapState extends State<MapWidget> {
       polylines: {
         Polyline(
           polylineId: const PolylineId('routeTo'),
-          points: widget.polylines,
+          points: polylines,
           color: BrocplanColor.primaryDark,
           width: 5,
         ),
       },
       markers: widget.markers,
+    );
+  }
+
+  void getPolylines(LatLng destination) async {
+    await LocationUtils.askForLocationPermission(
+      snackBarUtils,
+      updateStatus,
+    );
+
+    if (locationPermissionStatus == LocationPermission.whileInUse) {
+      final currentLocation = await Geolocator.getCurrentPosition();
+      PolylinePoints polylinePoints = PolylinePoints();
+
+      PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(
+        GoogleApiKey.value,
+        PointLatLng(currentLocation.latitude, currentLocation.longitude),
+        PointLatLng(destination.latitude, destination.longitude),
+        travelMode: TravelMode.walking,
+      );
+
+      if (result.points.isNotEmpty) {
+        setState(() {
+          polylines = result.points
+              .map((point) => LatLng(point.latitude, point.longitude))
+              .toList();
+        });
+      }
+    }
+  }
+
+  void removePolyline() {
+    setState(() {
+      polylines = [];
+    });
+  }
+
+  void moveCamera(LatLng newPosition) {
+    Marker selectedMarker =
+        widget.markers.where((marker) => marker.position == newPosition).first;
+
+    selectedMarker.onTap!();
+    mapController.showMarkerInfoWindow(selectedMarker.markerId);
+
+    mapController.moveCamera(
+      CameraUpdate.newCameraPosition(
+        CameraPosition(
+          target: newPosition,
+          zoom: 19,
+        ),
+      ),
     );
   }
 

@@ -83,7 +83,7 @@ class LayerUtils {
     return Layer(name: layerName, placeMarks: placeMarks);
   }
 
-  static Future<Set<Marker>> layerToMarkers(Layer layer, Function(LatLng) onTap) async {
+  static Future<Set<Marker>> layerToMarkers(Layer layer, void Function(LatLng)? onTap) async {
     if (!layer.display) {
       return {};
     }

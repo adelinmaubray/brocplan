@@ -17,8 +17,10 @@ class MarkerUtils {
         onTap: () => HapticFeedback.vibrate(),
       );
 
-  static void markerTapped(Function(LatLng) onTap, LatLng destination) {
+  static void markerTapped(void Function(LatLng)? onTap, LatLng destination) {
     HapticFeedback.vibrate();
-    onTap(destination);
+    if (onTap != null) {
+      onTap(destination);
+    }
   }
 }

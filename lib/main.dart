@@ -30,6 +30,9 @@ class Brocplan extends StatelessWidget {
           selectionColor: BrocplanColor.selectedColor,
           selectionHandleColor: BrocplanColor.secondary,
         ),
+        appBarTheme: const AppBarTheme(
+          scrolledUnderElevation: 0
+        ),
         fontFamily: 'BalooChettan2',
       ),
       home: const BrocplanApp(),
