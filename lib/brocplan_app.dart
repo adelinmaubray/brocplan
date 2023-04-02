@@ -1,10 +1,13 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:brocplan_flutter/utils/location_utils.dart';
+import 'package:brocplan_flutter/utils/marker_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import 'constants/colors.dart';
@@ -39,6 +42,8 @@ class BrocplanAppState extends State<BrocplanApp> {
   List<Marker> personalMarkers = [];
   TextEditingController personalMarkerController = TextEditingController();
   LocationPermission locationPermissionStatus = LocationPermission.denied;
+  late SharedPreferences sharedPreferences;
+  final String sharedPreferenceMarkersKey = 'personal_markers';
 
   // Utils
   late SnackBarUtils snackBarUtils;
@@ -262,6 +267,15 @@ class BrocplanAppState extends State<BrocplanApp> {
   }
 
   getKmzFiles() async {
+    // Get the previously
+    sharedPreferences = await SharedPreferences.getInstance();
+    final retrievedMarkers = sharedPreferences.getStringList(sharedPreferenceMarkersKey);
+    if (retrievedMarkers != null) {
+      personalMarkers = retrievedMarkers
+          .map((marker) => MarkerUtils.fromJson(jsonDecode(marker)))
+          .toList();
+    }
+
     // Get the name of the KMZ layer files
     final List<String> assetsKmzFilesName = await FileUtils.getLayerNames();
 
@@ -381,6 +395,7 @@ class BrocplanAppState extends State<BrocplanApp> {
     HapticFeedback.vibrate();
     Navigator.pop(context);
     personalMarkers = [];
+    sharedPreferences.remove(sharedPreferenceMarkersKey);
     setMarkers();
   }
 
@@ -419,15 +434,30 @@ class BrocplanAppState extends State<BrocplanApp> {
 
   addPersonalMarker() async {
     final currentLocation = await Geolocator.getCurrentPosition();
-    personalMarkers.add(Marker(
+    personalMarkers.add(
+      Marker(
         markerId: MarkerId('custom-${const Uuid().v4()}'),
         infoWindow: InfoWindow(
           title: personalMarkerController.text,
         ),
         position: LatLng(currentLocation.latitude, currentLocation.longitude),
         icon: BitmapDescriptor.defaultMarkerWithHue(46),
-        onTap: () => HapticFeedback.vibrate()));
+        onTap: () => HapticFeedback.vibrate(),
+      ),
+    );
+
     setMarkers();
+
+    // Save markers to SharedPreferences
+    final List<String> encodedMarkers = personalMarkers
+        .map((marker) => jsonEncode(MarkerUtils.toJson(marker)))
+        .toList();
+
+    sharedPreferences.setStringList(
+      sharedPreferenceMarkersKey,
+      encodedMarkers,
+    );
+
     personalMarkerController.text = '';
   }
 
