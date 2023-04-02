@@ -7,7 +7,7 @@
 	<uses-permission android:name="android.permission.VIBRATE"/>
 	
 	<application
-		android:label="brocplan_flutter"
+		android:label="Brocplan"
 		android:name="${applicationName}"
 		android:icon="@mipmap/ic_launcher">
 		
