@@ -3,15 +3,21 @@ import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../constants/colors.dart';
 import '../utils/location_utils.dart';
 import '../utils/snackbar_utils.dart';
 
 class MapWidget extends StatefulWidget {
   final MapType mapType;
   final Set<Marker> markers;
+  final List<LatLng> polylines;
 
-  const MapWidget({Key? key, required this.mapType, required this.markers})
-      : super(key: key);
+  const MapWidget({
+    Key? key,
+    required this.mapType,
+    required this.markers,
+    required this.polylines,
+  }) : super(key: key);
 
   @override
   State<StatefulWidget> createState() => _MapState();
@@ -51,12 +57,20 @@ class _MapState extends State<MapWidget> {
         zoom: 15.0,
       ),
       mapType: widget.mapType,
-      markers: widget.markers,
       myLocationEnabled:
           locationPermissionStatus == LocationPermission.whileInUse,
       myLocationButtonEnabled:
           locationPermissionStatus == LocationPermission.whileInUse,
       mapToolbarEnabled: false,
+      polylines: {
+        Polyline(
+          polylineId: const PolylineId('routeTo'),
+          points: widget.polylines,
+          color: BrocplanColor.primaryDark,
+          width: 5,
+        ),
+      },
+      markers: widget.markers,
     );
   }
 

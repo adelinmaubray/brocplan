@@ -16,4 +16,9 @@ class MarkerUtils {
         icon: BitmapDescriptor.defaultMarkerWithHue(46),
         onTap: () => HapticFeedback.vibrate(),
       );
+
+  static void markerTapped(Function(LatLng) onTap, LatLng destination) {
+    HapticFeedback.vibrate();
+    onTap(destination);
+  }
 }

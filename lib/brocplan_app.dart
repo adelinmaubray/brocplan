@@ -5,12 +5,14 @@ import 'package:brocplan_flutter/utils/location_utils.dart';
 import 'package:brocplan_flutter/utils/marker_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import 'constants/colors.dart';
+import 'constants/ftp.dart';
 import 'layer/layer.dart';
 import 'utils/divider_utils.dart';
 import 'utils/file_utils.dart';
@@ -40,6 +42,7 @@ class BrocplanAppState extends State<BrocplanApp> {
   Map<String, Layer> layers = {};
   Set<Marker> markers = {};
   List<Marker> personalMarkers = [];
+  List<LatLng> polylines = [];
   TextEditingController personalMarkerController = TextEditingController();
   LocationPermission locationPermissionStatus = LocationPermission.denied;
   late SharedPreferences sharedPreferences;
@@ -59,7 +62,7 @@ class BrocplanAppState extends State<BrocplanApp> {
     snackBarUtils = SnackBarUtils(context);
 
     List<Widget> pages = <Widget>[
-      MapWidget(mapType: mapType, markers: markers),
+      MapWidget(mapType: mapType, markers: markers, polylines: polylines),
       const WebviewWidget(),
       ContactWidget(),
     ];
@@ -418,13 +421,14 @@ class BrocplanAppState extends State<BrocplanApp> {
     for (Layer layer in layers.values) {
       layer.display = false;
     }
+    polylines = [];
     setMarkers();
   }
 
   void setMarkers() async {
     final Set<Marker> newMarkers = Set.from(personalMarkers);
     for (Layer layer in layers.values) {
-      newMarkers.addAll(await LayerUtils.layerToMarkers(layer));
+      newMarkers.addAll(await LayerUtils.layerToMarkers(layer, getPolylines));
     }
 
     setState(() {
@@ -434,15 +438,16 @@ class BrocplanAppState extends State<BrocplanApp> {
 
   addPersonalMarker() async {
     final currentLocation = await Geolocator.getCurrentPosition();
+    final location = LatLng(currentLocation.latitude, currentLocation.longitude);
     personalMarkers.add(
       Marker(
         markerId: MarkerId('custom-${const Uuid().v4()}'),
         infoWindow: InfoWindow(
           title: personalMarkerController.text,
         ),
-        position: LatLng(currentLocation.latitude, currentLocation.longitude),
+        position: location,
         icon: BitmapDescriptor.defaultMarkerWithHue(46),
-        onTap: () => HapticFeedback.vibrate(),
+        onTap: () => MarkerUtils.markerTapped(getPolylines, location)
       ),
     );
 
@@ -459,6 +464,33 @@ class BrocplanAppState extends State<BrocplanApp> {
     );
 
     personalMarkerController.text = '';
+  }
+
+  void getPolylines(LatLng destination) async {
+    await LocationUtils.askForLocationPermission(
+      snackBarUtils,
+      updateLocationStatus,
+    );
+
+    if (locationPermissionStatus == LocationPermission.whileInUse) {
+      final currentLocation = await Geolocator.getCurrentPosition();
+      PolylinePoints polylinePoints = PolylinePoints();
+
+      PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(
+        GoogleApiKey.value,
+        PointLatLng(currentLocation.latitude, currentLocation.longitude),
+        PointLatLng(destination.latitude, destination.longitude),
+        travelMode: TravelMode.walking,
+      );
+
+      if (result.points.isNotEmpty) {
+        setState(() {
+          polylines = result.points
+              .map((point) => LatLng(point.latitude, point.longitude))
+              .toList();
+        });
+      }
+    }
   }
 
   void updateLocationStatus(LocationPermission status) {

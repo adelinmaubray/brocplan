@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_archive/flutter_archive.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -8,6 +7,7 @@ import 'package:xml/xml.dart';
 
 import '../layer/layer.dart';
 import '../layer/placemark.dart';
+import 'marker_utils.dart';
 
 class LayerUtils {
   static Future<Layer> extractOneLayerFromKmzFile(
@@ -83,7 +83,7 @@ class LayerUtils {
     return Layer(name: layerName, placeMarks: placeMarks);
   }
 
-  static Future<Set<Marker>> layerToMarkers(Layer layer) async {
+  static Future<Set<Marker>> layerToMarkers(Layer layer, Function(LatLng) onTap) async {
     if (!layer.display) {
       return {};
     }
@@ -100,7 +100,7 @@ class LayerUtils {
           ),
           position: placeMark.position,
           icon: BitmapDescriptor.fromBytes(await placeMark.icon.readAsBytes()),
-          onTap: () => HapticFeedback.vibrate()
+          onTap: () => MarkerUtils.markerTapped(onTap, placeMark.position)
         ),
       );
     }

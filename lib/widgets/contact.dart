@@ -57,7 +57,7 @@ class ContactWidget extends StatelessWidget {
   static getIconButton(
       BoxConstraints constraints,
       IconData icon,
-      Function() onPressedAction,
+      VoidCallback onPressedAction,
       ) {
     return Container(
       padding: EdgeInsets.all(constraints.maxWidth / 20),
