@@ -76,7 +76,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                   color: Colors.white,
                 ),
               ),
-              iconTheme: const IconThemeData(color: Colors.red),
+              iconTheme: const IconThemeData(color: Colors.white),
               backgroundColor: BrocplanColor.primary,
               systemOverlayStyle: const SystemUiOverlayStyle(
                 statusBarColor: Colors.black,

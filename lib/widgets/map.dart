@@ -56,8 +56,8 @@ class MapState extends State<MapWidget> {
     return GoogleMap(
       onMapCreated: onMapCreated,
       initialCameraPosition: const CameraPosition(
-        target: LatLng(50.551200, 3.499936),
-        zoom: 15.0,
+        target: LatLng(50.550829, 3.503725),
+        zoom: 14.5,
       ),
       mapType: widget.mapType,
       myLocationEnabled:

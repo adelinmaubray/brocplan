@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter_archive/flutter_archive.dart';
+import 'package:archive/archive_io.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:uuid/uuid.dart';
 import 'package:xml/xml.dart';
@@ -12,13 +12,12 @@ import 'marker_utils.dart';
 class LayerUtils {
   static Future<Layer> extractOneLayerFromKmzFile(
       String localPath, String layerName, File kmzFile) async {
+
     // Unzip the KMZ file
     final Directory kmlDirectory = Directory("$localPath/$layerName");
+    final zipFile = await kmzFile.rename('${kmzFile.path.substring(0, kmzFile.path.length - 3)}.zip');
 
-    await ZipFile.extractToDirectory(
-      zipFile: kmzFile,
-      destinationDir: kmlDirectory,
-    );
+    await extractFileToDisk(zipFile.path, kmlDirectory.path);
 
     // Get the KML file
     final String kmlDirectoryPath = kmlDirectory.path;

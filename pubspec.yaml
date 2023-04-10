@@ -51,12 +51,12 @@ dependencies:
     flutter_polyline_points: 1.0.0
     permission_handler: 10.2.0
     ftpconnect: 2.0.2
-    flutter_archive: 5.0.0
     path_provider: 2.0.13
     xml: 6.1.0
     uuid: 3.0.7
     connectivity_plus: 3.0.3
     geolocator: 9.0.2
+    archive: 3.3.7
 
 dev_dependencies:
     flutter_test:
