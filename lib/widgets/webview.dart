@@ -43,19 +43,27 @@ class WebviewState extends State<WebviewWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(top: MediaQuery.of(context).viewPadding.top),
-      child: Stack(
-        children: [
-          WebViewWidget(controller: controller),
-          if (loadingPercentage < 100)
-            LinearProgressIndicator(
-              value: loadingPercentage / 100.0,
-              color: BrocplanColor.secondary,
-              backgroundColor: BrocplanColor.primary,
-            )
-        ],
+    return WillPopScope(
+      onWillPop: handleBackButton,
+      child: Padding(
+        padding: EdgeInsets.only(top: MediaQuery.of(context).viewPadding.top),
+        child: Stack(
+          children: [
+            WebViewWidget(controller: controller),
+            if (loadingPercentage < 100)
+              LinearProgressIndicator(
+                value: loadingPercentage / 100.0,
+                color: BrocplanColor.secondary,
+                backgroundColor: BrocplanColor.primary,
+              )
+          ],
+        ),
       ),
     );
+  }
+
+  Future<bool> handleBackButton() {
+    controller.goBack();
+    return Future.value(false);
   }
 }
