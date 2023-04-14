@@ -179,7 +179,7 @@ class MapState extends State<MapWidget> {
   /*
    * Setters
    */
-  void setMarkers() async {
+  Future<void> setMarkers() async {
     final Set<Marker> newMarkers = Set.from(personalMarkers);
     for (Layer layer in layers.values) {
       newMarkers.addAll(await LayerUtils.layerToMarkers(layer, getPolylines));
@@ -217,11 +217,15 @@ class MapState extends State<MapWidget> {
    */
   void displayList(BuildContext context) {
     Layer? foodTrucksLayer = layers['layer_foodtruck'];
-    if (foodTrucksLayer == null) {
+    Layer? tentsLayer = layers['layer_chapiteaux'];
+    if (foodTrucksLayer == null || tentsLayer == null) {
       return;
     }
 
-    final List<PlaceMark> foodTrucks = foodTrucksLayer.placeMarks;
+    final List<PlaceMark> placeMakers = [
+      ...tentsLayer.placeMarks,
+      ...foodTrucksLayer.placeMarks,
+    ];
 
     showGeneralDialog(
       context: context,
@@ -264,11 +268,11 @@ class MapState extends State<MapWidget> {
               thickness: 1.5,
               height: 25,
             ),
-            itemCount: foodTrucks.length,
+            itemCount: placeMakers.length,
             itemBuilder: (context, index) => ListTile(
               dense: true,
               title: Text(
-                foodTrucks[index].name,
+                placeMakers[index].name,
                 style: const TextStyle(
                   color: BrocplanColor.secondary,
                   fontSize: 20,
@@ -276,7 +280,7 @@ class MapState extends State<MapWidget> {
                 ),
               ),
               subtitle: Text(
-                foodTrucks[index].description,
+                placeMakers[index].description,
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w500,
@@ -343,15 +347,27 @@ class MapState extends State<MapWidget> {
   /*
    * Subactions
    */
-  void foodTruckTapped(BuildContext context, int index) {
+  void foodTruckTapped(BuildContext context, int index) async {
     Navigator.pop(context);
     Navigator.pop(context);
 
-    final PlaceMark? selectedFoodTruck =
-        layers['layer_foodtruck']?.placeMarks[index];
-    if (selectedFoodTruck != null) {
-      moveCamera(selectedFoodTruck.position);
+    Layer? foodTrucksLayer = layers['layer_foodtruck'];
+    Layer? tentsLayer = layers['layer_chapiteaux'];
+    if (foodTrucksLayer == null || tentsLayer == null) {
+      return;
     }
+
+    layers['layer_foodtruck']?.display = true;
+    layers['layer_chapiteaux']?.display = true;
+
+    await setMarkers();
+
+    final PlaceMark selectedFoodTruck = [
+      ...tentsLayer.placeMarks,
+      ...foodTrucksLayer.placeMarks,
+    ][index];
+
+    moveCamera(selectedFoodTruck.position);
   }
 
   void moveCamera(LatLng newPosition) {
