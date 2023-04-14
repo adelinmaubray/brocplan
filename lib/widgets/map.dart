@@ -1,22 +1,31 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
 
 import '../constants/colors.dart';
 import '../constants/ftp.dart';
+import '../layer/layer.dart';
+import '../layer/placemark.dart';
+import '../utils/file_utils.dart';
+import '../utils/ftp_utils.dart';
+import '../utils/layer_utils.dart';
 import '../utils/location_utils.dart';
+import '../utils/marker_utils.dart';
 import '../utils/snackbar_utils.dart';
 
 class MapWidget extends StatefulWidget {
-  final MapType mapType;
-  final Set<Marker> markers;
+  final Function(Map<String, Layer>, MapType) updateAppState;
 
   const MapWidget({
     required Key key,
-    required this.mapType,
-    required this.markers,
+    required this.updateAppState,
   }) : super(key: key);
 
   @override
@@ -24,34 +33,35 @@ class MapWidget extends StatefulWidget {
 }
 
 class MapState extends State<MapWidget> {
+  // Location Permission
   LocationPermission locationPermissionStatus = LocationPermission.denied;
 
+  // Map
   late GoogleMapController mapController;
-  late SnackBarUtils snackBarUtils;
-  late String mapStyle;
-
-
+  MapType mapType = MapType.normal;
+  Map<String, Layer> layers = {};
+  List<Marker> personalMarkers = [];
+  Set<Marker> markers = {};
   List<LatLng> polylines = [];
+  TextEditingController personalMarkerController = TextEditingController();
+
+  // SharedPreferences
+  late SharedPreferences sharedPreferences;
+  final String sharedPreferenceMarkersKey = 'personal_markers';
+
+  // Utils
+  late SnackBarUtils snackBarUtils;
 
   @override
   void initState() {
     super.initState();
-    setMapStyle();
-  }
-
-  setMapStyle() async {
-    mapStyle = await rootBundle.loadString('assets/layers/map_style.txt');
-  }
-
-  void onMapCreated(GoogleMapController controller) {
-    mapController = controller;
-    mapController.setMapStyle(mapStyle);
+    getKmzFiles();
   }
 
   @override
   Widget build(BuildContext context) {
     snackBarUtils = SnackBarUtils(context);
-    LocationUtils.askForLocationPermission(snackBarUtils, updateStatus);
+    LocationUtils.askForLocationPermission(snackBarUtils, updateLocationStatus);
 
     return GoogleMap(
       onMapCreated: onMapCreated,
@@ -59,7 +69,7 @@ class MapState extends State<MapWidget> {
         target: LatLng(50.550829, 3.503725),
         zoom: 14.5,
       ),
-      mapType: widget.mapType,
+      mapType: mapType,
       myLocationEnabled:
           locationPermissionStatus == LocationPermission.whileInUse,
       myLocationButtonEnabled:
@@ -73,14 +83,76 @@ class MapState extends State<MapWidget> {
           width: 5,
         ),
       },
-      markers: widget.markers,
+      markers: markers,
     );
+  }
+
+  void onMapCreated(GoogleMapController controller) async {
+    final mapStyle = await rootBundle.loadString('assets/layers/map_style.txt');
+    mapController = controller;
+    mapController.setMapStyle(mapStyle);
+  }
+
+  /*
+   * Getters
+   */
+  void getKmzFiles() async {
+    // Get the previously
+    sharedPreferences = await SharedPreferences.getInstance();
+    final retrievedMarkers =
+        sharedPreferences.getStringList(sharedPreferenceMarkersKey);
+    if (retrievedMarkers != null) {
+      personalMarkers = retrievedMarkers
+          .map((marker) => MarkerUtils.fromJson(jsonDecode(marker)))
+          .toList();
+    }
+
+    // Get the name of the KMZ layer files
+    final List<String> assetsKmzFilesName = await FileUtils.getLayerNames();
+
+    // Local path of application storage
+    final String localPath = await FileUtils.appLocalPath();
+
+    // For each layer...
+    for (String layerFileName in assetsKmzFilesName) {
+      final layerName = layerFileName.split('.').first;
+      final File kmzFile = File("$localPath/$layerFileName");
+
+      // Check if KMZ file already exists
+      // If not, copy from assets
+      if (!kmzFile.existsSync()) {
+        final ByteData kmzFileFromAsset =
+            await rootBundle.load('assets/layers/$layerFileName');
+
+        await kmzFile.writeAsBytes(kmzFileFromAsset.buffer.asUint8List(
+          kmzFileFromAsset.offsetInBytes,
+          kmzFileFromAsset.lengthInBytes,
+        ));
+      }
+
+      // Compute the layers
+      layers[layerName] = await LayerUtils.extractOneLayerFromKmzFile(
+        localPath,
+        layerName,
+        kmzFile,
+      );
+    }
+    setMarkers();
+
+    // Download the KMZ from the server to update the existing ones
+    layers = await FtpUtils.downloadKmzFileFromServer(
+      layers,
+      localPath,
+      assetsKmzFilesName,
+    );
+    snackBarUtils.openSimpleSnackBar('Points d\'intérêt mis à jour');
+    setMarkers();
   }
 
   void getPolylines(LatLng destination) async {
     await LocationUtils.askForLocationPermission(
       snackBarUtils,
-      updateStatus,
+      updateLocationStatus,
     );
 
     if (locationPermissionStatus == LocationPermission.whileInUse) {
@@ -104,15 +176,187 @@ class MapState extends State<MapWidget> {
     }
   }
 
+  /*
+   * Setters
+   */
+  void setMarkers() async {
+    final Set<Marker> newMarkers = Set.from(personalMarkers);
+    for (Layer layer in layers.values) {
+      newMarkers.addAll(await LayerUtils.layerToMarkers(layer, getPolylines));
+    }
+
+    widget.updateAppState(layers, mapType);
+
+    setState(() {
+      markers = newMarkers;
+    });
+  }
+
+  void setMapType(BuildContext context, MapType newMapType) {
+    HapticFeedback.vibrate();
+    Navigator.pop(context);
+
+    widget.updateAppState(layers, newMapType);
+
+    setState(() {
+      mapType = newMapType;
+    });
+  }
+
+  /*
+   * Removers
+   */
   void removePolyline() {
     setState(() {
       polylines = [];
     });
   }
 
+  /*
+   * Actions
+   */
+  void displayList(BuildContext context) {
+    Layer? foodTrucksLayer = layers['layer_foodtruck'];
+    if (foodTrucksLayer == null) {
+      return;
+    }
+
+    final List<PlaceMark> foodTrucks = foodTrucksLayer.placeMarks;
+
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: false,
+      // should dialog be dismissed when tapped outside
+      barrierLabel: "Modal",
+      // label for barrier
+      pageBuilder: (_, __, ___) => Scaffold(
+        appBar: AppBar(
+          backgroundColor: BrocplanColor.light,
+          centerTitle: true,
+          leading: IconButton(
+            icon: const Icon(
+              Icons.close,
+              color: Colors.black,
+            ),
+            onPressed: () {
+              Navigator.pop(context);
+            },
+          ),
+          title: const Text(
+            "Se restaurer",
+            style: TextStyle(
+              color: Colors.black,
+              fontSize: 25,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          systemOverlayStyle: const SystemUiOverlayStyle(
+            statusBarColor: Colors.black,
+            statusBarIconBrightness: Brightness.light, // Android
+            statusBarBrightness: Brightness.light, // iOS
+          ),
+        ),
+        backgroundColor: BrocplanColor.light,
+        body: Container(
+          padding: const EdgeInsets.all(20),
+          child: ListView.separated(
+            separatorBuilder: (context, _) => const Divider(
+              thickness: 1.5,
+              height: 25,
+            ),
+            itemCount: foodTrucks.length,
+            itemBuilder: (context, index) => ListTile(
+              dense: true,
+              title: Text(
+                foodTrucks[index].name,
+                style: const TextStyle(
+                  color: BrocplanColor.secondary,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              subtitle: Text(
+                foodTrucks[index].description,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              onTap: () => foodTruckTapped(context, index),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void addMarker(BuildContext context) async {
+    HapticFeedback.vibrate();
+    Navigator.pop(context);
+
+    await LocationUtils.askForLocationPermission(
+      snackBarUtils,
+      updateLocationStatus,
+    );
+
+    if (locationPermissionStatus == LocationPermission.whileInUse) {
+      showFullScreenDialog(context);
+    } else {
+      snackBarUtils.openSimpleSnackBar(
+          'Veuillez activer et accepter la localisation pour ajouter un point');
+    }
+  }
+
+  void removeMarkers(BuildContext context) {
+    HapticFeedback.vibrate();
+    Navigator.pop(context);
+    personalMarkers = [];
+    sharedPreferences.remove(sharedPreferenceMarkersKey);
+    setMarkers();
+  }
+
+  void layerTap(String layerName) {
+    HapticFeedback.vibrate();
+    layers[layerName]!.display = !layers[layerName]!.display;
+    removePolyline();
+    setMarkers();
+  }
+
+  void displayAllLayers() {
+    HapticFeedback.vibrate();
+    for (Layer layer in layers.values) {
+      layer.display = true;
+    }
+    setMarkers();
+  }
+
+  void hideAllLayers() {
+    HapticFeedback.vibrate();
+    for (Layer layer in layers.values) {
+      layer.display = false;
+    }
+
+    removePolyline();
+    setMarkers();
+  }
+
+  /*
+   * Subactions
+   */
+  void foodTruckTapped(BuildContext context, int index) {
+    Navigator.pop(context);
+    Navigator.pop(context);
+
+    final PlaceMark? selectedFoodTruck =
+        layers['layer_foodtruck']?.placeMarks[index];
+    if (selectedFoodTruck != null) {
+      moveCamera(selectedFoodTruck.position);
+    }
+  }
+
   void moveCamera(LatLng newPosition) {
     Marker selectedMarker =
-        widget.markers.where((marker) => marker.position == newPosition).first;
+        markers.where((marker) => marker.position == newPosition).first;
 
     selectedMarker.onTap!();
     mapController.showMarkerInfoWindow(selectedMarker.markerId);
@@ -121,17 +365,93 @@ class MapState extends State<MapWidget> {
       CameraUpdate.newCameraPosition(
         CameraPosition(
           target: newPosition,
-          zoom: 19,
+          zoom: 18.2,
         ),
       ),
     );
   }
 
-  void updateStatus(LocationPermission status) {
+  void addPersonalMarker() async {
+    final currentLocation = await Geolocator.getCurrentPosition();
+    final location =
+        LatLng(currentLocation.latitude, currentLocation.longitude);
+    personalMarkers.add(
+      Marker(
+          markerId: MarkerId('custom-${const Uuid().v4()}'),
+          infoWindow: InfoWindow(
+            title: personalMarkerController.text,
+          ),
+          position: location,
+          icon: BitmapDescriptor.defaultMarkerWithHue(46),
+          onTap: () => MarkerUtils.markerTapped(getPolylines, location)),
+    );
+
+    setMarkers();
+
+    // Save markers to SharedPreferences
+    final List<String> encodedMarkers = personalMarkers
+        .map((marker) => jsonEncode(MarkerUtils.toJson(marker)))
+        .toList();
+
+    sharedPreferences.setStringList(
+      sharedPreferenceMarkersKey,
+      encodedMarkers,
+    );
+
+    personalMarkerController.text = '';
+  }
+
+  void updateLocationStatus(LocationPermission status) {
     if (status != locationPermissionStatus) {
       setState(() {
         locationPermissionStatus = status;
       });
     }
+  }
+
+  void showFullScreenDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      useSafeArea: true,
+      builder: (context) => AlertDialog(
+        backgroundColor: BrocplanColor.light,
+        title: const Text(
+          'Quel est le nom de votre pin ?',
+          style: TextStyle(color: BrocplanColor.secondary),
+        ),
+        content: TextField(
+          controller: personalMarkerController,
+          autofocus: true,
+          cursorColor: BrocplanColor.secondary,
+          decoration: const InputDecoration(
+              focusedBorder: UnderlineInputBorder(
+                  borderSide: BorderSide(color: BrocplanColor.secondary))),
+        ),
+        actions: [
+          TextButton(
+            child: const Text(
+              'ANNULER',
+              style: TextStyle(color: BrocplanColor.secondary),
+            ),
+            onPressed: () {
+              HapticFeedback.vibrate();
+              Navigator.pop(context);
+              personalMarkerController.text = '';
+            },
+          ),
+          TextButton(
+            child: const Text(
+              'OK',
+              style: TextStyle(color: BrocplanColor.secondary),
+            ),
+            onPressed: () {
+              HapticFeedback.vibrate();
+              Navigator.pop(context);
+              addPersonalMarker();
+            },
+          ),
+        ],
+      ),
+    );
   }
 }

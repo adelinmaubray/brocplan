@@ -21,7 +21,6 @@ class Brocplan extends StatelessWidget {
       title: 'Brocplan',
       theme: ThemeData(
         useMaterial3: true,
-        backgroundColor: BrocplanColor.light,
         primaryColor: BrocplanColor.primary,
         primaryColorDark: BrocplanColor.secondary,
         primaryColorLight: BrocplanColor.light,
@@ -30,9 +29,8 @@ class Brocplan extends StatelessWidget {
           selectionColor: BrocplanColor.selectedColor,
           selectionHandleColor: BrocplanColor.secondary,
         ),
-        appBarTheme: const AppBarTheme(
-          scrolledUnderElevation: 0
-        ),
+        appBarTheme: const AppBarTheme(scrolledUnderElevation: 0),
+        dividerTheme: const DividerThemeData(color: Colors.transparent),
         fontFamily: 'BalooChettan2',
       ),
       home: const BrocplanApp(),
