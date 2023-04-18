@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_translate/flutter_translate.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mailto/mailto.dart';
 import 'package:map_launcher/map_launcher.dart';
@@ -82,18 +83,17 @@ class ContactWidget extends StatelessWidget {
     HapticFeedback.vibrate();
     final mailto = Mailto(
       to: ['brocante@maubray.be'],
-      subject: 'Demande d\'informations',
+      subject: translate('contact.email.subject'),
     );
     if (!await launchUrlString(mailto.toString())) {
-      snackBarUtils.openSimpleSnackBar('Impossible de créer un nouveau mail');
+      snackBarUtils.openSimpleSnackBar(translate('contact.email.issue'));
     }
   }
 
   phoneTo() async {
     HapticFeedback.vibrate();
     if (!await launchUrlString('tel:+32 494 47 66 55')) {
-      snackBarUtils
-          .openSimpleSnackBar('Impossible de composer le numéro de téléphone');
+      snackBarUtils.openSimpleSnackBar(translate('contact.phone.issue'));
     }
   }
 
@@ -137,7 +137,7 @@ class ContactWidget extends StatelessWidget {
     HapticFeedback.vibrate();
     if (!await launchUrl(Uri.https('brocante.maubray.be', '/contact.html'),
         mode: LaunchMode.externalApplication)) {
-      snackBarUtils.openSimpleSnackBar('Impossible d\'ouvrir le site web');
+      snackBarUtils.openSimpleSnackBar(translate('contact.web.issue'));
     }
   }
 
@@ -154,7 +154,7 @@ class ContactWidget extends StatelessWidget {
         Uri.https('www.instagram.com', '/brocantedumarais'),
         mode: LaunchMode.externalApplication,
       )) {
-        snackBarUtils.openSimpleSnackBar('Impossible d\'ouvrir Instagram');
+        snackBarUtils.openSimpleSnackBar(translate('contact.instagram.issue'));
       }
     }
   }
@@ -172,7 +172,7 @@ class ContactWidget extends StatelessWidget {
         Uri.https('www.facebook.com', '/brocantedumarais'),
         mode: LaunchMode.externalApplication,
       )) {
-        snackBarUtils.openSimpleSnackBar('Impossible d\'ouvrir Facebook');
+        snackBarUtils.openSimpleSnackBar(translate('contact.facebook.issue'));
       }
     }
   }

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_polyline_points/flutter_polyline_points.dart';
+import 'package:flutter_translate/flutter_translate.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -145,7 +146,7 @@ class MapState extends State<MapWidget> {
       localPath,
       assetsKmzFilesName,
     );
-    snackBarUtils.openSimpleSnackBar('Points d\'intérêt mis à jour');
+    snackBarUtils.openSimpleSnackBar(translate('map.poi-updated'));
     setMarkers();
   }
 
@@ -216,6 +217,7 @@ class MapState extends State<MapWidget> {
    * Actions
    */
   void displayList(BuildContext context) {
+    HapticFeedback.vibrate();
     Layer? foodTrucksLayer = layers['layer_foodtruck'];
     Layer? tentsLayer = layers['layer_chapiteaux'];
     if (foodTrucksLayer == null || tentsLayer == null) {
@@ -246,9 +248,9 @@ class MapState extends State<MapWidget> {
               Navigator.pop(context);
             },
           ),
-          title: const Text(
-            "Se restaurer",
-            style: TextStyle(
+          title: Text(
+            translate('menu.eat'),
+            style: const TextStyle(
               color: Colors.black,
               fontSize: 25,
               fontWeight: FontWeight.w600,
@@ -306,8 +308,7 @@ class MapState extends State<MapWidget> {
     if (locationPermissionStatus == LocationPermission.whileInUse) {
       showFullScreenDialog(context);
     } else {
-      snackBarUtils.openSimpleSnackBar(
-          'Veuillez activer et accepter la localisation pour ajouter un point');
+      snackBarUtils.openSimpleSnackBar(translate('location.accept'));
     }
   }
 
@@ -431,9 +432,9 @@ class MapState extends State<MapWidget> {
       useSafeArea: true,
       builder: (context) => AlertDialog(
         backgroundColor: BrocplanColor.light,
-        title: const Text(
-          'Quel est le nom de votre pin ?',
-          style: TextStyle(color: BrocplanColor.secondary),
+        title: Text(
+          translate('add-marker.popup.title'),
+          style: const TextStyle(color: BrocplanColor.secondary),
         ),
         content: TextField(
           controller: personalMarkerController,
@@ -445,9 +446,9 @@ class MapState extends State<MapWidget> {
         ),
         actions: [
           TextButton(
-            child: const Text(
-              'ANNULER',
-              style: TextStyle(color: BrocplanColor.secondary),
+            child: Text(
+              translate('cancel').toUpperCase(),
+              style: const TextStyle(color: BrocplanColor.secondary),
             ),
             onPressed: () {
               HapticFeedback.vibrate();
@@ -456,9 +457,9 @@ class MapState extends State<MapWidget> {
             },
           ),
           TextButton(
-            child: const Text(
-              'OK',
-              style: TextStyle(color: BrocplanColor.secondary),
+            child: Text(
+              translate('ok').toUpperCase(),
+               style: const TextStyle(color: BrocplanColor.secondary),
             ),
             onPressed: () {
               HapticFeedback.vibrate();
