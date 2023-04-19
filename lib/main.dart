@@ -29,6 +29,7 @@ class Brocplan extends StatelessWidget {
     return LocalizationProvider(
       state: LocalizationProvider.of(context).state,
       child: MaterialApp(
+        debugShowCheckedModeBanner: false,
         title: 'Brocplan',
         localizationsDelegates: [
           GlobalMaterialLocalizations.delegate,
