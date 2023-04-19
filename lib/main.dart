@@ -40,8 +40,6 @@ class Brocplan extends StatelessWidget {
           if (deviceLocale != null &&
               localizationDelegate.supportedLocales
                   .contains(Locale(deviceLocale.languageCode))) {
-            print('coucou');
-            print(deviceLocale);
             return deviceLocale;
           } else {
             return localizationDelegate.fallbackLocale;
