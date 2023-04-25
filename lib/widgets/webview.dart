@@ -36,7 +36,7 @@ class WebviewState extends State<WebviewWidget> {
         },
       ))
       ..loadRequest(
-        Uri.parse('https://event.is-very-good.org/brocvation/'),
+        Uri.parse('https://brocante.maubray.be/'),
       )
       ..setJavaScriptMode(JavaScriptMode.unrestricted);
   }
