@@ -94,7 +94,8 @@ class ContactWidget extends StatelessWidget {
 
   phoneTo() async {
     HapticFeedback.vibrate();
-    if (!await launchUrlString('tel:+32 494 47 66 55')) {
+    Uri phoneNumber = Uri.parse('tel:+32 494 47 66 55');
+    if (!await launchUrl(phoneNumber)) {
       snackBarUtils.openSimpleSnackBar(translate('contact.phone.issue'));
     }
   }
