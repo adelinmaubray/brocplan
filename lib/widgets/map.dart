@@ -78,7 +78,7 @@ class MapState extends State<MapWidget> {
       mapToolbarEnabled: false,
       polylines: {
         Polyline(
-          polylineId: const PolylineId('routeTo'),
+          polylineId: PolylineId(const Uuid().v4()),
           points: polylines,
           color: BrocplanColor.primaryDark,
           width: 5,
