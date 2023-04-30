@@ -58,10 +58,10 @@ class ContactWidget extends StatelessWidget {
   }
 
   static getIconButton(
-      BoxConstraints constraints,
-      IconData icon,
-      VoidCallback onPressedAction,
-      ) {
+    BoxConstraints constraints,
+    IconData icon,
+    VoidCallback onPressedAction,
+  ) {
     return Container(
       padding: EdgeInsets.all(constraints.maxWidth / 20),
       child: OutlinedButton(
@@ -145,45 +145,67 @@ class ContactWidget extends StatelessWidget {
 
   launchInstagram() async {
     HapticFeedback.vibrate();
+
     try {
-      const nativeUrl = "instagram://user?username=brocantedumarais";
-      await launchUrlString(
-        nativeUrl,
-        mode: LaunchMode.externalNonBrowserApplication,
-      );
-    } catch (e) {
-      if (await launchUrl(
-        Uri.https('www.instagram.com', '/brocantedumarais'),
-        mode: LaunchMode.externalApplication,
-      )) {
-        snackBarUtils.openSimpleSnackBar(translate('contact.instagram.issue'));
+      Uri nativeUrl = Uri.parse('instagram://user?username=brocantedumarais');
+
+      // iOS
+      if (Platform.isIOS) {
+        // Check if Instagram app can be opened
+        if (await canLaunchUrl(nativeUrl)) {
+          await launchUrl(nativeUrl);
+        } else {
+          instagramFallback();
+        }
+
+        // Android
+      } else {
+        await launchUrl(nativeUrl);
       }
+    } catch (e) {
+      // Fallback for Android or if something else wrong happened
+      instagramFallback();
+    }
+  }
+
+  instagramFallback() async {
+    if (await launchUrl(
+      Uri.https('www.instagram.com', '/brocantedumarais'),
+      mode: LaunchMode.externalApplication,
+    )) {
+      snackBarUtils.openSimpleSnackBar(translate('contact.instagram.issue'));
     }
   }
 
   launchFacebook() async {
     HapticFeedback.vibrate();
-    try {
-      if (Platform.isIOS) {
-        const nativeUrl = "fb://profile/1773378096230772";
 
-        if (await canLaunchUrl(Uri.parse(nativeUrl))) {
-          await launchUrl(Uri.parse(nativeUrl));
+    try {
+      // iOS
+      if (Platform.isIOS) {
+        Uri iOSNativeUri = Uri.parse('fb://profile/1773378096230772');
+
+        // Check if Facebook app can be opened
+        if (await canLaunchUrl(iOSNativeUri)) {
+          await launchUrl(iOSNativeUri);
+
+          //  Otherwise, open the browser
         } else {
           facebookFallback();
         }
 
+        // Android
       } else {
-        const nativeUrl = "fb://page/1773378096230772";
-        await launchUrl(Uri.parse(nativeUrl));
+        const androidNativeUri = 'fb://page/1773378096230772';
+        await launchUrl(Uri.parse(androidNativeUri));
       }
-
     } catch (e) {
+      // Fallback for Android or if something else wrong happened
       facebookFallback();
     }
   }
 
-  facebookFallback() async{
+  facebookFallback() async {
     if (!await launchUrl(
       Uri.https('www.facebook.com', '/brocantedumarais'),
       mode: LaunchMode.externalApplication,
