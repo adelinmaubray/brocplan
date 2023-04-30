@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -162,18 +164,31 @@ class ContactWidget extends StatelessWidget {
   launchFacebook() async {
     HapticFeedback.vibrate();
     try {
-      const nativeUrl = "fb://page/1773378096230772";
-      await launchUrlString(
-        nativeUrl,
-        mode: LaunchMode.externalNonBrowserApplication,
-      );
-    } catch (e) {
-      if (await launchUrl(
-        Uri.https('www.facebook.com', '/brocantedumarais'),
-        mode: LaunchMode.externalApplication,
-      )) {
-        snackBarUtils.openSimpleSnackBar(translate('contact.facebook.issue'));
+      if (Platform.isIOS) {
+        const nativeUrl = "fb://profile/1773378096230772";
+
+        if (await canLaunchUrl(Uri.parse(nativeUrl))) {
+          await launchUrl(Uri.parse(nativeUrl));
+        } else {
+          facebookFallback();
+        }
+
+      } else {
+        const nativeUrl = "fb://page/1773378096230772";
+        await launchUrl(Uri.parse(nativeUrl));
       }
+
+    } catch (e) {
+      facebookFallback();
+    }
+  }
+
+  facebookFallback() async{
+    if (!await launchUrl(
+      Uri.https('www.facebook.com', '/brocantedumarais'),
+      mode: LaunchMode.externalApplication,
+    )) {
+      snackBarUtils.openSimpleSnackBar(translate('contact.facebook.issue'));
     }
   }
 }
