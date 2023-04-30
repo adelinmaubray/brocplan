@@ -229,6 +229,8 @@ class MapState extends State<MapWidget> {
       ...foodTrucksLayer.placeMarks,
     ];
 
+    snackBarUtils.openSimpleSnackBar(translate('menu.eat.click'));
+
     showGeneralDialog(
       context: context,
       barrierDismissible: false,

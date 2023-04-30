@@ -13,6 +13,7 @@
 	"menu.roadmap": "Carte",
 	"menu.satellite": "Satellite",
 	"menu.eat": "Se restaurer",
+	"menu.eat.click": "Cliquer sur un endroit pour l'afficher",
 	"menu.add-marker": "Ajouter un repère",
 	"menu.remove-markers": "Supprimer les repères",
 	"menu.tents": "Chapiteaux",

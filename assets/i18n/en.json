@@ -13,6 +13,7 @@
 	"menu.roadmap": "Roadmap",
 	"menu.satellite": "Satellite",
 	"menu.eat": "To eat",
+	"menu.eat.click": "Click on a place to show it",
 	"menu.add-marker": "Add a marker",
 	"menu.remove-markers": "Remove all markers",
 	"menu.tents": "Tents",
