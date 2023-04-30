@@ -194,7 +194,7 @@ class MapState extends State<MapWidget> {
   }
 
   void setMapType(BuildContext context, MapType newMapType) {
-    HapticFeedback.vibrate();
+    HapticFeedback.lightImpact();
     Navigator.pop(context);
 
     widget.updateAppState(layers, newMapType);
@@ -217,7 +217,7 @@ class MapState extends State<MapWidget> {
    * Actions
    */
   void displayList(BuildContext context) {
-    HapticFeedback.vibrate();
+    HapticFeedback.lightImpact();
     Layer? foodTrucksLayer = layers['layer_foodtruck'];
     Layer? tentsLayer = layers['layer_chapiteaux'];
     if (foodTrucksLayer == null || tentsLayer == null) {
@@ -297,7 +297,7 @@ class MapState extends State<MapWidget> {
   }
 
   void addMarker(BuildContext context) async {
-    HapticFeedback.vibrate();
+    HapticFeedback.lightImpact();
     Navigator.pop(context);
 
     await LocationUtils.askForLocationPermission(
@@ -313,7 +313,7 @@ class MapState extends State<MapWidget> {
   }
 
   void removeMarkers(BuildContext context) {
-    HapticFeedback.vibrate();
+    HapticFeedback.lightImpact();
     Navigator.pop(context);
     personalMarkers = [];
     sharedPreferences.remove(sharedPreferenceMarkersKey);
@@ -321,14 +321,14 @@ class MapState extends State<MapWidget> {
   }
 
   void layerTap(String layerName) {
-    HapticFeedback.vibrate();
+    HapticFeedback.lightImpact();
     layers[layerName]!.display = !layers[layerName]!.display;
     removePolyline();
     setMarkers();
   }
 
   void displayAllLayers() {
-    HapticFeedback.vibrate();
+    HapticFeedback.lightImpact();
     for (Layer layer in layers.values) {
       layer.display = true;
     }
@@ -336,7 +336,7 @@ class MapState extends State<MapWidget> {
   }
 
   void hideAllLayers() {
-    HapticFeedback.vibrate();
+    HapticFeedback.lightImpact();
     for (Layer layer in layers.values) {
       layer.display = false;
     }
@@ -451,7 +451,7 @@ class MapState extends State<MapWidget> {
               style: const TextStyle(color: BrocplanColor.secondary),
             ),
             onPressed: () {
-              HapticFeedback.vibrate();
+              HapticFeedback.lightImpact();
               Navigator.pop(context);
               personalMarkerController.text = '';
             },
@@ -462,7 +462,7 @@ class MapState extends State<MapWidget> {
                style: const TextStyle(color: BrocplanColor.secondary),
             ),
             onPressed: () {
-              HapticFeedback.vibrate();
+              HapticFeedback.lightImpact();
               Navigator.pop(context);
               addPersonalMarker();
             },

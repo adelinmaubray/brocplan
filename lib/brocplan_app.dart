@@ -247,7 +247,7 @@ class BrocplanAppState extends State<BrocplanApp> {
   }
 
   void onBottomNavigationBarTap(int index) {
-    HapticFeedback.vibrate();
+    HapticFeedback.lightImpact();
     setState(() {
       selectedPageIndex = index;
       switch (index) {

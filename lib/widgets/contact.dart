@@ -82,7 +82,7 @@ class ContactWidget extends StatelessWidget {
   }
 
   mailTo() async {
-    HapticFeedback.vibrate();
+    HapticFeedback.lightImpact();
     final mailto = Mailto(
       to: ['brocante@maubray.be'],
       subject: translate('contact.email.subject'),
@@ -93,7 +93,7 @@ class ContactWidget extends StatelessWidget {
   }
 
   phoneTo() async {
-    HapticFeedback.vibrate();
+    HapticFeedback.lightImpact();
     Uri phoneNumber = Uri.parse('tel:+32 494 47 66 55');
     if (!await launchUrl(phoneNumber)) {
       snackBarUtils.openSimpleSnackBar(translate('contact.phone.issue'));
@@ -101,7 +101,7 @@ class ContactWidget extends StatelessWidget {
   }
 
   mapTo(BuildContext context) async {
-    HapticFeedback.vibrate();
+    HapticFeedback.lightImpact();
     final coords = Coords(50.551497, 3.502374);
     const title = "Maubray";
     const zoom = 15;
@@ -137,7 +137,7 @@ class ContactWidget extends StatelessWidget {
   }
 
   webTo() async {
-    HapticFeedback.vibrate();
+    HapticFeedback.lightImpact();
     if (!await launchUrl(Uri.https('brocante.maubray.be', '/contact.html'),
         mode: LaunchMode.externalApplication)) {
       snackBarUtils.openSimpleSnackBar(translate('contact.web.issue'));
@@ -145,8 +145,7 @@ class ContactWidget extends StatelessWidget {
   }
 
   launchInstagram() async {
-    HapticFeedback.vibrate();
-
+    HapticFeedback.lightImpact();
     try {
       Uri nativeUrl = Uri.parse('instagram://user?username=brocantedumarais');
 
@@ -179,8 +178,7 @@ class ContactWidget extends StatelessWidget {
   }
 
   launchFacebook() async {
-    HapticFeedback.vibrate();
-
+    HapticFeedback.lightImpact();
     try {
       // iOS
       if (Platform.isIOS) {
