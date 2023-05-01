@@ -169,7 +169,7 @@ class ContactWidget extends StatelessWidget {
   }
 
   instagramFallback() async {
-    if (await launchUrl(
+    if (!await launchUrl(
       Uri.https('www.instagram.com', '/brocantedumarais'),
       mode: LaunchMode.externalApplication,
     )) {
