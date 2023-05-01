@@ -5,8 +5,8 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import 'constants/colors.dart';
 import 'layer/layer.dart';
-import 'utils/divider_utils.dart';
-import 'utils/list_tite_utils.dart';
+import 'utils/ui/divider_utils.dart';
+import 'utils/ui/list_tile_utils.dart';
 import 'widgets/contact.dart';
 import 'widgets/map.dart';
 import 'widgets/webview.dart';
@@ -34,7 +34,10 @@ class BrocplanAppState extends State<BrocplanApp> {
   @override
   Widget build(BuildContext context) {
     List<Widget> pages = <Widget>[
-      MapWidget(key: mapKey, updateAppState: updateState,),
+      MapWidget(
+        key: mapKey,
+        updateAppState: updateState,
+      ),
       const WebviewWidget(),
       ContactWidget(),
     ];
@@ -102,7 +105,8 @@ class BrocplanAppState extends State<BrocplanApp> {
                           image: DecorationImage(
                             scale: 1.85,
                             image: AssetImage(
-                                'assets/images/logo_yellow_transparent.png'),
+                              'assets/images/logo_yellow_transparent.png',
+                            ),
                             fit: BoxFit.scaleDown,
                           )),
                       child: null,
@@ -118,8 +122,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                   ListTileUtils.getDrawerListTile(
                     text: translate('menu.satellite'),
                     icon: Icons.satellite_rounded,
-                    isSelected:
-                    mapType == MapType.satellite,
+                    isSelected: mapType == MapType.satellite,
                     onTapFunction: () => mapKey.currentState
                         ?.setMapType(context, MapType.satellite),
                   ),
@@ -148,10 +151,8 @@ class BrocplanAppState extends State<BrocplanApp> {
                     icon: Icons.local_drink_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.layerTap('layer_chapiteaux'),
-                    isSelected:
-                    layers['layer_chapiteaux'] != null
-                        ? layers['layer_chapiteaux']!
-                        .display
+                    isSelected: layers['layer_chapiteaux'] != null
+                        ? layers['layer_chapiteaux']!.display
                         : false,
                   ),
                   ListTileUtils.getDrawerListTile(
@@ -159,10 +160,8 @@ class BrocplanAppState extends State<BrocplanApp> {
                     icon: Icons.restaurant_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.layerTap('layer_foodtruck'),
-                    isSelected:
-                    layers['layer_foodtruck'] != null
-                        ? layers['layer_foodtruck']!
-                        .display
+                    isSelected: layers['layer_foodtruck'] != null
+                        ? layers['layer_foodtruck']!.display
                         : false,
                   ),
                   ListTileUtils.getDrawerListTile(
@@ -170,8 +169,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                     icon: Icons.local_parking_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.layerTap('layer_parking'),
-                    isSelected: layers['layer_parking'] !=
-                        null
+                    isSelected: layers['layer_parking'] != null
                         ? layers['layer_parking']!.display
                         : false,
                   ),
@@ -180,10 +178,8 @@ class BrocplanAppState extends State<BrocplanApp> {
                     icon: Icons.family_restroom_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.layerTap('layer_toilettes'),
-                    isSelected:
-                    layers['layer_toilettes'] != null
-                        ? layers['layer_toilettes']!
-                        .display
+                    isSelected: layers['layer_toilettes'] != null
+                        ? layers['layer_toilettes']!.display
                         : false,
                   ),
                   ListTileUtils.getDrawerListTile(
@@ -191,8 +187,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                     icon: Icons.local_hospital_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.layerTap('layer_secours'),
-                    isSelected: layers['layer_secours'] !=
-                        null
+                    isSelected: layers['layer_secours'] != null
                         ? layers['layer_secours']!.display
                         : false,
                   ),
@@ -201,8 +196,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                     icon: Icons.info_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.layerTap('layer_info'),
-                    isSelected:
-                    layers['layer_info'] != null
+                    isSelected: layers['layer_info'] != null
                         ? layers['layer_info']!.display
                         : false,
                   ),
@@ -211,8 +205,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                     icon: Icons.exit_to_app_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.layerTap('layer_entrees'),
-                    isSelected: layers['layer_entrees'] !=
-                        null
+                    isSelected: layers['layer_entrees'] != null
                         ? layers['layer_entrees']!.display
                         : false,
                   ),
@@ -221,10 +214,8 @@ class BrocplanAppState extends State<BrocplanApp> {
                     icon: Icons.smart_toy_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.layerTap('layer_activitees'),
-                    isSelected:
-                    layers['layer_activitees'] != null
-                        ? layers['layer_activitees']!
-                        .display
+                    isSelected: layers['layer_activitees'] != null
+                        ? layers['layer_activitees']!.display
                         : false,
                   ),
                   DividerUtils.getDrawerDivider(),
@@ -267,7 +258,7 @@ class BrocplanAppState extends State<BrocplanApp> {
       }
     });
   }
-  
+
   void updateState(Map<String, Layer> newLayers, MapType newMapType) {
     setState(() {
       mapType = newMapType;

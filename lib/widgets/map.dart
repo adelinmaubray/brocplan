@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:brocplan_flutter/utils/connectivity_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_polyline_points/flutter_polyline_points.dart';
@@ -89,7 +90,7 @@ class MapState extends State<MapWidget> {
   }
 
   void onMapCreated(GoogleMapController controller) async {
-    final mapStyle = await rootBundle.loadString('assets/layers/map_style.txt');
+    final mapStyle = await rootBundle.loadString('assets/map/map_style.txt');
     mapController = controller;
     mapController.setMapStyle(mapStyle);
   }
@@ -118,6 +119,7 @@ class MapState extends State<MapWidget> {
     for (String layerFileName in assetsKmzFilesName) {
       final layerName = layerFileName.split('.').first;
       final File kmzFile = File("$localPath/$layerFileName");
+      // final File zipFile = File("$localPath/$layerName.zip");
 
       // Check if KMZ file already exists
       // If not, copy from assets
@@ -125,10 +127,13 @@ class MapState extends State<MapWidget> {
         final ByteData kmzFileFromAsset =
             await rootBundle.load('assets/layers/$layerFileName');
 
-        await kmzFile.writeAsBytes(kmzFileFromAsset.buffer.asUint8List(
-          kmzFileFromAsset.offsetInBytes,
-          kmzFileFromAsset.lengthInBytes,
-        ));
+        await kmzFile.writeAsBytes(
+          kmzFileFromAsset.buffer.asUint8List(
+            kmzFileFromAsset.offsetInBytes,
+            kmzFileFromAsset.lengthInBytes,
+          ),
+          flush: true,
+        );
       }
 
       // Compute the layers
@@ -145,35 +150,49 @@ class MapState extends State<MapWidget> {
       layers,
       localPath,
       assetsKmzFilesName,
+      snackBarUtils,
     );
-    snackBarUtils.openSimpleSnackBar(translate('map.poi-updated'));
     setMarkers();
   }
 
   void getPolylines(LatLng destination) async {
+
+    // Check for Internet connection and return if not available
+    if (!await ConnectivityUtil.checkConnectivity(snackBarUtils)) {
+      removePolyline();
+      return;
+    }
+
+    // Ask for location permissions
     await LocationUtils.askForLocationPermission(
       snackBarUtils,
       updateLocationStatus,
     );
 
-    if (locationPermissionStatus == LocationPermission.whileInUse) {
-      final currentLocation = await Geolocator.getCurrentPosition();
-      PolylinePoints polylinePoints = PolylinePoints();
+    // Return if the location is not accepted
+    if (locationPermissionStatus != LocationPermission.whileInUse) {
+      removePolyline();
+      return;
+    }
 
-      PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(
-        GoogleApiKey.value,
-        PointLatLng(currentLocation.latitude, currentLocation.longitude),
-        PointLatLng(destination.latitude, destination.longitude),
-        travelMode: TravelMode.walking,
-      );
+    // Get the current location
+    final currentLocation = await Geolocator.getCurrentPosition();
+    PolylinePoints polylinePoints = PolylinePoints();
 
-      if (result.points.isNotEmpty) {
-        setState(() {
-          polylines = result.points
-              .map((point) => LatLng(point.latitude, point.longitude))
-              .toList();
-        });
-      }
+    // Get the route (Google Direction API calls)
+    PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(
+      GoogleApiKey.value,
+      PointLatLng(currentLocation.latitude, currentLocation.longitude),
+      PointLatLng(destination.latitude, destination.longitude),
+      travelMode: TravelMode.walking,
+    );
+
+    if (result.points.isNotEmpty) {
+      setState(() {
+        polylines = result.points
+            .map((point) => LatLng(point.latitude, point.longitude))
+            .toList();
+      });
     }
   }
 
@@ -310,7 +329,7 @@ class MapState extends State<MapWidget> {
     if (locationPermissionStatus == LocationPermission.whileInUse) {
       showFullScreenDialog(context);
     } else {
-      snackBarUtils.openSimpleSnackBar(translate('location.accept'));
+      snackBarUtils.openSimpleSnackBar(translate('location.accept.marker'));
     }
   }
 
@@ -461,7 +480,7 @@ class MapState extends State<MapWidget> {
           TextButton(
             child: Text(
               translate('ok').toUpperCase(),
-               style: const TextStyle(color: BrocplanColor.secondary),
+              style: const TextStyle(color: BrocplanColor.secondary),
             ),
             onPressed: () {
               HapticFeedback.lightImpact();

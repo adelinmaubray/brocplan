@@ -1,6 +1,8 @@
 import 'dart:io';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:brocplan_flutter/utils/connectivity_utils.dart';
+import 'package:brocplan_flutter/utils/snackbar_utils.dart';
+import 'package:flutter_translate/flutter_translate.dart';
 import 'package:ftpconnect/ftpconnect.dart';
 
 import '../constants/ftp.dart';
@@ -12,14 +14,12 @@ class FtpUtils {
     Map<String, Layer> existingLayers,
     String localPath,
     List<String> assetsKmzFilesName,
+    SnackBarUtils snackBarUtils,
   ) async {
-
     final Map<String, Layer> ret = {};
 
     // Check the internet connexion. If so, download the KMZ file
-    final connectivityResult = await (Connectivity().checkConnectivity());
-    if (connectivityResult == ConnectivityResult.mobile ||
-        connectivityResult == ConnectivityResult.wifi) {
+    if (await ConnectivityUtil.checkConnectivity(snackBarUtils)) {
       await FtpUtils.downloadFiles(localPath);
     } else {
       return existingLayers;
@@ -36,6 +36,7 @@ class FtpUtils {
       );
     }
 
+    snackBarUtils.openSimpleSnackBar(translate('map.poi-updated'));
     return ret;
   }
 

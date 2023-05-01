@@ -27,7 +27,11 @@
 	"menu.show": "Bekijk alle categorieën",
 	"menu.hide": "Verberg alle lagen",
 	"add-marker.popup.title": "Wat is de naam van je speld ?",
-	"location.accept": "Activeer en accepteer de locatie om een marker toe te voegen",
+	"location.activate": "Activeer de locatie !",
+	"location.accept.marker": "Activeer en accepteer de locatie om een marker toe te voegen",
+	"location.accept.all-functionalities": "Schakel locatie in om van alle functies te genieten",
+	"internet.connection": "Maak verbinding met het internet om van alle functies te genieten",
+	"settings": "Instellingen",
 	"ok": "Ok",
 	"cancel": "Annuleren"
 }

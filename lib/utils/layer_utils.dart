@@ -12,10 +12,10 @@ import 'marker_utils.dart';
 class LayerUtils {
   static Future<Layer> extractOneLayerFromKmzFile(
       String localPath, String layerName, File kmzFile) async {
-
     // Unzip the KMZ file
     final Directory kmlDirectory = Directory("$localPath/$layerName");
-    final zipFile = await kmzFile.rename('${kmzFile.path.substring(0, kmzFile.path.length - 3)}.zip');
+    final zipFile = await kmzFile
+        .copy('${kmzFile.path.substring(0, kmzFile.path.length - 3)}zip');
 
     await extractFileToDisk(zipFile.path, kmlDirectory.path);
 
@@ -82,7 +82,8 @@ class LayerUtils {
     return Layer(name: layerName, placeMarks: placeMarks);
   }
 
-  static Future<Set<Marker>> layerToMarkers(Layer layer, void Function(LatLng)? onTap) async {
+  static Future<Set<Marker>> layerToMarkers(
+      Layer layer, void Function(LatLng)? onTap) async {
     if (!layer.display) {
       return {};
     }
@@ -91,16 +92,16 @@ class LayerUtils {
     for (PlaceMark placeMark in layer.placeMarks) {
       markers.add(
         Marker(
-          markerId:
-              MarkerId('${layer.name}-${placeMark.name}-${const Uuid().v4()}'),
-          infoWindow: InfoWindow(
-            title: placeMark.name,
-            snippet: placeMark.description,
-          ),
-          position: placeMark.position,
-          icon: BitmapDescriptor.fromBytes(await placeMark.icon.readAsBytes()),
-          onTap: () => MarkerUtils.markerTapped(onTap, placeMark.position)
-        ),
+            markerId: MarkerId(
+                '${layer.name}-${placeMark.name}-${const Uuid().v4()}'),
+            infoWindow: InfoWindow(
+              title: placeMark.name,
+              snippet: placeMark.description,
+            ),
+            position: placeMark.position,
+            icon:
+                BitmapDescriptor.fromBytes(await placeMark.icon.readAsBytes()),
+            onTap: () => MarkerUtils.markerTapped(onTap, placeMark.position)),
       );
     }
 

@@ -27,7 +27,11 @@
 	"menu.show": "Display all layers",
 	"menu.hide": "Hide all layers",
 	"add-marker.popup.title": "What is the name of your pin ?",
-	"location.accept": "Please activate and accept the location to add a marker",
+	"location.activate": "Please activate the location !",
+	"location.accept.marker": "Please activate and accept the location to add a marker",
+	"location.accept.all-functionalities": "Please enable location to enjoy all features",
+	"internet.connection": "Please connect to the Internet to enjoy all the features",
+	"settings": "Settings",
 	"ok": "Ok",
 	"cancel": "Cancel"
 }

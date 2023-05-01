@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_translate/flutter_translate.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class SnackBarUtils {
@@ -27,8 +28,8 @@ class SnackBarUtils {
     final snackBar = SnackBar(
       content: Text(text),
       duration: const Duration(seconds: 20),
-      action: const SnackBarAction(
-        label: 'Paramètres',
+      action: SnackBarAction(
+        label: translate('settings'),
         onPressed: openAppSettings,
       ),
     );

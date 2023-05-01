@@ -1,5 +1,4 @@
-
-
+import 'package:flutter_translate/flutter_translate.dart';
 import 'package:geolocator/geolocator.dart';
 
 import 'snackbar_utils.dart';
@@ -13,9 +12,7 @@ class LocationUtils {
     if (!await Geolocator.isLocationServiceEnabled()) {
 
       // Location disable on the device
-      snackBarUtils.openLongSnackBar(
-        'Veuillez activer la localisation !',
-      );
+      snackBarUtils.openLongSnackBar(translate('location.activate'));
 
     } else {
 
@@ -28,17 +25,13 @@ class LocationUtils {
         permissionStatus = await Geolocator.requestPermission();
         updateStatus(permissionStatus);
         if (permissionStatus == LocationPermission.denied) {
-          snackBarUtils.openSnackBarOpenSettings(
-            'Veuillez autoriser la localisation afin de profiter de toutes les fonctionnalités',
-          );
+          snackBarUtils.openSnackBarOpenSettings(translate('location.accept.all-functionalities'));
         }
       }
 
       if (permissionStatus == LocationPermission.deniedForever) {
         // Permissions are denied forever, handle appropriately.
-        snackBarUtils.openSnackBarOpenSettings(
-          'Veuillez autoriser la localisation afin de profiter de toutes les fonctionnalités',
-        );
+        snackBarUtils.openSnackBarOpenSettings(translate('location.accept.all-functionalities'));
       }
     }
   }

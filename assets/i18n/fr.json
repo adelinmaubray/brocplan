@@ -27,7 +27,11 @@
 	"menu.show": "Afficher toutes les catégories",
 	"menu.hide": "Cacher toutes les catégories",
 	"add-marker.popup.title": "Quel est le nom de votre pin ?",
-	"location.accept": "Veuillez activer et accepter la localisation pour ajouter un point",
+	"location.activate": "Veuillez activer la localisation !",
+	"location.accept.marker": "Veuillez activer et accepter la localisation pour ajouter un point",
+	"location.accept.all-functionalities": "Veuillez autoriser la localisation afin de profiter de toutes les fonctionnalités",
+	"internet.connection": "Veuillez vous connecter à Internet afin de profiter de toutes les fonctionnalités",
+	"settings": "Paramètres",
 	"ok": "Ok",
 	"cancel": "Cancel"
 }
