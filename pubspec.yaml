@@ -1,5 +1,5 @@
-name: brocplan_flutter
-description: New version of Brocplan done with Flutter
+name: brocplan
+description: The official application of the Brocante du Marais in Maubray (interactive map)
 
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.

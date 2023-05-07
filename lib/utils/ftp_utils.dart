@@ -1,14 +1,14 @@
 import 'dart:io';
 
-import 'package:brocplan_flutter/utils/connectivity_utils.dart';
-import 'package:brocplan_flutter/utils/snackbar_utils.dart';
 import 'package:flutter_translate/flutter_translate.dart';
 import 'package:ftpconnect/ftpconnect.dart';
 import 'package:path/path.dart';
 
 import '../constants/ftp.dart';
 import '../layer/layer.dart';
+import 'connectivity_utils.dart';
 import 'layer_utils.dart';
+import 'snackbar_utils.dart';
 
 class FtpUtils {
   static Future<Map<String, Layer>> downloadKmzFileFromServer(
