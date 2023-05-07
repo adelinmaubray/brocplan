@@ -14,8 +14,8 @@ class LayerUtils {
       String localPath, String layerName, File kmzFile) async {
     // Unzip the KMZ file
     final Directory kmlDirectory = Directory("$localPath/$layerName");
-    final zipFile = await kmzFile
-        .copy('${kmzFile.path.substring(0, kmzFile.path.length - 3)}zip');
+    final zipFile = kmzFile
+        .copySync('${kmzFile.path.substring(0, kmzFile.path.length - 3)}zip');
 
     await extractFileToDisk(zipFile.path, kmlDirectory.path);
 
@@ -83,7 +83,9 @@ class LayerUtils {
   }
 
   static Future<Set<Marker>> layerToMarkers(
-      Layer layer, void Function(LatLng)? onTap) async {
+    Layer layer,
+    void Function(LatLng)? onTap,
+  ) async {
     if (!layer.display) {
       return {};
     }
@@ -92,19 +94,48 @@ class LayerUtils {
     for (PlaceMark placeMark in layer.placeMarks) {
       markers.add(
         Marker(
-            markerId: MarkerId(
-                '${layer.name}-${placeMark.name}-${const Uuid().v4()}'),
-            infoWindow: InfoWindow(
-              title: placeMark.name,
-              snippet: placeMark.description,
-            ),
-            position: placeMark.position,
-            icon:
-                BitmapDescriptor.fromBytes(await placeMark.icon.readAsBytes()),
-            onTap: () => MarkerUtils.markerTapped(onTap, placeMark.position)),
+          markerId:
+              MarkerId('${layer.name}-${placeMark.name}-${const Uuid().v4()}'),
+          infoWindow: InfoWindow(
+            title: placeMark.name,
+            snippet: placeMark.description,
+          ),
+          position: placeMark.position,
+          icon: BitmapDescriptor.fromBytes(await placeMark.icon.readAsBytes()),
+          onTap: () => MarkerUtils.markerTapped(onTap, placeMark.position),
+        ),
       );
     }
 
     return markers;
+  }
+
+  static bool equals(
+    Map<String, Layer> mapLayers1,
+    Map<String, Layer> mapLayers2,
+  ) {
+    // Check if the length is the same
+    if (mapLayers1.length != mapLayers2.length) {
+      return false;
+    }
+
+    // for each layer
+    for (MapEntry<String, Layer> item in mapLayers1.entries) {
+
+      // Check that the layer exists
+      Layer? layer2 =  mapLayers2[item.key];
+      if (layer2 == null) {
+        return false;
+      }
+
+      Layer layer1 = item.value;
+
+      // Check is the layer is equals ('==' is override)
+      if (layer1 != layer2) {
+        return false;
+      }
+    }
+
+    return true;
   }
 }

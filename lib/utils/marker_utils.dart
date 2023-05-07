@@ -9,13 +9,23 @@ class MarkerUtils {
         'longitude': marker.position.longitude
       };
 
-  static Marker fromJson(Map<String, dynamic> information) => Marker(
-        markerId: MarkerId(const Uuid().v4()),
-        infoWindow: InfoWindow(title: information['title']),
-        position: LatLng(information['latitude'], information['longitude']),
-        icon: BitmapDescriptor.defaultMarkerWithHue(46),
-        onTap: () => HapticFeedback.vibrate(),
-      );
+  static Marker fromJson(
+    Map<String, dynamic> information,
+    void Function(LatLng)? onTap,
+  ) {
+    final LatLng markerPosition = LatLng(
+      information['latitude'],
+      information['longitude'],
+    );
+
+    return Marker(
+      markerId: MarkerId(const Uuid().v4()),
+      infoWindow: InfoWindow(title: information['title']),
+      position: markerPosition,
+      icon: BitmapDescriptor.defaultMarkerWithHue(46),
+      onTap: () => markerTapped(onTap, markerPosition),
+    );
+  }
 
   static void markerTapped(void Function(LatLng)? onTap, LatLng destination) {
     HapticFeedback.lightImpact();

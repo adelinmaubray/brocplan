@@ -31,6 +31,9 @@
 	"location.accept.marker": "Activeer en accepteer de locatie om een marker toe te voegen",
 	"location.accept.all-functionalities": "Schakel locatie in om van alle functies te genieten",
 	"internet.connection": "Maak verbinding met het internet om van alle functies te genieten",
+	"ftp.connection": "Onmogelijk om verbinding te maken met de server",
+	"ftp.download": "Fout bij het downloaden van de update",
+	"ftp.disconnection": "Fout tijdens de ontkoppeling van de server",
 	"settings": "Instellingen",
 	"ok": "Ok",
 	"cancel": "Annuleren"

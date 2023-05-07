@@ -31,7 +31,10 @@
 	"location.accept.marker": "Veuillez activer et accepter la localisation pour ajouter un point",
 	"location.accept.all-functionalities": "Veuillez autoriser la localisation afin de profiter de toutes les fonctionnalités",
 	"internet.connection": "Veuillez vous connecter à Internet afin de profiter de toutes les fonctionnalités",
+	"ftp.connection": "Impossible de se connecter au server",
+	"ftp.download": "Erreur lors du téléchargement de la mise à jour",
+	"ftp.disconnection": "Problème lors de la déconnexion du server",
 	"settings": "Paramètres",
 	"ok": "Ok",
-	"cancel": "Cancel"
+	"cancel": "Annuler"
 }

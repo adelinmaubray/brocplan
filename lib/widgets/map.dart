@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:brocplan_flutter/utils/connectivity_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_polyline_points/flutter_polyline_points.dart';
@@ -15,6 +14,7 @@ import '../constants/colors.dart';
 import '../constants/ftp.dart';
 import '../layer/layer.dart';
 import '../layer/placemark.dart';
+import '../utils/connectivity_utils.dart';
 import '../utils/file_utils.dart';
 import '../utils/ftp_utils.dart';
 import '../utils/layer_utils.dart';
@@ -99,13 +99,14 @@ class MapState extends State<MapWidget> {
    * Getters
    */
   void getKmzFiles() async {
-    // Get the previously
+    // Get the previously saved markers
     sharedPreferences = await SharedPreferences.getInstance();
     final retrievedMarkers =
         sharedPreferences.getStringList(sharedPreferenceMarkersKey);
     if (retrievedMarkers != null) {
       personalMarkers = retrievedMarkers
-          .map((marker) => MarkerUtils.fromJson(jsonDecode(marker)))
+          .map((marker) =>
+              MarkerUtils.fromJson(jsonDecode(marker), getPolylines))
           .toList();
     }
 
@@ -119,7 +120,6 @@ class MapState extends State<MapWidget> {
     for (String layerFileName in assetsKmzFilesName) {
       final layerName = layerFileName.split('.').first;
       final File kmzFile = File("$localPath/$layerFileName");
-      // final File zipFile = File("$localPath/$layerName.zip");
 
       // Check if KMZ file already exists
       // If not, copy from assets
@@ -143,20 +143,26 @@ class MapState extends State<MapWidget> {
         kmzFile,
       );
     }
+    // end for each layer...
+
     setMarkers();
 
     // Download the KMZ from the server to update the existing ones
-    layers = await FtpUtils.downloadKmzFileFromServer(
+    final updatedLayers = await FtpUtils.downloadKmzFileFromServer(
       layers,
       localPath,
       assetsKmzFilesName,
       snackBarUtils,
     );
-    setMarkers();
+
+    if (!LayerUtils.equals(layers, updatedLayers)) {
+      layers = updatedLayers;
+      snackBarUtils.openSimpleSnackBar(translate('map.poi-updated'));
+      setMarkers();
+    }
   }
 
   void getPolylines(LatLng destination) async {
-
     // Check for Internet connection and return if not available
     if (!await ConnectivityUtil.checkConnectivity(snackBarUtils)) {
       removePolyline();
@@ -415,13 +421,14 @@ class MapState extends State<MapWidget> {
         LatLng(currentLocation.latitude, currentLocation.longitude);
     personalMarkers.add(
       Marker(
-          markerId: MarkerId('custom-${const Uuid().v4()}'),
-          infoWindow: InfoWindow(
-            title: personalMarkerController.text,
-          ),
-          position: location,
-          icon: BitmapDescriptor.defaultMarkerWithHue(46),
-          onTap: () => MarkerUtils.markerTapped(getPolylines, location)),
+        markerId: MarkerId('custom-${const Uuid().v4()}'),
+        infoWindow: InfoWindow(
+          title: personalMarkerController.text,
+        ),
+        position: location,
+        icon: BitmapDescriptor.defaultMarkerWithHue(46),
+        onTap: () => MarkerUtils.markerTapped(getPolylines, location),
+      ),
     );
 
     setMarkers();

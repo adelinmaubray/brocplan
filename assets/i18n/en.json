@@ -31,6 +31,9 @@
 	"location.accept.marker": "Please activate and accept the location to add a marker",
 	"location.accept.all-functionalities": "Please enable location to enjoy all features",
 	"internet.connection": "Please connect to the Internet to enjoy all the features",
+	"ftp.connection": "Impossible to establish connection with the server",
+	"ftp.download": "Error downloading the update",
+	"ftp.disconnection": "Error during the server disconnection",
 	"settings": "Settings",
 	"ok": "Ok",
 	"cancel": "Cancel"
