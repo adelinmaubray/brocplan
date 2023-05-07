@@ -72,7 +72,12 @@ class FtpUtils {
     }
 
     // Download the folder
-    if (!await ftpClient.downloadDirectory('/', destinationDirectory)) {
+    if (!await ftpClient.downloadDirectory(
+      '/',
+      destinationDirectory,
+      pRetryCount: 3,
+    )) {
+
       snackBarUtils.openSimpleSnackBar(translate('ftp.download'));
       return false;
     }
