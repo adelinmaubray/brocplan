@@ -395,7 +395,8 @@ class MapState extends State<MapWidget> {
       ...foodTrucksLayer.placeMarks,
     ][index];
 
-    moveCamera(selectedFoodTruck.position);
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => moveCamera(selectedFoodTruck.position));
   }
 
   void moveCamera(LatLng newPosition) {
@@ -403,13 +404,15 @@ class MapState extends State<MapWidget> {
         markers.where((marker) => marker.position == newPosition).first;
 
     selectedMarker.onTap!();
+    // FIXME this is not working
+    // Invalid markerId, showInfoWindow called with invalid markerId
     mapController.showMarkerInfoWindow(selectedMarker.markerId);
 
     mapController.moveCamera(
       CameraUpdate.newCameraPosition(
         CameraPosition(
           target: newPosition,
-          zoom: 18.2,
+          zoom: 18.5,
         ),
       ),
     );

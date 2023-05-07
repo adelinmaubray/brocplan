@@ -77,7 +77,6 @@ class FtpUtils {
       destinationDirectory,
       pRetryCount: 3,
     )) {
-
       snackBarUtils.openSimpleSnackBar(translate('ftp.download'));
       return false;
     }

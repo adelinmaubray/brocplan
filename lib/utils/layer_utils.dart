@@ -94,8 +94,7 @@ class LayerUtils {
     for (PlaceMark placeMark in layer.placeMarks) {
       markers.add(
         Marker(
-          markerId:
-              MarkerId('${layer.name}-${placeMark.name}-${const Uuid().v4()}'),
+          markerId: MarkerId('${layer.name}-${const Uuid().v4()}'),
           infoWindow: InfoWindow(
             title: placeMark.name,
             snippet: placeMark.description,
@@ -121,9 +120,8 @@ class LayerUtils {
 
     // for each layer
     for (MapEntry<String, Layer> item in mapLayers1.entries) {
-
       // Check that the layer exists
-      Layer? layer2 =  mapLayers2[item.key];
+      Layer? layer2 = mapLayers2[item.key];
       if (layer2 == null) {
         return false;
       }
