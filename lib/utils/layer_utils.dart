@@ -79,7 +79,7 @@ class LayerUtils {
       ));
     }
 
-    return Layer(name: layerName, placeMarks: placeMarks);
+    return Layer(layerName, placeMarks);
   }
 
   static Future<Set<Marker>> layerToMarkers(

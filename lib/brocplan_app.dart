@@ -147,6 +147,24 @@ class BrocplanAppState extends State<BrocplanApp> {
                   ),
                   DividerUtils.getDrawerDivider(),
                   ListTileUtils.getDrawerListTile(
+                    text: translate('menu.entries'),
+                    icon: Icons.exit_to_app_rounded,
+                    onTapFunction: () =>
+                        mapKey.currentState?.layerTap('layer_entrees'),
+                    isSelected: layers['layer_entrees'] != null
+                        ? layers['layer_entrees']!.display
+                        : false,
+                  ),
+                  ListTileUtils.getDrawerListTile(
+                    text: translate('menu.parkings'),
+                    icon: Icons.local_parking_rounded,
+                    onTapFunction: () =>
+                        mapKey.currentState?.layerTap('layer_parking'),
+                    isSelected: layers['layer_parking'] != null
+                        ? layers['layer_parking']!.display
+                        : false,
+                  ),
+                  ListTileUtils.getDrawerListTile(
                     text: translate('menu.tents'),
                     icon: Icons.local_drink_rounded,
                     onTapFunction: () =>
@@ -165,30 +183,12 @@ class BrocplanAppState extends State<BrocplanApp> {
                         : false,
                   ),
                   ListTileUtils.getDrawerListTile(
-                    text: translate('menu.parkings'),
-                    icon: Icons.local_parking_rounded,
-                    onTapFunction: () =>
-                        mapKey.currentState?.layerTap('layer_parking'),
-                    isSelected: layers['layer_parking'] != null
-                        ? layers['layer_parking']!.display
-                        : false,
-                  ),
-                  ListTileUtils.getDrawerListTile(
                     text: translate('menu.toilets'),
                     icon: Icons.family_restroom_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.layerTap('layer_toilettes'),
                     isSelected: layers['layer_toilettes'] != null
                         ? layers['layer_toilettes']!.display
-                        : false,
-                  ),
-                  ListTileUtils.getDrawerListTile(
-                    text: translate('menu.rescue'),
-                    icon: Icons.local_hospital_rounded,
-                    onTapFunction: () =>
-                        mapKey.currentState?.layerTap('layer_secours'),
-                    isSelected: layers['layer_secours'] != null
-                        ? layers['layer_secours']!.display
                         : false,
                   ),
                   ListTileUtils.getDrawerListTile(
@@ -201,21 +201,30 @@ class BrocplanAppState extends State<BrocplanApp> {
                         : false,
                   ),
                   ListTileUtils.getDrawerListTile(
-                    text: translate('menu.entries'),
-                    icon: Icons.exit_to_app_rounded,
-                    onTapFunction: () =>
-                        mapKey.currentState?.layerTap('layer_entrees'),
-                    isSelected: layers['layer_entrees'] != null
-                        ? layers['layer_entrees']!.display
-                        : false,
-                  ),
-                  ListTileUtils.getDrawerListTile(
                     text: translate('menu.activities'),
                     icon: Icons.smart_toy_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.layerTap('layer_activitees'),
                     isSelected: layers['layer_activitees'] != null
                         ? layers['layer_activitees']!.display
+                        : false,
+                  ),
+                  ListTileUtils.getDrawerListTile(
+                    text: translate('menu.rescue'),
+                    icon: Icons.local_hospital_rounded,
+                    onTapFunction: () =>
+                        mapKey.currentState?.layerTap('layer_secours'),
+                    isSelected: layers['layer_secours'] != null
+                        ? layers['layer_secours']!.display
+                        : false,
+                  ),
+                  ListTileUtils.getDrawerListTile(
+                    text: translate('menu.exits'),
+                    icon: Icons.directions_car_rounded,
+                    onTapFunction: () =>
+                        mapKey.currentState?.layerTap('layer_sorties'),
+                    isSelected: layers['layer_sorties'] != null
+                        ? layers['layer_sorties']!.display
                         : false,
                   ),
                   DividerUtils.getDrawerDivider(),

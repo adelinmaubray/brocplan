@@ -5,13 +5,12 @@ import 'placemark.dart';
 class Layer {
   String name;
   List<PlaceMark> placeMarks;
-  bool display;
+  late bool display;
 
-  Layer({
-    required this.name,
-    required this.placeMarks,
-    this.display = true
-  });
+  Layer(this.name, this.placeMarks) {
+    var doNotDisplay = ["layer_sorties", "layer_parking", "layer_info"];
+    display = doNotDisplay.contains(name) ? false : true;
+  }
 
   @override
   bool operator ==(Object other) =>
