@@ -55,7 +55,8 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("O:\\OneDrive - UMONS\\Documents\\Android\\keystore_lamimaubray.jks")
+//            storeFile file("O:\\OneDrive - UMONS\\Documents\\Android\\keystore_lamimaubray.jks")
+            storeFile file("/Users/adelinrommes/Library/CloudStorage/OneDrive-UMONS/Documents/Android/keystore_lamimaubray.jks")
             storePassword "KeyStore@632781ar"
             keyAlias "lamimaubray"
             keyPassword "KeyStore@632781ar"
