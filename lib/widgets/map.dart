@@ -186,12 +186,14 @@ class MapState extends State<MapWidget> {
     PolylinePoints polylinePoints = PolylinePoints();
 
     // Get the route (Google Direction API calls)
-    PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(
-      GoogleApiKey.value,
-      PointLatLng(currentLocation.latitude, currentLocation.longitude),
-      PointLatLng(destination.latitude, destination.longitude),
-      travelMode: TravelMode.walking,
+    PolylineRequest request = PolylineRequest(
+      origin: PointLatLng(currentLocation.latitude, currentLocation.longitude),
+      destination: PointLatLng(destination.latitude, destination.longitude),
+      mode: TravelMode.walking,
     );
+
+    PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(
+        request: request, googleApiKey: GoogleApiKey.value);
 
     if (result.points.isNotEmpty) {
       setState(() {
