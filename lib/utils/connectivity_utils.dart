@@ -5,9 +5,10 @@ import 'snackbar_utils.dart';
 
 class ConnectivityUtil {
   static Future<bool> checkConnectivity(SnackBarUtils snackBarUtils) async {
-    final connectivityResult = await (Connectivity().checkConnectivity());
-    if (connectivityResult == ConnectivityResult.mobile
-        || connectivityResult == ConnectivityResult.wifi) {
+    final connectivityResults = await (Connectivity().checkConnectivity());
+    if (connectivityResults.contains(ConnectivityResult.mobile)
+        || connectivityResults.contains(ConnectivityResult.wifi)
+        || connectivityResults.contains(ConnectivityResult.ethernet)) {
       return true;
     } else {
       snackBarUtils.openSimpleSnackBar(translate('internet.connection'));
