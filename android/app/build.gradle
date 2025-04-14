@@ -48,8 +48,8 @@ android {
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-build-configuration.
         minSdkVersion 26
         targetSdkVersion flutter.targetSdkVersion
-        versionCode 6200
-        versionName "6.2.0"
+        versionCode 6201
+        versionName "6.2.1"
     }
 
     signingConfigs {
