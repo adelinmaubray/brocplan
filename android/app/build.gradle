@@ -22,6 +22,12 @@ if (flutterVersionName == null) {
     flutterVersionName = '1.0'
 }
 
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+
 android {
 
     namespace = "com.example.brocplan_flutter"
@@ -53,12 +59,11 @@ android {
     }
 
     signingConfigs {
-        release {
-//            storeFile file("O:\\OneDrive - UMONS\\Documents\\Android\\keystore_lamimaubray.jks")
-            storeFile file("/Users/adelinrommes/Library/CloudStorage/OneDrive-UMONS/Documents/Android/keystore_lamimaubray.jks")
-            storePassword "KeyStore@632781ar"
-            keyAlias "lamimaubray"
-            keyPassword "KeyStore@632781ar"
+        create("release") {
+            keyAlias = keystoreProperties["keyAlias"] as String
+            keyPassword = keystoreProperties["keyPassword"] as String
+            storeFile = file(keystoreProperties["storeFile"])
+            storePassword = keystoreProperties["storePassword"] as String
         }
     }
 
