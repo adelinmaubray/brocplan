@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_translate/flutter_translate.dart';
@@ -30,6 +32,7 @@ class BrocplanAppState extends State<BrocplanApp> {
 
   // GlobalKey of MapWidget
   final GlobalKey<MapState> mapKey = GlobalKey();
+  final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey();
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +46,7 @@ class BrocplanAppState extends State<BrocplanApp> {
     ];
 
     return Scaffold(
+      key: scaffoldKey,
       appBar: displayAppBar
           ? AppBar(
               title: Text(
@@ -244,6 +248,13 @@ class BrocplanAppState extends State<BrocplanApp> {
               ),
             ),
     );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // open the drawer at app startup
+    Timer.run(() => scaffoldKey.currentState?.openDrawer());
   }
 
   void onBottomNavigationBarTap(int index) {
