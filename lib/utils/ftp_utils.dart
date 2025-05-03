@@ -59,17 +59,17 @@ class FtpUtils {
     SnackBarUtils snackBarUtils,
   ) async {
     // Create the FTP client
-    final FTPConnect ftpClient = FTPConnect(
-      BrocplanFtp.server,
-      user: BrocplanFtp.user,
-      pass: BrocplanFtp.password,
-    );
+    final FTPConnect ftpClient = FTPConnect(BrocplanFtp.server,
+        user: BrocplanFtp.user, pass: BrocplanFtp.password, timeout: 3);
 
     // Establish connection to FTP
     if (!await ftpClient.connect()) {
       snackBarUtils.openSimpleSnackBar(translate('ftp.connection'));
       return false;
     }
+
+    // Set binary mode to avoid '0b 0a' sequence to appear
+    await ftpClient.setTransferType(TransferType.binary);
 
     // Download the folder
     if (!await ftpClient.downloadDirectory(
