@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_polyline_points/flutter_polyline_points.dart';
 import 'package:flutter_translate/flutter_translate.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -11,10 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import '../constants/colors.dart';
-import '../constants/ftp.dart';
 import '../layer/layer.dart';
 import '../layer/placemark.dart';
-import '../utils/connectivity_utils.dart';
 import '../utils/file_utils.dart';
 import '../utils/ftp_utils.dart';
 import '../utils/layer_utils.dart';
@@ -163,45 +160,45 @@ class MapState extends State<MapWidget> {
   }
 
   void getPolylines(LatLng destination) async {
-    // Check for Internet connection and return if not available
-    if (!await ConnectivityUtil.checkConnectivity(snackBarUtils)) {
-      removePolyline();
-      return;
-    }
-
-    // Ask for location permissions
-    await LocationUtils.askForLocationPermission(
-      snackBarUtils,
-      updateLocationStatus,
-    );
-
-    // Return if the location is not accepted
-    if (locationPermissionStatus != LocationPermission.whileInUse) {
-      removePolyline();
-      return;
-    }
-
-    // Get the current location
-    final currentLocation = await Geolocator.getCurrentPosition();
-    PolylinePoints polylinePoints = PolylinePoints();
-
-    // Get the route (Google Direction API calls)
-    PolylineRequest request = PolylineRequest(
-      origin: PointLatLng(currentLocation.latitude, currentLocation.longitude),
-      destination: PointLatLng(destination.latitude, destination.longitude),
-      mode: TravelMode.walking,
-    );
-
-    PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(
-        request: request, googleApiKey: GoogleApiKey.value);
-
-    if (result.points.isNotEmpty) {
-      setState(() {
-        polylines = result.points
-            .map((point) => LatLng(point.latitude, point.longitude))
-            .toList();
-      });
-    }
+    // // Check for Internet connection and return if not available
+    // if (!await ConnectivityUtil.checkConnectivity(snackBarUtils)) {
+    //   removePolyline();
+    //   return;
+    // }
+    //
+    // // Ask for location permissions
+    // await LocationUtils.askForLocationPermission(
+    //   snackBarUtils,
+    //   updateLocationStatus,
+    // );
+    //
+    // // Return if the location is not accepted
+    // if (locationPermissionStatus != LocationPermission.whileInUse) {
+    //   removePolyline();
+    //   return;
+    // }
+    //
+    // // Get the current location
+    // final currentLocation = await Geolocator.getCurrentPosition();
+    // PolylinePoints polylinePoints = PolylinePoints();
+    //
+    // // Get the route (Google Direction API calls)
+    // PolylineRequest request = PolylineRequest(
+    //   origin: PointLatLng(currentLocation.latitude, currentLocation.longitude),
+    //   destination: PointLatLng(destination.latitude, destination.longitude),
+    //   mode: TravelMode.walking,
+    // );
+    //
+    // PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(
+    //     request: request, googleApiKey: GoogleApiKey.value);
+    //
+    // if (result.points.isNotEmpty) {
+    //   setState(() {
+    //     polylines = result.points
+    //         .map((point) => LatLng(point.latitude, point.longitude))
+    //         .toList();
+    //   });
+    // }
   }
 
   /*
