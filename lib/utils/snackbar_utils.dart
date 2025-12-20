@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_translate/flutter_translate.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class SnackBarUtils {
-
   final BuildContext context;
 
   SnackBarUtils(this.context);
@@ -24,12 +22,12 @@ class SnackBarUtils {
     ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }
 
-  openSnackBarOpenSettings(String text) {
+  openSnackBarOpenSettings(String text, String settingsLabel) {
     final snackBar = SnackBar(
       content: Text(text),
       duration: const Duration(seconds: 20),
       action: SnackBarAction(
-        label: translate('settings'),
+        label: settingsLabel,
         onPressed: openAppSettings,
       ),
     );

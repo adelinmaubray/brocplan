@@ -2,10 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_translate/flutter_translate.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import 'constants/colors.dart';
+import 'l10n/app_localizations.dart';
 import 'layer/layer.dart';
 import 'utils/ui/divider_utils.dart';
 import 'utils/ui/list_tile_utils.dart';
@@ -79,17 +79,17 @@ class BrocplanAppState extends State<BrocplanApp> {
         items: [
           BottomNavigationBarItem(
             icon: const Icon(Icons.map_rounded),
-            label: translate('map'),
+            label: AppLocalizations.of(context)!.map,
             backgroundColor: BrocplanColor.primary,
           ),
           BottomNavigationBarItem(
             icon: const Icon(Icons.web_rounded),
-            label: translate('booking'),
+            label: AppLocalizations.of(context)!.booking,
             backgroundColor: BrocplanColor.primary,
           ),
           BottomNavigationBarItem(
             icon: const Icon(Icons.info_outline_rounded),
-            label: translate('contact'),
+            label: AppLocalizations.of(context)!.contact,
             backgroundColor: BrocplanColor.primary,
           ),
         ],
@@ -117,41 +117,41 @@ class BrocplanAppState extends State<BrocplanApp> {
                     ),
                   ),
                   ListTileUtils.getDrawerListTile(
-                    text: translate('menu.roadmap'),
+                    text: AppLocalizations.of(context)!.menu_roadmap,
                     icon: Icons.map_rounded,
                     isSelected: mapType == MapType.normal,
                     onTapFunction: () => mapKey.currentState
                         ?.setMapType(context, MapType.normal),
                   ),
                   ListTileUtils.getDrawerListTile(
-                    text: translate('menu.satellite'),
+                    text: AppLocalizations.of(context)!.menu_satellite,
                     icon: Icons.satellite_rounded,
                     isSelected: mapType == MapType.satellite,
                     onTapFunction: () => mapKey.currentState
                         ?.setMapType(context, MapType.satellite),
                   ),
                   ListTileUtils.getDrawerListTile(
-                    text: translate('menu.eat'),
+                    text: AppLocalizations.of(context)!.menu_eat,
                     icon: Icons.list_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.displayList(context),
                   ),
                   DividerUtils.getDrawerDivider(),
                   ListTileUtils.getDrawerListTile(
-                    text: translate('menu.add-marker'),
+                    text: AppLocalizations.of(context)!.menu_add_marker,
                     icon: Icons.add_location_alt_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.addMarker(context),
                   ),
                   ListTileUtils.getDrawerListTile(
-                    text: translate('menu.remove-markers'),
+                    text: AppLocalizations.of(context)!.menu_remove_markers,
                     icon: Icons.location_off_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.removeMarkers(context),
                   ),
                   DividerUtils.getDrawerDivider(),
                   ListTileUtils.getDrawerListTile(
-                    text: translate('menu.entries'),
+                    text: AppLocalizations.of(context)!.menu_entries,
                     icon: Icons.exit_to_app_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.layerTap('layer_entrees'),
@@ -160,7 +160,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                         : false,
                   ),
                   ListTileUtils.getDrawerListTile(
-                    text: translate('menu.parkings'),
+                    text: AppLocalizations.of(context)!.menu_parkings,
                     icon: Icons.local_parking_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.layerTap('layer_parking'),
@@ -169,7 +169,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                         : false,
                   ),
                   ListTileUtils.getDrawerListTile(
-                    text: translate('menu.tents'),
+                    text: AppLocalizations.of(context)!.menu_tents,
                     icon: Icons.local_drink_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.layerTap('layer_chapiteaux'),
@@ -178,7 +178,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                         : false,
                   ),
                   ListTileUtils.getDrawerListTile(
-                    text: translate('menu.food-trucks'),
+                    text: AppLocalizations.of(context)!.menu_food_trucks,
                     icon: Icons.restaurant_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.layerTap('layer_foodtruck'),
@@ -187,7 +187,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                         : false,
                   ),
                   ListTileUtils.getDrawerListTile(
-                    text: translate('menu.toilets'),
+                    text: AppLocalizations.of(context)!.menu_toilets,
                     icon: Icons.family_restroom_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.layerTap('layer_toilettes'),
@@ -196,7 +196,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                         : false,
                   ),
                   ListTileUtils.getDrawerListTile(
-                    text: translate('menu.info'),
+                    text: AppLocalizations.of(context)!.menu_info,
                     icon: Icons.info_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.layerTap('layer_info'),
@@ -205,7 +205,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                         : false,
                   ),
                   ListTileUtils.getDrawerListTile(
-                    text: translate('menu.activities'),
+                    text: AppLocalizations.of(context)!.menu_activities,
                     icon: Icons.smart_toy_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.layerTap('layer_activitees'),
@@ -214,7 +214,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                         : false,
                   ),
                   ListTileUtils.getDrawerListTile(
-                    text: translate('menu.rescue'),
+                    text: AppLocalizations.of(context)!.menu_rescue,
                     icon: Icons.local_hospital_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.layerTap('layer_secours'),
@@ -223,7 +223,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                         : false,
                   ),
                   ListTileUtils.getDrawerListTile(
-                    text: translate('menu.exits'),
+                    text: AppLocalizations.of(context)!.menu_exits,
                     icon: Icons.directions_car_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.layerTap('layer_sorties'),
@@ -233,13 +233,13 @@ class BrocplanAppState extends State<BrocplanApp> {
                   ),
                   DividerUtils.getDrawerDivider(),
                   ListTileUtils.getDrawerListTile(
-                    text: translate('menu.show'),
+                    text: AppLocalizations.of(context)!.menu_show,
                     icon: Icons.layers_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.displayAllLayers(),
                   ),
                   ListTileUtils.getDrawerListTile(
-                    text: translate('menu.hide'),
+                    text: AppLocalizations.of(context)!.menu_hide,
                     icon: Icons.layers_clear_rounded,
                     onTapFunction: () => mapKey.currentState?.hideAllLayers(),
                   ),
@@ -263,14 +263,14 @@ class BrocplanAppState extends State<BrocplanApp> {
       selectedPageIndex = index;
       switch (index) {
         case 0:
-          appBarTitle = translate('map');
+          appBarTitle = AppLocalizations.of(context)!.map;
           displayAppBar = true;
           break;
         case 1:
           displayAppBar = false;
           break;
         case 2:
-          appBarTitle = translate('contact');
+          appBarTitle = AppLocalizations.of(context)!.contact;
           displayAppBar = true;
           break;
         default:

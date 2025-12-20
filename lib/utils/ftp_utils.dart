@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter_translate/flutter_translate.dart';
 import 'package:ftpconnect/ftpconnect.dart';
 import 'package:path/path.dart';
 
@@ -18,7 +17,8 @@ class FtpUtils {
     SnackBarUtils snackBarUtils,
   ) async {
     // If there is no internet connection, return the existing layers
-    if (!await ConnectivityUtil.checkConnectivity(snackBarUtils)) {
+    if (!await ConnectivityUtil.checkConnectivity(
+        snackBarUtils, 'internet.issue')) {
       return existingLayers;
     }
 
@@ -64,7 +64,7 @@ class FtpUtils {
 
     // Establish connection to FTP
     if (!await ftpClient.connect()) {
-      snackBarUtils.openSimpleSnackBar(translate('ftp.connection'));
+      // snackBarUtils.openSimpleSnackBar(translate('ftp.connection'));
       return false;
     }
 
@@ -77,13 +77,13 @@ class FtpUtils {
       destinationDirectory,
       pRetryCount: 3,
     )) {
-      snackBarUtils.openSimpleSnackBar(translate('ftp.download'));
+      // snackBarUtils.openSimpleSnackBar(translate('ftp.download'));
       return false;
     }
 
     // Disconnect the client
     if (!await ftpClient.disconnect()) {
-      snackBarUtils.openSimpleSnackBar(translate('ftp.disconnection'));
+      // snackBarUtils.openSimpleSnackBar(translate('ftp.disconnection'));
       return false;
     }
 

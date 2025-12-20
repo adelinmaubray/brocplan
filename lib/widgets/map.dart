@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:brocplan/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_translate/flutter_translate.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -54,58 +54,37 @@ class MapState extends State<MapWidget> {
   @override
   void initState() {
     super.initState();
-    getKmzFiles();
+    // getKmzFiles();
   }
 
   @override
   Widget build(BuildContext context) {
     snackBarUtils = SnackBarUtils(context);
-    LocationUtils.askForLocationPermission(snackBarUtils, updateLocationStatus);
+    // LocationUtils.askForLocationPermission(snackBarUtils, updateLocationStatus);
 
-    return GoogleMap(
-      onMapCreated: onMapCreated,
-      initialCameraPosition: const CameraPosition(
-        target: LatLng(50.550829, 3.503725),
-        zoom: 14.5,
-      ),
-      mapType: mapType,
-      myLocationEnabled:
-          locationPermissionStatus == LocationPermission.whileInUse,
-      myLocationButtonEnabled:
-          locationPermissionStatus == LocationPermission.whileInUse,
-      mapToolbarEnabled: false,
-      polylines: {
-        Polyline(
-          polylineId: PolylineId(const Uuid().v4()),
-          points: polylines,
-          color: BrocplanColor.primaryDark,
-          width: 5,
-        ),
-      },
-      markers: markers,
-    );
+    return Text(AppLocalizations.of(context)!.map);
   }
 
   void onMapCreated(GoogleMapController controller) async {
-    final mapStyle = await rootBundle.loadString('assets/map/map_style.txt');
-    mapController = controller;
-    mapController.setMapStyle(mapStyle);
+    // final mapStyle = await rootBundle.loadString('assets/map/map_style.txt');
+    // mapController = controller;
+    // mapController.setMapStyle(mapStyle);
   }
 
-  /*
-   * Getters
-   */
+/*
+ * Getters
+ */
   void getKmzFiles() async {
     // Get the previously saved markers
     sharedPreferences = await SharedPreferences.getInstance();
-    final retrievedMarkers =
-        sharedPreferences.getStringList(sharedPreferenceMarkersKey);
-    if (retrievedMarkers != null) {
-      personalMarkers = retrievedMarkers
-          .map((marker) =>
-              MarkerUtils.fromJson(jsonDecode(marker), getPolylines))
-          .toList();
-    }
+    // final retrievedMarkers =
+    //     sharedPreferences.getStringList(sharedPreferenceMarkersKey);
+    // if (retrievedMarkers != null) {
+    //   personalMarkers = retrievedMarkers
+    //       .map((marker) =>
+    //           MarkerUtils.fromJson(jsonDecode(marker), getPolylines))
+    //       .toList();
+    // }
 
     // Get the name of the KMZ layer files
     final List<String> assetsKmzFilesName = await FileUtils.getLayerNames();
@@ -121,16 +100,16 @@ class MapState extends State<MapWidget> {
       // Check if KMZ file already exists
       // If not, copy from assets
       if (!kmzFile.existsSync()) {
-        final ByteData kmzFileFromAsset =
-            await rootBundle.load('assets/layers/$layerFileName');
-
-        await kmzFile.writeAsBytes(
-          kmzFileFromAsset.buffer.asUint8List(
-            kmzFileFromAsset.offsetInBytes,
-            kmzFileFromAsset.lengthInBytes,
-          ),
-          flush: true,
-        );
+        // final ByteData kmzFileFromAsset =
+        //     await rootBundle.load('assets/layers/$layerFileName');
+        //
+        // await kmzFile.writeAsBytes(
+        //   kmzFileFromAsset.buffer.asUint8List(
+        //     kmzFileFromAsset.offsetInBytes,
+        //     kmzFileFromAsset.lengthInBytes,
+        //   ),
+        //   flush: true,
+        // );
       }
 
       // Compute the layers
@@ -154,7 +133,8 @@ class MapState extends State<MapWidget> {
 
     if (!LayerUtils.equals(layers, updatedLayers)) {
       layers = updatedLayers;
-      snackBarUtils.openSimpleSnackBar(translate('map.poi-updated'));
+      snackBarUtils
+          .openSimpleSnackBar(AppLocalizations.of(context)!.map_poi_updated);
       setMarkers();
     }
   }
@@ -201,9 +181,9 @@ class MapState extends State<MapWidget> {
     // }
   }
 
-  /*
-   * Setters
-   */
+/*
+ * Setters
+ */
   Future<void> setMarkers() async {
     final Set<Marker> newMarkers = Set.from(personalMarkers);
     for (Layer layer in layers.values) {
@@ -228,18 +208,18 @@ class MapState extends State<MapWidget> {
     });
   }
 
-  /*
-   * Removers
-   */
+/*
+ * Removers
+ */
   void removePolyline() {
     setState(() {
       polylines = [];
     });
   }
 
-  /*
-   * Actions
-   */
+/*
+ * Actions
+ */
   void displayList(BuildContext context) {
     HapticFeedback.lightImpact();
     Layer? foodTrucksLayer = layers['layer_foodtruck'];
@@ -253,7 +233,8 @@ class MapState extends State<MapWidget> {
       ...foodTrucksLayer.placeMarks,
     ];
 
-    snackBarUtils.openSimpleSnackBar(translate('menu.eat.click'));
+    snackBarUtils
+        .openSimpleSnackBar(AppLocalizations.of(context)!.menu_eat_click);
 
     showGeneralDialog(
       context: context,
@@ -275,7 +256,7 @@ class MapState extends State<MapWidget> {
             },
           ),
           title: Text(
-            translate('menu.eat'),
+            AppLocalizations.of(context)!.menu_eat,
             style: const TextStyle(
               color: Colors.black,
               fontSize: 25,
@@ -327,14 +308,13 @@ class MapState extends State<MapWidget> {
     Navigator.pop(context);
 
     await LocationUtils.askForLocationPermission(
-      snackBarUtils,
-      updateLocationStatus,
-    );
+        snackBarUtils, updateLocationStatus, context);
 
     if (locationPermissionStatus == LocationPermission.whileInUse) {
       showFullScreenDialog(context);
     } else {
-      snackBarUtils.openSimpleSnackBar(translate('location.accept.marker'));
+      snackBarUtils.openSimpleSnackBar(
+          AppLocalizations.of(context)!.location_accept_marker);
     }
   }
 
@@ -371,9 +351,9 @@ class MapState extends State<MapWidget> {
     setMarkers();
   }
 
-  /*
-   * Subactions
-   */
+/*
+ * Subactions
+ */
   void foodTruckTapped(BuildContext context, int index) async {
     Navigator.pop(context);
     Navigator.pop(context);
@@ -463,7 +443,7 @@ class MapState extends State<MapWidget> {
       builder: (context) => AlertDialog(
         backgroundColor: BrocplanColor.light,
         title: Text(
-          translate('add-marker.popup.title'),
+          AppLocalizations.of(context)!.add_marker_popup_title,
           style: const TextStyle(color: BrocplanColor.secondary),
         ),
         content: TextField(
@@ -477,7 +457,7 @@ class MapState extends State<MapWidget> {
         actions: [
           TextButton(
             child: Text(
-              translate('cancel').toUpperCase(),
+              AppLocalizations.of(context)!.cancel.toUpperCase(),
               style: const TextStyle(color: BrocplanColor.secondary),
             ),
             onPressed: () {
@@ -488,7 +468,7 @@ class MapState extends State<MapWidget> {
           ),
           TextButton(
             child: Text(
-              translate('ok').toUpperCase(),
+              AppLocalizations.of(context)!.ok.toUpperCase(),
               style: const TextStyle(color: BrocplanColor.secondary),
             ),
             onPressed: () {

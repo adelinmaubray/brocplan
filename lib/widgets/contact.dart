@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:flutter_translate/flutter_translate.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mailto/mailto.dart';
 import 'package:map_launcher/map_launcher.dart';
@@ -11,6 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 import '../constants/colors.dart';
+import '../l10n/app_localizations.dart';
 import '../utils/snackbar_utils.dart';
 
 class ContactWidget extends StatelessWidget {
@@ -21,6 +21,147 @@ class ContactWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     snackBarUtils = SnackBarUtils(context);
+
+    mailTo() async {
+      HapticFeedback.lightImpact();
+      final mailto = Mailto(
+        to: ['brocante@maubray.be'],
+        subject: AppLocalizations.of(context)!.contact_email_subject,
+      );
+      final mailCreationIssueMessage =
+          AppLocalizations.of(context)!.contact_email_issue;
+      if (!await launchUrlString(mailto.toString())) {
+        snackBarUtils.openSimpleSnackBar(mailCreationIssueMessage);
+      }
+    }
+
+    phoneTo() async {
+      HapticFeedback.lightImpact();
+      Uri phoneNumber = Uri.parse('tel:+32 494 47 66 55');
+      final phoneDialerIssueMessage =
+          AppLocalizations.of(context)!.contact_phone_issue;
+      if (!await launchUrl(phoneNumber)) {
+        snackBarUtils.openSimpleSnackBar(phoneDialerIssueMessage);
+      }
+    }
+
+    mapTo() async {
+      HapticFeedback.lightImpact();
+      final coords = Coords(50.551497, 3.502374);
+      const title = "Maubray";
+      const zoom = 15;
+      final availableMaps = await MapLauncher.installedMaps;
+
+      showModalBottomSheet(
+        context: context,
+        builder: (context) {
+          return SafeArea(
+            child: SingleChildScrollView(
+              child: Wrap(
+                children: [
+                  for (var map in availableMaps)
+                    ListTile(
+                      onTap: () => map.showMarker(
+                        coords: coords,
+                        title: title,
+                        zoom: zoom,
+                      ),
+                      title: Text(map.mapName),
+                      leading: SvgPicture.asset(
+                        map.icon,
+                        height: 30,
+                        width: 30,
+                      ),
+                    )
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    }
+
+    webTo() async {
+      HapticFeedback.lightImpact();
+      final webIssueMessage = AppLocalizations.of(context)!.contact_web_issue;
+      if (!await launchUrl(Uri.https('brocante.maubray.be', '/contact.html'),
+          mode: LaunchMode.externalApplication)) {
+        snackBarUtils.openSimpleSnackBar(webIssueMessage);
+      }
+    }
+
+    instagramFallback() async {
+      final instagramIssue =
+          AppLocalizations.of(context)!.contact_instagram_issue;
+      if (!await launchUrl(
+        Uri.https('www.instagram.com', '/brocantedumarais'),
+        mode: LaunchMode.externalApplication,
+      )) {
+        snackBarUtils.openSimpleSnackBar(instagramIssue);
+      }
+    }
+
+    launchInstagram() async {
+      HapticFeedback.lightImpact();
+      try {
+        Uri nativeUrl = Uri.parse('instagram://user?username=brocantedumarais');
+
+        // iOS
+        if (Platform.isIOS) {
+          // Check if Instagram app can be opened
+          if (await canLaunchUrl(nativeUrl)) {
+            await launchUrl(nativeUrl);
+          } else {
+            instagramFallback();
+          }
+
+          // Android
+        } else {
+          await launchUrl(nativeUrl);
+        }
+      } catch (e) {
+        // Fallback for Android or if something else wrong happened
+        instagramFallback();
+      }
+    }
+
+    facebookFallback() async {
+      final facebookIssue =
+          AppLocalizations.of(context)!.contact_facebook_issue;
+      if (!await launchUrl(
+        Uri.https('www.facebook.com', '/brocantedumarais'),
+        mode: LaunchMode.externalApplication,
+      )) {
+        snackBarUtils.openSimpleSnackBar(facebookIssue);
+      }
+    }
+
+    launchFacebook() async {
+      HapticFeedback.lightImpact();
+      try {
+        // iOS
+        if (Platform.isIOS) {
+          Uri iOSNativeUri = Uri.parse('fb://profile/1773378096230772');
+
+          // Check if Facebook app can be opened
+          if (await canLaunchUrl(iOSNativeUri)) {
+            await launchUrl(iOSNativeUri);
+
+            //  Otherwise, open the browser
+          } else {
+            facebookFallback();
+          }
+
+          // Android
+        } else {
+          const androidNativeUri = 'fb://page/1773378096230772';
+          await launchUrl(Uri.parse(androidNativeUri));
+        }
+      } catch (e) {
+        // Fallback for Android or if something else wrong happened
+        facebookFallback();
+      }
+    }
 
     return LayoutBuilder(builder: (context, constraints) {
       return Container(
@@ -34,11 +175,7 @@ class ContactWidget extends StatelessWidget {
             children: [
               getIconButton(constraints, Icons.email_outlined, mailTo),
               getIconButton(constraints, Icons.phone_in_talk, phoneTo),
-              getIconButton(
-                constraints,
-                Icons.pin_drop_outlined,
-                () => mapTo(context),
-              ),
+              getIconButton(constraints, Icons.pin_drop_outlined, mapTo),
               getIconButton(constraints, Icons.web, webTo),
               getIconButton(
                 constraints,
@@ -79,137 +216,5 @@ class ContactWidget extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  mailTo() async {
-    HapticFeedback.lightImpact();
-    final mailto = Mailto(
-      to: ['brocante@maubray.be'],
-      subject: translate('contact.email.subject'),
-    );
-    if (!await launchUrlString(mailto.toString())) {
-      snackBarUtils.openSimpleSnackBar(translate('contact.email.issue'));
-    }
-  }
-
-  phoneTo() async {
-    HapticFeedback.lightImpact();
-    Uri phoneNumber = Uri.parse('tel:+32 494 47 66 55');
-    if (!await launchUrl(phoneNumber)) {
-      snackBarUtils.openSimpleSnackBar(translate('contact.phone.issue'));
-    }
-  }
-
-  mapTo(BuildContext context) async {
-    HapticFeedback.lightImpact();
-    final coords = Coords(50.551497, 3.502374);
-    const title = "Maubray";
-    const zoom = 15;
-    final availableMaps = await MapLauncher.installedMaps;
-
-    showModalBottomSheet(
-      context: context,
-      builder: (context) {
-        return SafeArea(
-          child: SingleChildScrollView(
-            child: Wrap(
-              children: [
-                for (var map in availableMaps)
-                  ListTile(
-                    onTap: () => map.showMarker(
-                      coords: coords,
-                      title: title,
-                      zoom: zoom,
-                    ),
-                    title: Text(map.mapName),
-                    leading: SvgPicture.asset(
-                      map.icon,
-                      height: 30,
-                      width: 30,
-                    ),
-                  )
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  webTo() async {
-    HapticFeedback.lightImpact();
-    if (!await launchUrl(Uri.https('brocante.maubray.be', '/contact.html'),
-        mode: LaunchMode.externalApplication)) {
-      snackBarUtils.openSimpleSnackBar(translate('contact.web.issue'));
-    }
-  }
-
-  launchInstagram() async {
-    HapticFeedback.lightImpact();
-    try {
-      Uri nativeUrl = Uri.parse('instagram://user?username=brocantedumarais');
-
-      // iOS
-      if (Platform.isIOS) {
-        // Check if Instagram app can be opened
-        if (await canLaunchUrl(nativeUrl)) {
-          await launchUrl(nativeUrl);
-        } else {
-          instagramFallback();
-        }
-
-        // Android
-      } else {
-        await launchUrl(nativeUrl);
-      }
-    } catch (e) {
-      // Fallback for Android or if something else wrong happened
-      instagramFallback();
-    }
-  }
-
-  instagramFallback() async {
-    if (!await launchUrl(
-      Uri.https('www.instagram.com', '/brocantedumarais'),
-      mode: LaunchMode.externalApplication,
-    )) {
-      snackBarUtils.openSimpleSnackBar(translate('contact.instagram.issue'));
-    }
-  }
-
-  launchFacebook() async {
-    HapticFeedback.lightImpact();
-    try {
-      // iOS
-      if (Platform.isIOS) {
-        Uri iOSNativeUri = Uri.parse('fb://profile/1773378096230772');
-
-        // Check if Facebook app can be opened
-        if (await canLaunchUrl(iOSNativeUri)) {
-          await launchUrl(iOSNativeUri);
-
-          //  Otherwise, open the browser
-        } else {
-          facebookFallback();
-        }
-
-        // Android
-      } else {
-        const androidNativeUri = 'fb://page/1773378096230772';
-        await launchUrl(Uri.parse(androidNativeUri));
-      }
-    } catch (e) {
-      // Fallback for Android or if something else wrong happened
-      facebookFallback();
-    }
-  }
-
-  facebookFallback() async {
-    if (!await launchUrl(
-      Uri.https('www.facebook.com', '/brocantedumarais'),
-      mode: LaunchMode.externalApplication,
-    )) {
-      snackBarUtils.openSimpleSnackBar(translate('contact.facebook.issue'));
-    }
   }
 }
