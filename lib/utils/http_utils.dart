@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:brocplan/models/category.dart';
@@ -14,14 +15,20 @@ class HttpUtils {
       return _getEmbeddedCategories();
     }
 
-    // make HTTP request
-    final response = await http.get(
-        Uri.parse('https://event.is-very-good.org/acceptance/api/brocplan'));
+    // make HTTP request with timeout
+    try {
+      final response = await http
+          .get(Uri.parse(
+              'https://event.is-very-good.org/acceptance/api/brocplan'))
+          .timeout(const Duration(seconds: 2));
 
-    // if the request is successful, then parse the categories
-    if (response.statusCode == 200) {
-      return _convertJson(jsonDecode(response.body));
-    } else {
+      // if the request is successful, then parse the categories
+      if (response.statusCode == 200) {
+        return _convertJson(jsonDecode(response.body));
+      } else {
+        return _getEmbeddedCategories();
+      }
+    } on TimeoutException catch (_) {
       return _getEmbeddedCategories();
     }
   }

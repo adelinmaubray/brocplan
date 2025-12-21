@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:brocplan/l10n/app_localizations.dart';
 import 'package:brocplan/models/brocplan_icon.dart';
@@ -14,9 +13,6 @@ import 'package:uuid/uuid.dart';
 import '../constants/colors.dart';
 import '../layer/layer.dart';
 import '../layer/placemark.dart';
-import '../utils/file_utils.dart';
-import '../utils/ftp_utils.dart';
-import '../utils/layer_utils.dart';
 import '../utils/location_utils.dart';
 import '../utils/marker_utils.dart';
 import '../utils/snackbar_utils.dart';
@@ -85,71 +81,6 @@ class MapState extends State<MapWidget> {
 /*
  * Getters
  */
-  void getKmzFiles() async {
-    // Get the previously saved markers
-    sharedPreferences = await SharedPreferences.getInstance();
-    // final retrievedMarkers =
-    //     sharedPreferences.getStringList(sharedPreferenceMarkersKey);
-    // if (retrievedMarkers != null) {
-    //   personalMarkers = retrievedMarkers
-    //       .map((marker) =>
-    //           MarkerUtils.fromJson(jsonDecode(marker), getPolylines))
-    //       .toList();
-    // }
-
-    // Get the name of the KMZ layer files
-    final List<String> assetsKmzFilesName = await FileUtils.getLayerNames();
-
-    // Local path of application storage
-    final String localPath = await FileUtils.appLocalPath();
-
-    // For each layer...
-    for (String layerFileName in assetsKmzFilesName) {
-      final layerName = layerFileName.split('.').first;
-      final File kmzFile = File("$localPath/$layerFileName");
-
-      // Check if KMZ file already exists
-      // If not, copy from assets
-      if (!kmzFile.existsSync()) {
-        // final ByteData kmzFileFromAsset =
-        //     await rootBundle.load('assets/layers/$layerFileName');
-        //
-        // await kmzFile.writeAsBytes(
-        //   kmzFileFromAsset.buffer.asUint8List(
-        //     kmzFileFromAsset.offsetInBytes,
-        //     kmzFileFromAsset.lengthInBytes,
-        //   ),
-        //   flush: true,
-        // );
-      }
-
-      // Compute the layers
-      layers[layerName] = await LayerUtils.extractOneLayerFromKmzFile(
-        localPath,
-        layerName,
-        kmzFile,
-      );
-    }
-    // end for each layer...
-
-    setMarkers();
-
-    // Download the KMZ from the server to update the existing ones
-    final updatedLayers = await FtpUtils.downloadKmzFileFromServer(
-      layers,
-      localPath,
-      assetsKmzFilesName,
-      snackBarUtils,
-    );
-
-    if (!LayerUtils.equals(layers, updatedLayers)) {
-      layers = updatedLayers;
-      snackBarUtils
-          .openSimpleSnackBar(AppLocalizations.of(context)!.map_poi_updated);
-      setMarkers();
-    }
-  }
-
   void getPolylines(LatLng destination) async {
     // // Check for Internet connection and return if not available
     // if (!await ConnectivityUtil.checkConnectivity(snackBarUtils)) {
@@ -197,9 +128,9 @@ class MapState extends State<MapWidget> {
  */
   Future<void> setMarkers() async {
     final Set<Marker> newMarkers = Set.from(personalMarkers);
-    for (Layer layer in layers.values) {
-      newMarkers.addAll(await LayerUtils.layerToMarkers(layer, getPolylines));
-    }
+    // for (Layer layer in layers.values) {
+    //   newMarkers.addAll(await LayerUtils.layerToMarkers(layer, getPolylines));
+    // }
 
     widget.updateAppState(layers, mapType);
 

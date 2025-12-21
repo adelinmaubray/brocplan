@@ -126,41 +126,41 @@ class BrocplanAppState extends State<BrocplanApp> {
                       child: null,
                     ),
                   ),
-                  ListTileUtils.getDrawerListTile(
+                  getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_roadmap,
                     icon: Icons.map_rounded,
                     isSelected: mapType == MapType.normal,
                     onTapFunction: () => mapKey.currentState
                         ?.setMapType(context, MapType.normal),
                   ),
-                  ListTileUtils.getDrawerListTile(
+                  getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_satellite,
                     icon: Icons.satellite_rounded,
                     isSelected: mapType == MapType.satellite,
                     onTapFunction: () => mapKey.currentState
                         ?.setMapType(context, MapType.satellite),
                   ),
-                  ListTileUtils.getDrawerListTile(
+                  getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_eat,
                     icon: Icons.list_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.displayList(context),
                   ),
                   DividerUtils.getDrawerDivider(),
-                  ListTileUtils.getDrawerListTile(
+                  getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_add_marker,
                     icon: Icons.add_location_alt_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.addMarker(context),
                   ),
-                  ListTileUtils.getDrawerListTile(
+                  getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_remove_markers,
                     icon: Icons.location_off_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.removeMarkers(context),
                   ),
                   DividerUtils.getDrawerDivider(),
-                  ListTileUtils.getDrawerListTile(
+                  getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_entries,
                     icon: Icons.exit_to_app_rounded,
                     onTapFunction: () =>
@@ -169,7 +169,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                         ? layers['layer_entrees']!.display
                         : false,
                   ),
-                  ListTileUtils.getDrawerListTile(
+                  getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_parkings,
                     icon: Icons.local_parking_rounded,
                     onTapFunction: () =>
@@ -178,7 +178,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                         ? layers['layer_parking']!.display
                         : false,
                   ),
-                  ListTileUtils.getDrawerListTile(
+                  getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_tents,
                     icon: Icons.local_drink_rounded,
                     onTapFunction: () =>
@@ -187,7 +187,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                         ? layers['layer_chapiteaux']!.display
                         : false,
                   ),
-                  ListTileUtils.getDrawerListTile(
+                  getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_food_trucks,
                     icon: Icons.restaurant_rounded,
                     onTapFunction: () =>
@@ -196,7 +196,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                         ? layers['layer_foodtruck']!.display
                         : false,
                   ),
-                  ListTileUtils.getDrawerListTile(
+                  getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_toilets,
                     icon: Icons.family_restroom_rounded,
                     onTapFunction: () =>
@@ -205,7 +205,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                         ? layers['layer_toilettes']!.display
                         : false,
                   ),
-                  ListTileUtils.getDrawerListTile(
+                  getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_info,
                     icon: Icons.info_rounded,
                     onTapFunction: () =>
@@ -214,7 +214,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                         ? layers['layer_info']!.display
                         : false,
                   ),
-                  ListTileUtils.getDrawerListTile(
+                  getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_activities,
                     icon: Icons.smart_toy_rounded,
                     onTapFunction: () =>
@@ -223,7 +223,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                         ? layers['layer_activitees']!.display
                         : false,
                   ),
-                  ListTileUtils.getDrawerListTile(
+                  getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_rescue,
                     icon: Icons.local_hospital_rounded,
                     onTapFunction: () =>
@@ -232,7 +232,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                         ? layers['layer_secours']!.display
                         : false,
                   ),
-                  ListTileUtils.getDrawerListTile(
+                  getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_exits,
                     icon: Icons.directions_car_rounded,
                     onTapFunction: () =>
@@ -242,13 +242,13 @@ class BrocplanAppState extends State<BrocplanApp> {
                         : false,
                   ),
                   DividerUtils.getDrawerDivider(),
-                  ListTileUtils.getDrawerListTile(
+                  getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_show,
                     icon: Icons.layers_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.displayAllLayers(),
                   ),
-                  ListTileUtils.getDrawerListTile(
+                  getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_hide,
                     icon: Icons.layers_clear_rounded,
                     onTapFunction: () => mapKey.currentState?.hideAllLayers(),
