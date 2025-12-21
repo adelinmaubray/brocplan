@@ -1,11 +1,8 @@
 import 'dart:io';
 
-import 'package:ftpconnect/ftpconnect.dart';
 import 'package:path/path.dart';
 
-import '../constants/ftp.dart';
 import '../layer/layer.dart';
-import 'connectivity_utils.dart';
 import 'layer_utils.dart';
 import 'snackbar_utils.dart';
 
@@ -17,10 +14,9 @@ class FtpUtils {
     SnackBarUtils snackBarUtils,
   ) async {
     // If there is no internet connection, return the existing layers
-    if (!await ConnectivityUtil.checkConnectivity(
-        snackBarUtils, 'internet.issue')) {
-      return existingLayers;
-    }
+    // if (!await checkConnectivity(snackBarUtils, 'internet.issue')) {
+    //   return existingLayers;
+    // }
 
     // Temp directory
     final Directory tempDirectory = Directory('$localPath/temp');
@@ -59,35 +55,36 @@ class FtpUtils {
     SnackBarUtils snackBarUtils,
   ) async {
     // Create the FTP client
-    final FTPConnect ftpClient = FTPConnect(BrocplanFtp.server,
-        user: BrocplanFtp.user, pass: BrocplanFtp.password, timeout: 3);
-
-    // Establish connection to FTP
-    if (!await ftpClient.connect()) {
-      // snackBarUtils.openSimpleSnackBar(translate('ftp.connection'));
-      return false;
-    }
-
-    // Set binary mode to avoid '0b 0a' sequence to appear
-    await ftpClient.setTransferType(TransferType.binary);
-
-    // Download the folder
-    if (!await ftpClient.downloadDirectory(
-      '/',
-      destinationDirectory,
-      pRetryCount: 3,
-    )) {
-      // snackBarUtils.openSimpleSnackBar(translate('ftp.download'));
-      return false;
-    }
-
-    // Disconnect the client
-    if (!await ftpClient.disconnect()) {
-      // snackBarUtils.openSimpleSnackBar(translate('ftp.disconnection'));
-      return false;
-    }
-
-    // The download is successful
+    // final FTPConnect ftpClient = FTPConnect(BrocplanFtp.server,
+    //     user: BrocplanFtp.user, pass: BrocplanFtp.password, timeout: 3);
+    //
+    // // Establish connection to FTP
+    // if (!await ftpClient.connect()) {
+    //   // snackBarUtils.openSimpleSnackBar(translate('ftp.connection'));
+    //   return false;
+    // }
+    //
+    // // Set binary mode to avoid '0b 0a' sequence to appear
+    // await ftpClient.setTransferType(TransferType.binary);
+    //
+    // // Download the folder
+    // if (!await ftpClient.downloadDirectory(
+    //   '/',
+    //   destinationDirectory,
+    //   pRetryCount: 3,
+    // )) {
+    //   // snackBarUtils.openSimpleSnackBar(translate('ftp.download'));
+    //   return false;
+    // }
+    //
+    // // Disconnect the client
+    // if (!await ftpClient.disconnect()) {
+    //   // snackBarUtils.openSimpleSnackBar(translate('ftp.disconnection'));
+    //   return false;
+    // }
+    //
+    // // The download is successful
+    // return true;
     return true;
   }
 }

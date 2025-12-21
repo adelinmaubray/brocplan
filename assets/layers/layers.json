@@ -1,0 +1,97 @@
+[
+	{
+		"id": "6d8f69b4-f6e9-4b06-9685-dfd91e516c14",
+		"displayOrder": 1,
+		"title": {
+			"fr": "test",
+			"en": "test",
+			"nl": "test"
+		},
+		"icon": "123",
+		"color": "#fff",
+		"pointsOfInterests": []
+	},
+	{
+		"id": "0aab77e3-bf73-4c21-8c1d-f4552b163c0b",
+		"displayOrder": 100,
+		"title": {
+			"fr": "Entrées",
+			"en": "Entrées",
+			"nl": "Entrées"
+		},
+		"icon": "exit_to_app",
+		"color": "#4e342e",
+		"pointsOfInterests": [
+			{
+				"id": "e0820bb5-a27c-43a9-8de1-3c37d116714d",
+				"title": {
+					"fr": "Entreé A",
+					"en": "Entreé A",
+					"nl": "Entreé A"
+				},
+				"description": {
+					"fr": "Entreé A",
+					"en": "Entreé A",
+					"nl": "Entreé A"
+				},
+				"icon": "star",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.551070093445354,
+					"longitude": 3.4966824416400004
+				}
+			},
+			{
+				"id": "c21afe2e-5c63-480b-b38b-016e5c770b50",
+				"title": {
+					"fr": "Entreé B",
+					"en": "Entreé B",
+					"nl": "Entreé B"
+				},
+				"description": {
+					"fr": "Entreé B",
+					"en": "Entreé B",
+					"nl": "Entreé B"
+				},
+				"icon": "star",
+				"color": "#2e7d32",
+				"coordinates": {
+					"latitude": 50.551070093445354,
+					"longitude": 3.4966824416400004
+				}
+			}
+		]
+	},
+	{
+		"id": "6ed7f1ef-481d-4915-ba7c-074f4ea84fb2",
+		"displayOrder": 900,
+		"title": {
+			"fr": "Sorties",
+			"en": "Sorties",
+			"nl": "Sorties"
+		},
+		"icon": "directions_car",
+		"color": "#29b6f6",
+		"pointsOfInterests": [
+			{
+				"id": "d26a7022-b6a9-482d-ab13-c1d53e005ee1",
+				"title": {
+					"fr": "Sortie 1",
+					"en": "Sortie 1",
+					"nl": "Sortie 1"
+				},
+				"description": {
+					"fr": "Sortie 1",
+					"en": "Sortie 1",
+					"nl": "Sortie 1"
+				},
+				"icon": "star",
+				"color": "#f48fb1",
+				"coordinates": {
+					"latitude": 50.55079868765041,
+					"longitude": 3.5037374496459965
+				}
+			}
+		]
+	}
+]

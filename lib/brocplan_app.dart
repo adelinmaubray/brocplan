@@ -1,5 +1,4 @@
-import 'dart:async';
-
+import 'package:brocplan/models/category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -14,7 +13,9 @@ import 'widgets/map.dart';
 import 'widgets/webview.dart';
 
 class BrocplanApp extends StatefulWidget {
-  const BrocplanApp({Key? key}) : super(key: key);
+  final List<Category> categories;
+
+  const BrocplanApp({super.key, required this.categories});
 
   @override
   BrocplanAppState createState() => BrocplanAppState();
@@ -23,7 +24,7 @@ class BrocplanApp extends StatefulWidget {
 class BrocplanAppState extends State<BrocplanApp> {
   // Widgets
   int selectedPageIndex = 0;
-  String appBarTitle = 'Map';
+  String? appBarTitle;
   bool displayAppBar = true;
 
   // Element for drawer menu
@@ -32,13 +33,22 @@ class BrocplanAppState extends State<BrocplanApp> {
 
   // GlobalKey of MapWidget
   final GlobalKey<MapState> mapKey = GlobalKey();
-  final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey();
+
+  // final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey();
+
+  // @override
+  // void initState() {
+  //   super.initState();
+  //   // open the drawer at app startup
+  //   Timer.run(() => scaffoldKey.currentState?.openDrawer());
+  // }
 
   @override
   Widget build(BuildContext context) {
     List<Widget> pages = <Widget>[
       MapWidget(
         key: mapKey,
+        categories: widget.categories,
         updateAppState: updateState,
       ),
       const WebviewWidget(),
@@ -46,11 +56,11 @@ class BrocplanAppState extends State<BrocplanApp> {
     ];
 
     return Scaffold(
-      key: scaffoldKey,
+      // key: scaffoldKey,
       appBar: displayAppBar
           ? AppBar(
               title: Text(
-                appBarTitle,
+                appBarTitle ?? AppLocalizations.of(context)!.map,
                 style: const TextStyle(
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
@@ -248,13 +258,6 @@ class BrocplanAppState extends State<BrocplanApp> {
               ),
             ),
     );
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    // open the drawer at app startup
-    Timer.run(() => scaffoldKey.currentState?.openDrawer());
   }
 
   void onBottomNavigationBarTap(int index) {

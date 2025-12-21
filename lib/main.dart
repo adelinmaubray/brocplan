@@ -1,7 +1,9 @@
+import 'package:brocplan/brocplan_app.dart';
+import 'package:brocplan/models/category.dart';
+import 'package:brocplan/utils/http_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'brocplan_app.dart';
 import 'constants/colors.dart';
 import 'l10n/app_localizations.dart';
 
@@ -11,8 +13,6 @@ void main() {
 
 class Brocplan extends StatelessWidget {
   const Brocplan({super.key});
-
-  // https://event.is-very-good.org/acceptance/api/brocplan
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +38,17 @@ class Brocplan extends StatelessWidget {
         dividerTheme: const DividerThemeData(color: Colors.transparent),
         fontFamily: 'BalooChettan2',
       ),
-      home: const BrocplanApp(),
+      home: FutureBuilder<List<Category>>(
+          future: HttpUtils.getCategories(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return Center(child: CircularProgressIndicator());
+            } else if (snapshot.hasError) {
+              return Center(child: Text('Error: ${snapshot.error}'));
+            } else {
+              return BrocplanApp(categories: snapshot.data!);
+            }
+          }),
     );
   }
 }

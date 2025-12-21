@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:brocplan/l10n/app_localizations.dart';
+import 'package:brocplan/models/brocplan_icon.dart';
+import 'package:brocplan/models/category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
@@ -20,10 +22,12 @@ import '../utils/marker_utils.dart';
 import '../utils/snackbar_utils.dart';
 
 class MapWidget extends StatefulWidget {
+  final List<Category> categories;
   final Function(Map<String, Layer>, MapType) updateAppState;
 
   const MapWidget({
     required Key key,
+    required this.categories,
     required this.updateAppState,
   }) : super(key: key);
 
@@ -52,17 +56,24 @@ class MapState extends State<MapWidget> {
   late SnackBarUtils snackBarUtils;
 
   @override
-  void initState() {
-    super.initState();
-    // getKmzFiles();
-  }
-
-  @override
   Widget build(BuildContext context) {
     snackBarUtils = SnackBarUtils(context);
-    // LocationUtils.askForLocationPermission(snackBarUtils, updateLocationStatus);
+    LocationUtils.askForLocationPermission(
+        snackBarUtils, updateLocationStatus, context);
 
-    return Text(AppLocalizations.of(context)!.map);
+    final categories = widget.categories;
+
+    return ListView.builder(
+      itemCount: categories.length,
+      itemBuilder: (context, index) {
+        final category = categories[index];
+        return ListTile(
+          leading: BrocplanIcon(category.icon),
+          title: Text(category.title?.en ?? ""),
+          subtitle: Text('ID: ${category.id}'),
+        );
+      },
+    );
   }
 
   void onMapCreated(GoogleMapController controller) async {
