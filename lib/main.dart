@@ -42,7 +42,13 @@ class Brocplan extends StatelessWidget {
           future: HttpUtils.getCategories(),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return Center(child: CircularProgressIndicator());
+              return Container(
+                  color: BrocplanColor.light,
+                  child: const Center(
+                    child: CircularProgressIndicator(
+                      color: BrocplanColor.primary,
+                    ),
+                  ));
             } else if (snapshot.hasError) {
               return Center(child: Text('Error: ${snapshot.error}'));
             } else {

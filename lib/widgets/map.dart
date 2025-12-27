@@ -1,7 +1,11 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:brocplan/models/category.dart';
 import 'package:brocplan/models/coordinates.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_compass/flutter_compass.dart';
 import 'package:flutter_osm_plugin/flutter_osm_plugin.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -41,9 +45,21 @@ class MapState extends State<MapWidget> {
   List<dynamic> polylines = [];
   TextEditingController personalMarkerController = TextEditingController();
 
+  // Manual Tracking
+  StreamSubscription<Position>? _locationSubscription;
+  StreamSubscription<CompassEvent>? _compassSubscription;
+  GeoPoint? _currentUserPosition;
+  double _heading = 0;
+  bool _isMapReady = false;
+  final String userMarkerId = "user_location_marker";
+  static final GeoPoint _startLocation =
+      GeoPoint(latitude: 50.550829, longitude: 3.503725); // Brocante location
+
   // SharedPreferences
   late SharedPreferences sharedPreferences;
   final String sharedPreferenceMarkersKey = 'personal_markers';
+
+  // SharedPreferences
 
   // Utils
   late SnackBarUtils snackBarUtils;
@@ -53,34 +69,114 @@ class MapState extends State<MapWidget> {
     super.initState();
 
     mapController = MapController.withPosition(
-      initPosition: GeoPoint(latitude: 50.550829, longitude: 3.503725),
+      initPosition: _startLocation,
     );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      snackBarUtils =
+          SnackBarUtils(context); // Initialize here as context is stable
+      LocationUtils.askForLocationPermission(
+          snackBarUtils, updateLocationStatus, context);
+    });
+  }
+
+  @override
+  @override
+  void dispose() {
+    _locationSubscription?.cancel();
+    _compassSubscription?.cancel();
+    mapController.dispose();
+    personalMarkerController.dispose();
+    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    snackBarUtils = SnackBarUtils(context);
-    LocationUtils.askForLocationPermission(
-        snackBarUtils, updateLocationStatus, context);
+    // snackBarUtils = SnackBarUtils(context); // valid backup init
+    // LocationUtils.askForLocationPermission moved to initState
 
     final categories = widget.categories;
 
-    return OSMFlutter(
-        controller: mapController,
-        osmOption: OSMOption(
-            userTrackingOption: const UserTrackingOption(
-                enableTracking: true, unFollowUser: false),
-            zoomOption: const ZoomOption(
-                initZoom: 14, minZoomLevel: 14, maxZoomLevel: 19),
-            userLocationMarker: UserLocationMaker(
-              personMarker: const MarkerIcon(
-                icon: Icon(Icons.location_history_rounded,
-                    color: Colors.red, size: 48),
+    return Scaffold(
+      body: Stack(
+        children: [
+          // Hide map until it's fully ready and positioned to prevent "world view" flash
+          Opacity(
+            opacity: _isMapReady ? 1.0 : 0.0,
+            child: OSMFlutter(
+                controller: mapController,
+                onMapIsReady: (isReady) async {
+                  if (isReady) {
+                    await mapController.moveTo(_startLocation, animate: false);
+                    setState(() {
+                      _isMapReady = true;
+                    });
+
+                    if (locationPermissionStatus ==
+                            LocationPermission.whileInUse ||
+                        locationPermissionStatus == LocationPermission.always) {
+                      _startLocationUpdates();
+                    }
+                  }
+                },
+                osmOption: OSMOption(
+                    userTrackingOption: const UserTrackingOption(
+                        enableTracking: false, unFollowUser: false),
+                    zoomOption: const ZoomOption(
+                        initZoom: 14, minZoomLevel: 14, maxZoomLevel: 19))),
+          ),
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 16,
+            right: 16,
+            child: Column(
+              children: [
+                FloatingActionButton(
+                  heroTag: "zoom_in",
+                  backgroundColor: Colors.white,
+                  child: const Icon(Icons.add, color: BrocplanColor.primary),
+                  onPressed: () async {
+                    await mapController.zoomIn();
+                  },
+                ),
+                const SizedBox(height: 16),
+                FloatingActionButton(
+                  heroTag: "zoom_out",
+                  backgroundColor: Colors.white,
+                  child: const Icon(Icons.remove, color: BrocplanColor.primary),
+                  onPressed: () async {
+                    await mapController.zoomOut();
+                  },
+                ),
+              ],
+            ),
+          ),
+          if (!_isMapReady)
+            Container(
+              color: BrocplanColor.light,
+              child: const Center(
+                child: CircularProgressIndicator(
+                  color: BrocplanColor.primary,
+                ),
               ),
-              directionArrowMarker: const MarkerIcon(
-                icon: Icon(Icons.double_arrow, size: 48),
+            ),
+        ],
+      ),
+      floatingActionButton: _isMapReady
+          ? FloatingActionButton(
+              onPressed: () async {
+                if (_currentUserPosition != null) {
+                  await mapController.moveTo(_currentUserPosition!,
+                      animate: true);
+                }
+              },
+              backgroundColor: Colors.white,
+              child: const Icon(
+                Icons.my_location,
+                color: BrocplanColor.primary,
               ),
-            )));
+            )
+          : null,
+    );
   }
 
 /*
@@ -359,8 +455,150 @@ class MapState extends State<MapWidget> {
     if (status != locationPermissionStatus) {
       setState(() {
         locationPermissionStatus = status;
+        if ((status == LocationPermission.whileInUse ||
+                status == LocationPermission.always) &&
+            _isMapReady) {
+          _startLocationUpdates();
+        }
       });
     }
+  }
+
+  void _startLocationUpdates() async {
+    // Cancel existing subscription if any
+    await _locationSubscription?.cancel();
+
+    const locationSettings = LocationSettings(
+      accuracy: LocationAccuracy.bestForNavigation,
+      distanceFilter: 0,
+      timeLimit: Duration(seconds: 10), // Optional timeout
+    );
+
+    // Initial position to show something immediately
+    try {
+      Position position = await Geolocator.getCurrentPosition(
+          locationSettings: locationSettings);
+      _updateUserMarker(position);
+    } catch (e) {
+      debugPrint("Error getting initial position: $e");
+    }
+
+    // High frequency stream
+    _locationSubscription =
+        Geolocator.getPositionStream(locationSettings: locationSettings)
+            .listen((Position position) {
+      _updateUserMarker(position);
+    });
+
+    // Compass stream
+    _compassSubscription = FlutterCompass.events?.listen((CompassEvent event) {
+      final double? direction = event.heading;
+      if (direction != null) {
+        if ((direction - _heading).abs() > 0.1) {
+          _heading = direction;
+          // Only update marker if we have a position
+          if (_currentUserPosition != null) {
+            _redrawMarker();
+          }
+        }
+      }
+    });
+  }
+
+  GeoPoint? _lastUserMarkerPosition;
+
+  void _redrawMarker() async {
+    if (_currentUserPosition == null) return;
+    await _renderMarker(_currentUserPosition!);
+  }
+
+  // Split _updateUserMarker to separate Position logic from Drawing logic
+  void _updateUserMarker(Position position) async {
+    final newGeoPoint =
+        GeoPoint(latitude: position.latitude, longitude: position.longitude);
+
+    // If position barely changed and we are just updating via compass, this check effectively only runs on GPS updates.
+    // But for compass updates, we call _redrawMarker directly which skips this position check (or we should move the check).
+    // Let's refactor slightly.
+
+    _currentUserPosition = newGeoPoint;
+    await _renderMarker(newGeoPoint);
+  }
+
+  Future<void> _renderMarker(GeoPoint position) async {
+    // Debounce or check previous state?
+    // OSM Remove/Add is expensive. We should try to minimize.
+    // But for smooth rotation we need 60fps? Maybe throttle.
+
+    // If we have a previous marker at the SAME position, we should try to just update the icon
+    // to avoid flickering and the "disappearing" issue when adding/removing at the same coordinate.
+    if (_lastUserMarkerPosition != null &&
+        _lastUserMarkerPosition!.latitude == position.latitude &&
+        _lastUserMarkerPosition!.longitude == position.longitude) {
+      await mapController.setMarkerIcon(
+        position,
+        MarkerIcon(
+          iconWidget: _buildUserMarkerWidget(),
+        ),
+      );
+    } else {
+      // Position changed (or first time)
+      // Remove old
+      if (_lastUserMarkerPosition != null) {
+        await mapController.removeMarker(_lastUserMarkerPosition!);
+      }
+
+      // Add new
+      await mapController.addMarker(
+        position,
+        markerIcon: MarkerIcon(
+          iconWidget: _buildUserMarkerWidget(),
+        ),
+      );
+    }
+
+    _lastUserMarkerPosition = position;
+  }
+
+  Widget _buildUserMarkerWidget() {
+    return SizedBox(
+      width: 50,
+      height: 50,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // White Border + Dot
+          Container(
+            width: 36,
+            height: 46,
+            decoration: BoxDecoration(
+              color: BrocplanColor.primary,
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 3),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+          ),
+          // Arrow (Triangle)
+          Transform.rotate(
+            angle: (_heading * math.pi) / 180,
+            child: Transform.translate(
+              offset: const Offset(0, 0), // Move arrow to top border
+              child: const Icon(
+                Icons.arrow_drop_up, // Simple filled triangle
+                color: BrocplanColor.primary,
+                size: 32,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   void showFullScreenDialog(BuildContext context) {
