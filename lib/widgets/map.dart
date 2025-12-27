@@ -527,23 +527,28 @@ class MapState extends State<MapWidget> {
       final newGeoPoint =
           GeoPoint(latitude: position.latitude, longitude: position.longitude);
 
-      // Only perform expensive Add/Remove if position actually changed significanly
-      // OR if we don't have a marker yet.
+      // Only perform expensive operation if position actually changed
       if (_currentUserPosition == null ||
           _currentUserPosition!.latitude != newGeoPoint.latitude ||
           _currentUserPosition!.longitude != newGeoPoint.longitude) {
-        // Remove old
         if (_lastUserMarkerPosition != null) {
-          await mapController.removeMarker(_lastUserMarkerPosition!);
+          // Update existing marker in-place to prevent flickering (magic apparition)
+          await mapController.changeLocationMarker(
+            oldLocation: _lastUserMarkerPosition!,
+            newLocation: newGeoPoint,
+            markerIcon: MarkerIcon(
+              iconWidget: _buildUserMarkerWidget(),
+            ),
+          );
+        } else {
+          // First time add
+          await mapController.addMarker(
+            newGeoPoint,
+            markerIcon: MarkerIcon(
+              iconWidget: _buildUserMarkerWidget(),
+            ),
+          );
         }
-
-        // Add new
-        await mapController.addMarker(
-          newGeoPoint,
-          markerIcon: MarkerIcon(
-            iconWidget: _buildUserMarkerWidget(),
-          ),
-        );
 
         _currentUserPosition = newGeoPoint;
         _lastUserMarkerPosition = newGeoPoint;
