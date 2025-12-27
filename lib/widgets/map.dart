@@ -132,7 +132,7 @@ class MapState extends State<MapWidget> {
               children: [
                 FloatingActionButton(
                   heroTag: "zoom_in",
-                  backgroundColor: Colors.white,
+                  backgroundColor: BrocplanColor.light,
                   child: const Icon(Icons.add, color: BrocplanColor.primary),
                   onPressed: () async {
                     await mapController.zoomIn();
@@ -141,7 +141,7 @@ class MapState extends State<MapWidget> {
                 const SizedBox(height: 16),
                 FloatingActionButton(
                   heroTag: "zoom_out",
-                  backgroundColor: Colors.white,
+                  backgroundColor: BrocplanColor.light,
                   child: const Icon(Icons.remove, color: BrocplanColor.primary),
                   onPressed: () async {
                     await mapController.zoomOut();
@@ -169,7 +169,7 @@ class MapState extends State<MapWidget> {
                       animate: true);
                 }
               },
-              backgroundColor: Colors.white,
+              backgroundColor: BrocplanColor.light,
               child: const Icon(
                 Icons.my_location,
                 color: BrocplanColor.primary,
@@ -493,9 +493,11 @@ class MapState extends State<MapWidget> {
     // Compass stream
     _compassSubscription = FlutterCompass.events?.listen((CompassEvent event) {
       final double? direction = event.heading;
+
       if (direction != null) {
         if ((direction - _heading).abs() > 0.1) {
           _heading = direction;
+          // print(direction);
           // Only update marker if we have a position
           if (_currentUserPosition != null) {
             _redrawMarker();
@@ -505,72 +507,99 @@ class MapState extends State<MapWidget> {
     });
   }
 
+  // Marker Rendering State
+  // Marker Rendering State
   GeoPoint? _lastUserMarkerPosition;
+  bool _isReplacingMarker = false; // Lock for Add/Remove
 
-  void _redrawMarker() async {
-    if (_currentUserPosition == null) return;
-    await _renderMarker(_currentUserPosition!);
-  }
-
-  // Split _updateUserMarker to separate Position logic from Drawing logic
+  // 1. Position Updates (Low Frequency, Critical, Needs Clean Add/Remove)
   void _updateUserMarker(Position position) async {
-    final newGeoPoint =
-        GeoPoint(latitude: position.latitude, longitude: position.longitude);
+    // If we are already replacing the marker, we might want to queue or just drop?
+    // Given GPS is 1Hz, collision is rare. Let's wait if locked.
+    while (_isReplacingMarker && mounted) {
+      await Future.delayed(const Duration(milliseconds: 50));
+    }
+    if (!mounted) return;
 
-    // If position barely changed and we are just updating via compass, this check effectively only runs on GPS updates.
-    // But for compass updates, we call _redrawMarker directly which skips this position check (or we should move the check).
-    // Let's refactor slightly.
+    _isReplacingMarker = true;
 
-    _currentUserPosition = newGeoPoint;
-    await _renderMarker(newGeoPoint);
+    try {
+      final newGeoPoint =
+          GeoPoint(latitude: position.latitude, longitude: position.longitude);
+
+      // Only perform expensive Add/Remove if position actually changed significanly
+      // OR if we don't have a marker yet.
+      if (_currentUserPosition == null ||
+          _currentUserPosition!.latitude != newGeoPoint.latitude ||
+          _currentUserPosition!.longitude != newGeoPoint.longitude) {
+        // Remove old
+        if (_lastUserMarkerPosition != null) {
+          await mapController.removeMarker(_lastUserMarkerPosition!);
+        }
+
+        // Add new
+        await mapController.addMarker(
+          newGeoPoint,
+          markerIcon: MarkerIcon(
+            iconWidget: _buildUserMarkerWidget(),
+          ),
+        );
+
+        _currentUserPosition = newGeoPoint;
+        _lastUserMarkerPosition = newGeoPoint;
+      }
+    } catch (e) {
+      debugPrint("Error updating user marker position: $e");
+    } finally {
+      _isReplacingMarker = false;
+    }
   }
 
-  Future<void> _renderMarker(GeoPoint position) async {
-    // Debounce or check previous state?
-    // OSM Remove/Add is expensive. We should try to minimize.
-    // But for smooth rotation we need 60fps? Maybe throttle.
+  // 2. Compass Updates (High Frequency, Needs Fluidity)
+  void _redrawMarker() {
+    // If we are currently replacing the marker (Add/Remove), do NOT try to update icon
+    // as the marker reference might be invalid or being removed.
+    if (_isReplacingMarker || _lastUserMarkerPosition == null) return;
 
-    // If we have a previous marker at the SAME position, we should try to just update the icon
-    // to avoid flickering and the "disappearing" issue when adding/removing at the same coordinate.
-    if (_lastUserMarkerPosition != null &&
-        _lastUserMarkerPosition!.latitude == position.latitude &&
-        _lastUserMarkerPosition!.longitude == position.longitude) {
+    _fireIconUpdate();
+  }
+
+  void _fireIconUpdate() async {
+    try {
+      // Fire and forget (don't strictly await in a loop)
+      // But we await here to catch errors, just don't block the next call from entering.
       await mapController.setMarkerIcon(
-        position,
+        _lastUserMarkerPosition!,
         MarkerIcon(
           iconWidget: _buildUserMarkerWidget(),
         ),
       );
-    } else {
-      // Position changed (or first time)
-      // Remove old
-      if (_lastUserMarkerPosition != null) {
-        await mapController.removeMarker(_lastUserMarkerPosition!);
-      }
-
-      // Add new
-      await mapController.addMarker(
-        position,
-        markerIcon: MarkerIcon(
-          iconWidget: _buildUserMarkerWidget(),
-        ),
-      );
+    } catch (e) {
+      // Ignore errors possibly due to race with remove
     }
-
-    _lastUserMarkerPosition = position;
   }
 
   Widget _buildUserMarkerWidget() {
     return SizedBox(
-      width: 50,
-      height: 50,
+      width: 120,
+      height: 120,
       child: Stack(
         alignment: Alignment.center,
         children: [
+          // Arrow (Beam)
+          Transform.rotate(
+            angle: (_heading * math.pi) / 180,
+            child: CustomPaint(
+              painter: BeamPainter(
+                color: BrocplanColor.primary,
+              ),
+              size: const Size(100, 100),
+            ),
+          ),
           // White Border + Dot
           Container(
             width: 36,
-            height: 46,
+            height: 36,
             decoration: BoxDecoration(
               color: BrocplanColor.primary,
               shape: BoxShape.circle,
@@ -582,18 +611,6 @@ class MapState extends State<MapWidget> {
                   offset: const Offset(0, 2),
                 ),
               ],
-            ),
-          ),
-          // Arrow (Triangle)
-          Transform.rotate(
-            angle: (_heading * math.pi) / 180,
-            child: Transform.translate(
-              offset: const Offset(0, 0), // Move arrow to top border
-              child: const Icon(
-                Icons.arrow_drop_up, // Simple filled triangle
-                color: BrocplanColor.primary,
-                size: 32,
-              ),
             ),
           ),
         ],
@@ -645,5 +662,43 @@ class MapState extends State<MapWidget> {
         ],
       ),
     );
+  }
+}
+
+class BeamPainter extends CustomPainter {
+  final Color color;
+
+  BeamPainter({required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+
+    final Path path = Path();
+    final double radius = 40;
+    final double centerX = size.width / 2;
+    final double centerY = size.height / 2;
+    // Angle of the beam wedge (e.g. 70 degrees)
+    final double angle = 70 * (math.pi / 180);
+
+    // Draw arc centered at (centerX, centerY)
+    // Pointing UP means centered at -PI/2
+    path.moveTo(centerX, centerY);
+    path.arcTo(
+      Rect.fromCircle(center: Offset(centerX, centerY), radius: radius),
+      -math.pi / 2 - (angle / 2),
+      angle,
+      false,
+    );
+    path.close();
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) {
+    return false;
   }
 }
