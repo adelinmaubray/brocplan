@@ -123,7 +123,8 @@ class MapState extends State<MapWidget> {
                     userTrackingOption: const UserTrackingOption(
                         enableTracking: false, unFollowUser: false),
                     zoomOption: const ZoomOption(
-                        initZoom: 14, minZoomLevel: 14, maxZoomLevel: 19))),
+                        initZoom: 14, minZoomLevel: 14, maxZoomLevel: 19),
+                    enableRotationByGesture: false)),
           ),
           Positioned(
             top: MediaQuery.of(context).padding.top + 16,
@@ -241,14 +242,34 @@ class MapState extends State<MapWidget> {
   // }
   //
   void setMapType(BuildContext context, MapType newMapType) {
-    //   HapticFeedback.lightImpact();
-    //   Navigator.pop(context);
-    //
-    //   widget.updateAppState(layers, newMapType);
-    //
-    //   setState(() {
-    //     mapType = newMapType;
-    //   });
+    HapticFeedback.lightImpact();
+    Navigator.pop(context);
+
+    if (mapType != newMapType) {
+      widget.updateAppState(layers, newMapType);
+
+      setState(() {
+        mapType = newMapType;
+      });
+
+      if (newMapType == MapType.satellite) {
+        mapController.changeTileLayer(
+          tileLayer: CustomTile(
+            sourceName: "esri",
+            tileExtension: "",
+            urlsServers: [
+              TileURLs(
+                url:
+                    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+              )
+            ],
+            tileSize: 256,
+          ),
+        );
+      } else {
+        mapController.changeTileLayer(tileLayer: null);
+      }
+    }
   }
 
 /*
@@ -592,6 +613,7 @@ class MapState extends State<MapWidget> {
         alignment: Alignment.center,
         children: [
           // Arrow (Beam)
+          // Since rotation is blocked, Screen Heading = True Compass Heading
           Transform.rotate(
             angle: (_heading * math.pi) / 180,
             child: CustomPaint(
