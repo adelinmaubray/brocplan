@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
-import '../l10n/app_localizations.dart';
+import '../l10n/intl.dart';
 import 'snackbar_utils.dart';
 
 class LocationUtils {

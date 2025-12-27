@@ -1,20 +1,16 @@
-import 'dart:convert';
-
-import 'package:brocplan/l10n/app_localizations.dart';
-import 'package:brocplan/models/brocplan_icon.dart';
 import 'package:brocplan/models/category.dart';
+import 'package:brocplan/models/coordinates.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_osm_plugin/flutter_osm_plugin.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:uuid/uuid.dart';
 
 import '../constants/colors.dart';
-import '../layer/layer.dart';
-import '../layer/placemark.dart';
+import '../l10n/intl.dart';
+import '../models/layer.dart';
+import '../models/map_type.dart';
 import '../utils/location_utils.dart';
-import '../utils/marker_utils.dart';
 import '../utils/snackbar_utils.dart';
 
 class MapWidget extends StatefulWidget {
@@ -36,12 +32,13 @@ class MapState extends State<MapWidget> {
   LocationPermission locationPermissionStatus = LocationPermission.denied;
 
   // Map
-  late GoogleMapController mapController;
+  late MapController mapController;
+
   MapType mapType = MapType.normal;
   Map<String, Layer> layers = {};
-  List<Marker> personalMarkers = [];
-  Set<Marker> markers = {};
-  List<LatLng> polylines = [];
+  List<dynamic> personalMarkers = [];
+  Set<dynamic> markers = {};
+  List<dynamic> polylines = [];
   TextEditingController personalMarkerController = TextEditingController();
 
   // SharedPreferences
@@ -52,6 +49,15 @@ class MapState extends State<MapWidget> {
   late SnackBarUtils snackBarUtils;
 
   @override
+  void initState() {
+    super.initState();
+
+    mapController = MapController.withPosition(
+      initPosition: GeoPoint(latitude: 50.550829, longitude: 3.503725),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     snackBarUtils = SnackBarUtils(context);
     LocationUtils.askForLocationPermission(
@@ -59,95 +65,94 @@ class MapState extends State<MapWidget> {
 
     final categories = widget.categories;
 
-    return ListView.builder(
-      itemCount: categories.length,
-      itemBuilder: (context, index) {
-        final category = categories[index];
-        return ListTile(
-          leading: BrocplanIcon(category.icon),
-          title: Text(category.title?.en ?? ""),
-          subtitle: Text('ID: ${category.id}'),
-        );
-      },
-    );
-  }
-
-  void onMapCreated(GoogleMapController controller) async {
-    // final mapStyle = await rootBundle.loadString('assets/map/map_style.txt');
-    // mapController = controller;
-    // mapController.setMapStyle(mapStyle);
+    return OSMFlutter(
+        controller: mapController,
+        osmOption: OSMOption(
+            userTrackingOption: const UserTrackingOption(
+                enableTracking: true, unFollowUser: false),
+            zoomOption: const ZoomOption(
+                initZoom: 14, minZoomLevel: 14, maxZoomLevel: 19),
+            userLocationMarker: UserLocationMaker(
+              personMarker: const MarkerIcon(
+                icon: Icon(Icons.location_history_rounded,
+                    color: Colors.red, size: 48),
+              ),
+              directionArrowMarker: const MarkerIcon(
+                icon: Icon(Icons.double_arrow, size: 48),
+              ),
+            )));
   }
 
 /*
  * Getters
  */
-  void getPolylines(LatLng destination) async {
-    // // Check for Internet connection and return if not available
-    // if (!await ConnectivityUtil.checkConnectivity(snackBarUtils)) {
-    //   removePolyline();
-    //   return;
-    // }
-    //
-    // // Ask for location permissions
-    // await LocationUtils.askForLocationPermission(
-    //   snackBarUtils,
-    //   updateLocationStatus,
-    // );
-    //
-    // // Return if the location is not accepted
-    // if (locationPermissionStatus != LocationPermission.whileInUse) {
-    //   removePolyline();
-    //   return;
-    // }
-    //
-    // // Get the current location
-    // final currentLocation = await Geolocator.getCurrentPosition();
-    // PolylinePoints polylinePoints = PolylinePoints();
-    //
-    // // Get the route (Google Direction API calls)
-    // PolylineRequest request = PolylineRequest(
-    //   origin: PointLatLng(currentLocation.latitude, currentLocation.longitude),
-    //   destination: PointLatLng(destination.latitude, destination.longitude),
-    //   mode: TravelMode.walking,
-    // );
-    //
-    // PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(
-    //     request: request, googleApiKey: GoogleApiKey.value);
-    //
-    // if (result.points.isNotEmpty) {
-    //   setState(() {
-    //     polylines = result.points
-    //         .map((point) => LatLng(point.latitude, point.longitude))
-    //         .toList();
-    //   });
-    // }
-  }
+  // void getPolylines(LatLng destination) async {
+  // // Check for Internet connection and return if not available
+  // if (!await ConnectivityUtil.checkConnectivity(snackBarUtils)) {
+  //   removePolyline();
+  //   return;
+  // }
+  //
+  // // Ask for location permissions
+  // await LocationUtils.askForLocationPermission(
+  //   snackBarUtils,
+  //   updateLocationStatus,
+  // );
+  //
+  // // Return if the location is not accepted
+  // if (locationPermissionStatus != LocationPermission.whileInUse) {
+  //   removePolyline();
+  //   return;
+  // }
+  //
+  // // Get the current location
+  // final currentLocation = await Geolocator.getCurrentPosition();
+  // PolylinePoints polylinePoints = PolylinePoints();
+  //
+  // // Get the route (Google Direction API calls)
+  // PolylineRequest request = PolylineRequest(
+  //   origin: PointLatLng(currentLocation.latitude, currentLocation.longitude),
+  //   destination: PointLatLng(destination.latitude, destination.longitude),
+  //   mode: TravelMode.walking,
+  // );
+  //
+  // PolylineResult result = await polylinePoints.getRouteBetweenCoordinates(
+  //     request: request, googleApiKey: GoogleApiKey.value);
+  //
+  // if (result.points.isNotEmpty) {
+  //   setState(() {
+  //     polylines = result.points
+  //         .map((point) => LatLng(point.latitude, point.longitude))
+  //         .toList();
+  //   });
+  // }
+  // }
 
 /*
  * Setters
  */
-  Future<void> setMarkers() async {
-    final Set<Marker> newMarkers = Set.from(personalMarkers);
-    // for (Layer layer in layers.values) {
-    //   newMarkers.addAll(await LayerUtils.layerToMarkers(layer, getPolylines));
-    // }
-
-    widget.updateAppState(layers, mapType);
-
-    setState(() {
-      markers = newMarkers;
-    });
-  }
-
+  // Future<void> setMarkers() async {
+  //   final Set<Marker> newMarkers = Set.from(personalMarkers);
+  //   // for (Layer layer in layers.values) {
+  //   //   newMarkers.addAll(await LayerUtils.layerToMarkers(layer, getPolylines));
+  //   // }
+  //
+  //   widget.updateAppState(layers, mapType);
+  //
+  //   setState(() {
+  //     markers = newMarkers;
+  //   });
+  // }
+  //
   void setMapType(BuildContext context, MapType newMapType) {
-    HapticFeedback.lightImpact();
-    Navigator.pop(context);
-
-    widget.updateAppState(layers, newMapType);
-
-    setState(() {
-      mapType = newMapType;
-    });
+    //   HapticFeedback.lightImpact();
+    //   Navigator.pop(context);
+    //
+    //   widget.updateAppState(layers, newMapType);
+    //
+    //   setState(() {
+    //     mapType = newMapType;
+    //   });
   }
 
 /*
@@ -170,12 +175,12 @@ class MapState extends State<MapWidget> {
       return;
     }
 
-    final List<PlaceMark> placeMakers = [
-      ...tentsLayer.placeMarks,
-      ...foodTrucksLayer.placeMarks,
-    ];
+    // final List<PlaceMark> placeMakers = [
+    //   ...tentsLayer.placeMarks,
+    //   ...foodTrucksLayer.placeMarks,
+    // ];
 
-    snackBarUtils
+    final placemarks = snackBarUtils
         .openSimpleSnackBar(AppLocalizations.of(context)!.menu_eat_click);
 
     showGeneralDialog(
@@ -219,11 +224,11 @@ class MapState extends State<MapWidget> {
               thickness: 1.5,
               height: 25,
             ),
-            itemCount: placeMakers.length,
+            itemCount: 10, // FIXME
             itemBuilder: (context, index) => ListTile(
               dense: true,
               title: Text(
-                placeMakers[index].name,
+                'Text', // FIXME
                 style: const TextStyle(
                   color: BrocplanColor.secondary,
                   fontSize: 20,
@@ -231,7 +236,7 @@ class MapState extends State<MapWidget> {
                 ),
               ),
               subtitle: Text(
-                placeMakers[index].description,
+                'Subtitle', // FIXME
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w500,
@@ -265,14 +270,14 @@ class MapState extends State<MapWidget> {
     Navigator.pop(context);
     personalMarkers = [];
     sharedPreferences.remove(sharedPreferenceMarkersKey);
-    setMarkers();
+    // setMarkers();
   }
 
   void layerTap(String layerName) {
     HapticFeedback.lightImpact();
     layers[layerName]!.display = !layers[layerName]!.display;
     removePolyline();
-    setMarkers();
+    // setMarkers();
   }
 
   void displayAllLayers() {
@@ -280,7 +285,7 @@ class MapState extends State<MapWidget> {
     for (Layer layer in layers.values) {
       layer.display = true;
     }
-    setMarkers();
+    // setMarkers();
   }
 
   void hideAllLayers() {
@@ -290,7 +295,7 @@ class MapState extends State<MapWidget> {
     }
 
     removePolyline();
-    setMarkers();
+    // setMarkers();
   }
 
 /*
@@ -309,58 +314,38 @@ class MapState extends State<MapWidget> {
     layers['layer_foodtruck']?.display = true;
     layers['layer_chapiteaux']?.display = true;
 
-    await setMarkers();
+    // await setMarkers();
 
-    final PlaceMark selectedFoodTruck = [
-      ...tentsLayer.placeMarks,
-      ...foodTrucksLayer.placeMarks,
-    ][index];
+    // final PlaceMark selectedFoodTruck = [
+    //   ...tentsLayer.placeMarks,
+    //   ...foodTrucksLayer.placeMarks,
+    // ][index];
 
-    WidgetsBinding.instance
-        .addPostFrameCallback((_) => moveCamera(selectedFoodTruck.position));
-  }
-
-  void moveCamera(LatLng newPosition) {
-    Marker selectedMarker =
-        markers.where((marker) => marker.position == newPosition).first;
-
-    selectedMarker.onTap!();
-    // FIXME this is not working
-    // Invalid markerId, showInfoWindow called with invalid markerId
-    mapController.showMarkerInfoWindow(selectedMarker.markerId);
-
-    mapController.moveCamera(
-      CameraUpdate.newCameraPosition(
-        CameraPosition(
-          target: newPosition,
-          zoom: 18.5,
-        ),
-      ),
-    );
+    // WidgetsBinding.instance
+    //     .addPostFrameCallback((_) => moveCamera(selectedFoodTruck.position));
   }
 
   void addPersonalMarker() async {
     final currentLocation = await Geolocator.getCurrentPosition();
-    final location =
-        LatLng(currentLocation.latitude, currentLocation.longitude);
-    personalMarkers.add(
-      Marker(
-        markerId: MarkerId('custom-${const Uuid().v4()}'),
-        infoWindow: InfoWindow(
-          title: personalMarkerController.text,
-        ),
-        position: location,
-        icon: BitmapDescriptor.defaultMarkerWithHue(46),
-        onTap: () => MarkerUtils.markerTapped(getPolylines, location),
-      ),
-    );
+    final location = Coordinates(
+        latitude: currentLocation.latitude,
+        longitude: currentLocation.longitude);
+    // personalMarkers.add(
+    //   Marker(
+    //     markerId: MarkerId('custom-${const Uuid().v4()}'),
+    //     infoWindow: InfoWindow(
+    //       title: personalMarkerController.text,
+    //     ),
+    //     position: location,
+    //     icon: BitmapDescriptor.defaultMarkerWithHue(46),
+    //     onTap: () => MarkerUtils.markerTapped(getPolylines, location),
+    //   ),
+    // );
 
-    setMarkers();
+    // setMarkers();
 
     // Save markers to SharedPreferences
-    final List<String> encodedMarkers = personalMarkers
-        .map((marker) => jsonEncode(MarkerUtils.toJson(marker)))
-        .toList();
+    final List<String> encodedMarkers = [];
 
     sharedPreferences.setStringList(
       sharedPreferenceMarkersKey,

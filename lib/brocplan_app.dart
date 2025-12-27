@@ -1,11 +1,11 @@
 import 'package:brocplan/models/category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import 'constants/colors.dart';
-import 'l10n/app_localizations.dart';
-import 'layer/layer.dart';
+import 'l10n/intl.dart';
+import 'models/layer.dart';
+import 'models/map_type.dart';
 import 'utils/ui/divider_utils.dart';
 import 'utils/ui/list_tile_utils.dart';
 import 'widgets/contact.dart';

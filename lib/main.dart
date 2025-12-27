@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'constants/colors.dart';
-import 'l10n/app_localizations.dart';
+import 'l10n/intl.dart';
 
 void main() {
   runApp(const Brocplan());

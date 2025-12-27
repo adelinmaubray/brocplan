@@ -10,7 +10,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
 import '../constants/colors.dart';
-import '../l10n/app_localizations.dart';
+import '../l10n/intl.dart';
 import '../utils/snackbar_utils.dart';
 
 class ContactWidget extends StatelessWidget {
