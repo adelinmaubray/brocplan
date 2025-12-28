@@ -5,24 +5,22 @@ import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../models/layer.dart';
 import '../models/map_type.dart';
+import '../utils/tiles_utils.dart';
 
 class MapWidget extends StatefulWidget {
   final List<Category> categories;
-  final Function(Map<String, Layer>, MapType) updateAppState;
 
-  const MapWidget({
-    required Key key,
-    required this.categories,
-    required this.updateAppState,
-  }) : super(key: key);
+  const MapWidget({required Key key, required this.categories})
+    : super(key: key);
 
   @override
   State<StatefulWidget> createState() => MapState();
 }
 
 class MapState extends State<MapWidget> {
+  MapType mapType = MapType.normal;
+
   @override
   Widget build(BuildContext context) {
     return FlutterMap(
@@ -34,7 +32,7 @@ class MapState extends State<MapWidget> {
       ),
       children: [
         TileLayer(
-          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          urlTemplate: getTilesUrlTemplate(mapType),
           tileProvider: NetworkTileProvider(
             cachingProvider: BuiltInMapCachingProvider.getOrCreateInstance(),
           ),
@@ -46,6 +44,10 @@ class MapState extends State<MapWidget> {
   void setMapType(BuildContext context, MapType newMapType) {
     HapticFeedback.lightImpact();
     Navigator.pop(context);
+
+    setState(() {
+      mapType = newMapType;
+    });
   }
 
   void displayList(BuildContext context) {}

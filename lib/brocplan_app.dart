@@ -1,4 +1,5 @@
 import 'package:brocplan/models/category.dart';
+import 'package:brocplan/utils/tiles_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -46,11 +47,7 @@ class BrocplanAppState extends State<BrocplanApp> {
   @override
   Widget build(BuildContext context) {
     List<Widget> pages = <Widget>[
-      MapWidget(
-        key: mapKey,
-        categories: widget.categories,
-        updateAppState: updateState,
-      ),
+      MapWidget(key: mapKey, categories: widget.categories),
       const WebviewWidget(),
       ContactWidget(),
     ];
@@ -82,7 +79,7 @@ class BrocplanAppState extends State<BrocplanApp> {
         unselectedItemColor: Theme.of(context).primaryColorLight,
         showUnselectedLabels: false,
         currentIndex: selectedPageIndex,
-        onTap: onBottomNavigationBarTap,
+        onTap: _onBottomNavigationBarTap,
         items: [
           BottomNavigationBarItem(
             icon: const Icon(Icons.map_rounded),
@@ -128,19 +125,15 @@ class BrocplanAppState extends State<BrocplanApp> {
                     text: AppLocalizations.of(context)!.menu_roadmap,
                     icon: Icons.map_rounded,
                     isSelected: mapType == MapType.normal,
-                    onTapFunction: () => mapKey.currentState?.setMapType(
-                      context,
-                      MapType.normal,
-                    ),
+                    onTapFunction: () =>
+                        _changeMapType(context, MapType.normal),
                   ),
                   getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_satellite,
                     icon: Icons.satellite_rounded,
                     isSelected: mapType == MapType.satellite,
-                    onTapFunction: () => mapKey.currentState?.setMapType(
-                      context,
-                      MapType.satellite,
-                    ),
+                    onTapFunction: () =>
+                        _changeMapType(context, MapType.satellite),
                   ),
                   getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_eat,
@@ -259,7 +252,7 @@ class BrocplanAppState extends State<BrocplanApp> {
                   Container(
                     margin: EdgeInsets.only(bottom: 24, right: 16),
                     child: Text(
-                      "© OpenStreetMap contributors",
+                      getTitlesAttribution(mapType),
                       textAlign: TextAlign.end,
                     ),
                   ),
@@ -269,7 +262,7 @@ class BrocplanAppState extends State<BrocplanApp> {
     );
   }
 
-  void onBottomNavigationBarTap(int index) {
+  void _onBottomNavigationBarTap(int index) {
     HapticFeedback.lightImpact();
     setState(() {
       selectedPageIndex = index;
@@ -291,10 +284,10 @@ class BrocplanAppState extends State<BrocplanApp> {
     });
   }
 
-  void updateState(Map<String, Layer> newLayers, MapType newMapType) {
+  void _changeMapType(BuildContext context, MapType newMapType) {
     setState(() {
       mapType = newMapType;
-      layers = newLayers;
     });
+    mapKey.currentState?.setMapType(context, newMapType);
   }
 }
