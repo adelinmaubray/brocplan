@@ -24,16 +24,18 @@ class LocationUtils {
         updateStatus(permissionStatus);
         if (permissionStatus == LocationPermission.denied) {
           snackBarUtils.openSnackBarOpenSettings(
-              localizations.location_accept_all_functionalities,
-              localizations.settings);
+            localizations.location_accept_all_functionalities,
+            localizations.settings,
+          );
         }
       }
 
       if (permissionStatus == LocationPermission.deniedForever) {
         // Permissions are denied forever, handle appropriately.
         snackBarUtils.openSnackBarOpenSettings(
-            localizations.location_accept_all_functionalities,
-            localizations.settings);
+          localizations.location_accept_all_functionalities,
+          localizations.settings,
+        );
       }
     }
   }

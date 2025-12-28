@@ -28,8 +28,9 @@ class ContactWidget extends StatelessWidget {
         to: ['brocante@maubray.be'],
         subject: AppLocalizations.of(context)!.contact_email_subject,
       );
-      final mailCreationIssueMessage =
-          AppLocalizations.of(context)!.contact_email_issue;
+      final mailCreationIssueMessage = AppLocalizations.of(
+        context,
+      )!.contact_email_issue;
       if (!await launchUrlString(mailto.toString())) {
         snackBarUtils.openSimpleSnackBar(mailCreationIssueMessage);
       }
@@ -38,8 +39,9 @@ class ContactWidget extends StatelessWidget {
     phoneTo() async {
       HapticFeedback.lightImpact();
       Uri phoneNumber = Uri.parse('tel:+32 494 47 66 55');
-      final phoneDialerIssueMessage =
-          AppLocalizations.of(context)!.contact_phone_issue;
+      final phoneDialerIssueMessage = AppLocalizations.of(
+        context,
+      )!.contact_phone_issue;
       if (!await launchUrl(phoneNumber)) {
         snackBarUtils.openSimpleSnackBar(phoneDialerIssueMessage);
       }
@@ -72,7 +74,7 @@ class ContactWidget extends StatelessWidget {
                         height: 30,
                         width: 30,
                       ),
-                    )
+                    ),
                 ],
               ),
             ),
@@ -84,15 +86,18 @@ class ContactWidget extends StatelessWidget {
     webTo() async {
       HapticFeedback.lightImpact();
       final webIssueMessage = AppLocalizations.of(context)!.contact_web_issue;
-      if (!await launchUrl(Uri.https('brocante.maubray.be', '/contact.html'),
-          mode: LaunchMode.externalApplication)) {
+      if (!await launchUrl(
+        Uri.https('brocante.maubray.be', '/contact.html'),
+        mode: LaunchMode.externalApplication,
+      )) {
         snackBarUtils.openSimpleSnackBar(webIssueMessage);
       }
     }
 
     instagramFallback() async {
-      final instagramIssue =
-          AppLocalizations.of(context)!.contact_instagram_issue;
+      final instagramIssue = AppLocalizations.of(
+        context,
+      )!.contact_instagram_issue;
       if (!await launchUrl(
         Uri.https('www.instagram.com', '/brocantedumarais'),
         mode: LaunchMode.externalApplication,
@@ -126,8 +131,9 @@ class ContactWidget extends StatelessWidget {
     }
 
     facebookFallback() async {
-      final facebookIssue =
-          AppLocalizations.of(context)!.contact_facebook_issue;
+      final facebookIssue = AppLocalizations.of(
+        context,
+      )!.contact_facebook_issue;
       if (!await launchUrl(
         Uri.https('www.facebook.com', '/brocantedumarais'),
         mode: LaunchMode.externalApplication,
@@ -163,35 +169,37 @@ class ContactWidget extends StatelessWidget {
       }
     }
 
-    return LayoutBuilder(builder: (context, constraints) {
-      return Container(
-        color: BrocplanColor.light,
-        child: Center(
-          child: GridView.count(
-            primary: false,
-            shrinkWrap: true,
-            crossAxisCount: 2,
-            childAspectRatio: 1 / 1,
-            children: [
-              getIconButton(constraints, Icons.email_outlined, mailTo),
-              getIconButton(constraints, Icons.phone_in_talk, phoneTo),
-              getIconButton(constraints, Icons.pin_drop_outlined, mapTo),
-              getIconButton(constraints, Icons.web, webTo),
-              getIconButton(
-                constraints,
-                FontAwesomeIcons.instagram,
-                launchInstagram,
-              ),
-              getIconButton(
-                constraints,
-                FontAwesomeIcons.facebookF,
-                launchFacebook,
-              ),
-            ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Container(
+          color: BrocplanColor.light,
+          child: Center(
+            child: GridView.count(
+              primary: false,
+              shrinkWrap: true,
+              crossAxisCount: 2,
+              childAspectRatio: 1 / 1,
+              children: [
+                getIconButton(constraints, Icons.email_outlined, mailTo),
+                getIconButton(constraints, Icons.phone_in_talk, phoneTo),
+                getIconButton(constraints, Icons.pin_drop_outlined, mapTo),
+                getIconButton(constraints, Icons.web, webTo),
+                getIconButton(
+                  constraints,
+                  FontAwesomeIcons.instagram,
+                  launchInstagram,
+                ),
+                getIconButton(
+                  constraints,
+                  FontAwesomeIcons.facebookF,
+                  launchFacebook,
+                ),
+              ],
+            ),
           ),
-        ),
-      );
-    });
+        );
+      },
+    );
   }
 
   static getIconButton(
@@ -204,16 +212,10 @@ class ContactWidget extends StatelessWidget {
       child: OutlinedButton(
         onPressed: onPressedAction,
         style: OutlinedButton.styleFrom(
-          side: const BorderSide(
-            width: 8,
-            color: BrocplanColor.primaryDark,
-          ),
+          side: const BorderSide(width: 8, color: BrocplanColor.primaryDark),
           foregroundColor: BrocplanColor.primaryDark,
         ),
-        child: Icon(
-          icon,
-          size: constraints.biggest.width / 3.8,
-        ),
+        child: Icon(icon, size: constraints.biggest.width / 3.8),
       ),
     );
   }

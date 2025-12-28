@@ -18,26 +18,26 @@ class WebviewState extends State<WebviewWidget> {
   void initState() {
     super.initState();
     controller = WebViewController()
-      ..setNavigationDelegate(NavigationDelegate(
-        onPageStarted: (url) {
-          setState(() {
-            loadingPercentage = 0;
-          });
-        },
-        onProgress: (progress) {
-          setState(() {
-            loadingPercentage = progress;
-          });
-        },
-        onPageFinished: (url) {
-          setState(() {
-            loadingPercentage = 100;
-          });
-        },
-      ))
-      ..loadRequest(
-        Uri.parse('https://brocante.maubray.be/'),
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageStarted: (url) {
+            setState(() {
+              loadingPercentage = 0;
+            });
+          },
+          onProgress: (progress) {
+            setState(() {
+              loadingPercentage = progress;
+            });
+          },
+          onPageFinished: (url) {
+            setState(() {
+              loadingPercentage = 100;
+            });
+          },
+        ),
       )
+      ..loadRequest(Uri.parse('https://brocante.maubray.be/'))
       ..setJavaScriptMode(JavaScriptMode.unrestricted);
   }
 
@@ -55,7 +55,7 @@ class WebviewState extends State<WebviewWidget> {
                 value: loadingPercentage / 100.0,
                 color: BrocplanColor.secondary,
                 backgroundColor: BrocplanColor.primary,
-              )
+              ),
           ],
         ),
       ),

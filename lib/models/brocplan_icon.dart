@@ -11,12 +11,12 @@ class BrocplanIcon extends Icon {
     String? semanticLabel,
     TextDirection? textDirection,
   }) : super(
-          materialIcons[iconName] ?? Icons.question_mark,
-          key: key,
-          size: size,
-          color: color,
-          shadows: shadows,
-          semanticLabel: semanticLabel,
-          textDirection: textDirection,
-        );
+         materialIcons[iconName] ?? Icons.question_mark,
+         key: key,
+         size: size,
+         color: color,
+         shadows: shadows,
+         semanticLabel: semanticLabel,
+         textDirection: textDirection,
+       );
 }

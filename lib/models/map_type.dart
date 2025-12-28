@@ -1,4 +1,1 @@
-enum MapType {
-  normal,
-  satellite,
-}
+enum MapType { normal, satellite }

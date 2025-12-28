@@ -16,9 +16,7 @@ class Brocplan extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-    ]);
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Brocplan',
@@ -39,22 +37,22 @@ class Brocplan extends StatelessWidget {
         fontFamily: 'BalooChettan2',
       ),
       home: FutureBuilder<List<Category>>(
-          future: HttpUtils.getCategories(),
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return Container(
-                  color: BrocplanColor.light,
-                  child: const Center(
-                    child: CircularProgressIndicator(
-                      color: BrocplanColor.primary,
-                    ),
-                  ));
-            } else if (snapshot.hasError) {
-              return Center(child: Text('Error: ${snapshot.error}'));
-            } else {
-              return BrocplanApp(categories: snapshot.data!);
-            }
-          }),
+        future: HttpUtils.getCategories(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Container(
+              color: BrocplanColor.light,
+              child: const Center(
+                child: CircularProgressIndicator(color: BrocplanColor.primary),
+              ),
+            );
+          } else if (snapshot.hasError) {
+            return Center(child: Text('Error: ${snapshot.error}'));
+          } else {
+            return BrocplanApp(categories: snapshot.data!);
+          }
+        },
+      ),
     );
   }
 }

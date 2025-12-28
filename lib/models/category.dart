@@ -9,13 +9,14 @@ class Category {
   String? color;
   List<PointOfInterest>? pointsOfInterests;
 
-  Category(
-      {this.id,
-      this.displayOrder,
-      this.title,
-      this.icon,
-      this.color,
-      this.pointsOfInterests});
+  Category({
+    this.id,
+    this.displayOrder,
+    this.title,
+    this.icon,
+    this.color,
+    this.pointsOfInterests,
+  });
 
   Category.fromJson(Map<String, dynamic> json) {
     id = json['id'];
@@ -24,8 +25,9 @@ class Category {
     icon = json['icon'];
     color = json['color'];
     if (json['pointsOfInterests'] != null) {
-      pointsOfInterests = List<PointOfInterest>.from(json['pointsOfInterests']
-          .map((poi) => PointOfInterest.fromJson(poi)));
+      pointsOfInterests = List<PointOfInterest>.from(
+        json['pointsOfInterests'].map((poi) => PointOfInterest.fromJson(poi)),
+      );
     }
   }
 

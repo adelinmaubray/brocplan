@@ -9,13 +9,14 @@ class PointOfInterest {
   String? color;
   Coordinates? coordinates;
 
-  PointOfInterest(
-      {this.id,
-      this.title,
-      this.description,
-      this.icon,
-      this.color,
-      this.coordinates});
+  PointOfInterest({
+    this.id,
+    this.title,
+    this.description,
+    this.icon,
+    this.color,
+    this.coordinates,
+  });
 
   PointOfInterest.fromJson(Map<String, dynamic> json) {
     id = json['id'];

@@ -18,8 +18,9 @@ class HttpUtils {
     // make HTTP request with timeout
     try {
       final response = await http
-          .get(Uri.parse(
-              'https://event.is-very-good.org/acceptance/api/brocplan'))
+          .get(
+            Uri.parse('https://event.is-very-good.org/acceptance/api/brocplan'),
+          )
           .timeout(const Duration(seconds: 2));
 
       // if the request is successful, then parse the categories
@@ -34,8 +35,9 @@ class HttpUtils {
   }
 
   static Future<List<Category>> _getEmbeddedCategories() async {
-    final String jsonString =
-        await rootBundle.loadString('assets/layers/layers.json');
+    final String jsonString = await rootBundle.loadString(
+      'assets/layers/layers.json',
+    );
     return _convertJson(jsonDecode(jsonString));
   }
 

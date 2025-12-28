@@ -1,11 +1,10 @@
-import 'dart:async';
-
 import 'package:brocplan/constants/colors.dart';
 import 'package:brocplan/models/category.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../models/map_type.dart';
@@ -22,31 +21,59 @@ class MapWidget extends StatefulWidget {
 }
 
 class MapState extends State<MapWidget> {
+  // map type defined in the drawer
   MapType mapType = MapType.normal;
-  AlignOnUpdate _alignPositionOnUpdate = AlignOnUpdate.never;
-  final StreamController<double?> _alignPositionStreamController =
-      StreamController<double?>();
+
+  // initial map state
+  final _initialZoom = 13.0;
+  final _maxZoom = 19.0;
+  final _minZoom = 14.0;
+
+  // map controller
+  final _mapController = MapController();
+  final _initialCenter = LatLng(50.55082, 3.503725);
+
+  // display buttons on map
+  bool _displayZoomInButton = true;
+  bool _displayZoomOutButton = true;
+  bool _displayNorthUpButton = false;
+
+  // tracking map state
+  late LatLng _currentCenter;
+  late double _currentZoom;
 
   @override
-  void dispose() {
-    _alignPositionStreamController.close();
-    super.dispose();
+  void initState() {
+    super.initState();
+    _currentCenter = _initialCenter;
+    _currentZoom = _initialZoom;
   }
 
   @override
   Widget build(BuildContext context) {
     return FlutterMap(
+      mapController: _mapController,
       options: MapOptions(
-        initialCenter: LatLng(50.55082, 3.503725),
-        initialZoom: 14,
-        minZoom: 2,
-        maxZoom: 19,
+        initialCenter: _initialCenter,
+        initialZoom: _initialZoom,
+        minZoom: _minZoom,
+        maxZoom: _maxZoom,
         // Stop aligning the location marker to the center of the map widget
         // if user interacted with the map.
         onPositionChanged: (MapCamera camera, bool hasGesture) {
-          if (hasGesture && _alignPositionOnUpdate != AlignOnUpdate.never) {
-            setState(() => _alignPositionOnUpdate = AlignOnUpdate.never);
+          if (!_displayNorthUpButton && camera.rotation != 0) {
+            setState(() {
+              _displayNorthUpButton = true;
+            });
           }
+
+          _currentZoom = camera.zoom;
+          _currentCenter = camera.center;
+
+          setState(() {
+            _displayZoomInButton = _currentZoom != _maxZoom;
+            _displayZoomOutButton = _currentZoom != _minZoom;
+          });
         },
       ),
       children: [
@@ -57,8 +84,6 @@ class MapState extends State<MapWidget> {
           ),
         ),
         CurrentLocationLayer(
-          alignPositionStream: _alignPositionStreamController.stream,
-          alignPositionOnUpdate: _alignPositionOnUpdate,
           style: LocationMarkerStyle(
             marker: const DefaultLocationMarker(color: BrocplanColor.primary),
             markerSize: const Size.square(18),
@@ -68,17 +93,76 @@ class MapState extends State<MapWidget> {
           ),
         ),
         Align(
+          alignment: Alignment.topRight,
+          child: Padding(
+            padding: EdgeInsetsGeometry.all(16.0),
+            child: Column(
+              spacing: 10,
+              children: [
+                ?_displayZoomInButton
+                    ? FloatingActionButton(
+                        backgroundColor: BrocplanColor.light,
+                        onPressed: () {
+                          _currentZoom += 1;
+                          _mapController.move(_currentCenter, _currentZoom);
+                        },
+                        child: const Icon(
+                          Icons.add,
+                          color: BrocplanColor.primary,
+                        ),
+                      )
+                    : null,
+                ?_displayZoomOutButton
+                    ? FloatingActionButton(
+                        backgroundColor: BrocplanColor.light,
+                        onPressed: () {
+                          _currentZoom -= 1;
+                          _mapController.move(_currentCenter, _currentZoom);
+                        },
+                        child: const Icon(
+                          Icons.remove,
+                          color: BrocplanColor.primary,
+                        ),
+                      )
+                    : null,
+                ?_displayNorthUpButton
+                    ? FloatingActionButton(
+                        backgroundColor: BrocplanColor.light,
+                        onPressed: () {
+                          _mapController.rotate(0);
+                          setState(() {
+                            _displayNorthUpButton = false;
+                          });
+                        },
+                        child: const Icon(
+                          Icons.explore,
+                          color: BrocplanColor.primary,
+                        ),
+                      )
+                    : null,
+              ],
+            ),
+          ),
+        ),
+        Align(
           alignment: Alignment.bottomRight,
           child: Padding(
-            padding: const EdgeInsets.all(20.0),
+            padding: const EdgeInsets.all(16.0),
             child: FloatingActionButton(
-              onPressed: () {
-                // Align the location marker to the center of the map widget
-                // on location update until user interact with the map.
-                setState(() => _alignPositionOnUpdate = AlignOnUpdate.always);
-                // Align the location marker to the center of the map widget
-                // and zoom the map to level 18.
-                _alignPositionStreamController.add(18);
+              onPressed: () async {
+                LocationPermission
+                permissionStatus = // TODO probably better to do
+                    await Geolocator.checkPermission();
+                if ([
+                  LocationPermission.always,
+                  LocationPermission.whileInUse,
+                ].contains(permissionStatus)) {
+                  final currentLocation = await Geolocator.getCurrentPosition();
+                  _mapController.move(
+                    LatLng(currentLocation.latitude, currentLocation.longitude),
+                    19,
+                  );
+                }
               },
               backgroundColor: BrocplanColor.light,
               child: const Icon(
@@ -101,9 +185,13 @@ class MapState extends State<MapWidget> {
     });
   }
 
-  void displayList(BuildContext context) {}
+  void displayList(BuildContext context) {
+    HapticFeedback.lightImpact();
+  }
 
-  void layerTap(String layerName) {}
+  void layerTap(String layerName) {
+    HapticFeedback.lightImpact();
+  }
 
   void addMarker(BuildContext context) async {
     HapticFeedback.lightImpact();
@@ -121,43 +209,5 @@ class MapState extends State<MapWidget> {
 
   void hideAllLayers() {
     HapticFeedback.lightImpact();
-  }
-}
-
-class BeamPainter extends CustomPainter {
-  final Color color;
-
-  BeamPainter({required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final Paint paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
-
-    // final Path path = Path()
-    // final double radius = 40;
-    // final double centerX = size.width / 2;
-    // final double centerY = size.height / 2;
-    // // Angle of the beam wedge (e.g. 70 degrees)
-    // final double angle = 70 * (math.pi / 180);
-    //
-    // // Draw arc centered at (centerX, centerY)
-    // // Pointing UP means centered at -PI/2
-    // path.moveTo(centerX, centerY);
-    // path.arcTo(
-    //   Rect.fromCircle(center: Offset(centerX, centerY), radius: radius),
-    //   -math.pi / 2 - (angle / 2),
-    //   angle,
-    //   false,
-    // );
-    // path.close();
-    //
-    // canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) {
-    return false;
   }
 }

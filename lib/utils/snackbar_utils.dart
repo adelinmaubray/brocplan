@@ -26,10 +26,7 @@ class SnackBarUtils {
     final snackBar = SnackBar(
       content: Text(text),
       duration: const Duration(seconds: 20),
-      action: SnackBarAction(
-        label: settingsLabel,
-        onPressed: openAppSettings,
-      ),
+      action: SnackBarAction(label: settingsLabel, onPressed: openAppSettings),
     );
     ScaffoldMessenger.of(context).showSnackBar(snackBar);
   }
