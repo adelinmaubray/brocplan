@@ -9,7 +9,7 @@ import 'models/map_type.dart';
 import 'utils/ui/divider_utils.dart';
 import 'utils/ui/list_tile_utils.dart';
 import 'widgets/contact.dart';
-import 'widgets/map.dart';
+import 'widgets/map_temp.dart';
 import 'widgets/webview.dart';
 
 class BrocplanApp extends StatefulWidget {
@@ -75,10 +75,7 @@ class BrocplanAppState extends State<BrocplanApp> {
               ),
             )
           : null,
-      body: IndexedStack(
-        index: selectedPageIndex,
-        children: pages,
-      ),
+      body: IndexedStack(index: selectedPageIndex, children: pages),
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.shifting,
         selectedItemColor: Theme.of(context).primaryColorDark,
@@ -115,14 +112,15 @@ class BrocplanAppState extends State<BrocplanApp> {
                     height: 300.0,
                     child: DrawerHeader(
                       decoration: BoxDecoration(
-                          color: Colors.transparent,
-                          image: DecorationImage(
-                            scale: 1.85,
-                            image: AssetImage(
-                              'assets/images/logo_yellow_transparent.png',
-                            ),
-                            fit: BoxFit.scaleDown,
-                          )),
+                        color: Colors.transparent,
+                        image: DecorationImage(
+                          scale: 1.85,
+                          image: AssetImage(
+                            'assets/images/logo_yellow_transparent.png',
+                          ),
+                          fit: BoxFit.scaleDown,
+                        ),
+                      ),
                       child: null,
                     ),
                   ),
@@ -130,15 +128,19 @@ class BrocplanAppState extends State<BrocplanApp> {
                     text: AppLocalizations.of(context)!.menu_roadmap,
                     icon: Icons.map_rounded,
                     isSelected: mapType == MapType.normal,
-                    onTapFunction: () => mapKey.currentState
-                        ?.setMapType(context, MapType.normal),
+                    onTapFunction: () => mapKey.currentState?.setMapType(
+                      context,
+                      MapType.normal,
+                    ),
                   ),
                   getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_satellite,
                     icon: Icons.satellite_rounded,
                     isSelected: mapType == MapType.satellite,
-                    onTapFunction: () => mapKey.currentState
-                        ?.setMapType(context, MapType.satellite),
+                    onTapFunction: () => mapKey.currentState?.setMapType(
+                      context,
+                      MapType.satellite,
+                    ),
                   ),
                   getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_eat,
@@ -254,6 +256,13 @@ class BrocplanAppState extends State<BrocplanApp> {
                     onTapFunction: () => mapKey.currentState?.hideAllLayers(),
                   ),
                   DividerUtils.getDrawerDivider(),
+                  Container(
+                    margin: EdgeInsets.only(bottom: 24, right: 16),
+                    child: Text(
+                      "© OpenStreetMap contributors",
+                      textAlign: TextAlign.end,
+                    ),
+                  ),
                 ],
               ),
             ),
