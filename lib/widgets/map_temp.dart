@@ -1,8 +1,11 @@
+import 'dart:async';
+
+import 'package:brocplan/constants/colors.dart';
 import 'package:brocplan/models/category.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../models/map_type.dart';
@@ -20,6 +23,15 @@ class MapWidget extends StatefulWidget {
 
 class MapState extends State<MapWidget> {
   MapType mapType = MapType.normal;
+  AlignOnUpdate _alignPositionOnUpdate = AlignOnUpdate.never;
+  final StreamController<double?> _alignPositionStreamController =
+      StreamController<double?>();
+
+  @override
+  void dispose() {
+    _alignPositionStreamController.close();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -27,14 +39,53 @@ class MapState extends State<MapWidget> {
       options: MapOptions(
         initialCenter: LatLng(50.55082, 3.503725),
         initialZoom: 14,
-        minZoom: 14,
+        minZoom: 2,
         maxZoom: 19,
+        // Stop aligning the location marker to the center of the map widget
+        // if user interacted with the map.
+        onPositionChanged: (MapCamera camera, bool hasGesture) {
+          if (hasGesture && _alignPositionOnUpdate != AlignOnUpdate.never) {
+            setState(() => _alignPositionOnUpdate = AlignOnUpdate.never);
+          }
+        },
       ),
       children: [
         TileLayer(
           urlTemplate: getTilesUrlTemplate(mapType),
           tileProvider: NetworkTileProvider(
             cachingProvider: BuiltInMapCachingProvider.getOrCreateInstance(),
+          ),
+        ),
+        CurrentLocationLayer(
+          alignPositionStream: _alignPositionStreamController.stream,
+          alignPositionOnUpdate: _alignPositionOnUpdate,
+          style: LocationMarkerStyle(
+            marker: const DefaultLocationMarker(color: BrocplanColor.primary),
+            markerSize: const Size.square(18),
+            accuracyCircleColor: BrocplanColor.light.withValues(alpha: 0.15),
+            headingSectorColor: BrocplanColor.primary.withValues(alpha: 0.85),
+            headingSectorRadius: 50,
+          ),
+        ),
+        Align(
+          alignment: Alignment.bottomRight,
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: FloatingActionButton(
+              onPressed: () {
+                // Align the location marker to the center of the map widget
+                // on location update until user interact with the map.
+                setState(() => _alignPositionOnUpdate = AlignOnUpdate.always);
+                // Align the location marker to the center of the map widget
+                // and zoom the map to level 18.
+                _alignPositionStreamController.add(18);
+              },
+              backgroundColor: BrocplanColor.light,
+              child: const Icon(
+                Icons.my_location,
+                color: BrocplanColor.primary,
+              ),
+            ),
           ),
         ),
       ],
