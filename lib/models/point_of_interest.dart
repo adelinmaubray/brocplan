@@ -25,7 +25,7 @@ class PointOfInterest {
         ? Translation.fromJson(json['description'])
         : null;
     icon = json['icon'];
-    color = json['color'];
+    color = json['color'] == '' ? null : json['color'];
     coordinates = json['coordinates'] != null
         ? Coordinates.fromJson(json['coordinates'])
         : null;

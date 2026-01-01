@@ -7,7 +7,9 @@ import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../models/brocplan_icon.dart';
 import '../models/map_type.dart';
+import '../utils/colors.utils.dart';
 import '../utils/tiles_utils.dart';
 
 class MapWidget extends StatefulWidget {
@@ -51,6 +53,8 @@ class MapState extends State<MapWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final markers = _computeMarkers(widget.categories);
+
     return FlutterMap(
       mapController: _mapController,
       options: MapOptions(
@@ -83,6 +87,7 @@ class MapState extends State<MapWidget> {
             cachingProvider: BuiltInMapCachingProvider.getOrCreateInstance(),
           ),
         ),
+        MarkerLayer(markers: markers),
         CurrentLocationLayer(
           style: LocationMarkerStyle(
             marker: const DefaultLocationMarker(color: BrocplanColor.primary),
@@ -150,9 +155,8 @@ class MapState extends State<MapWidget> {
             padding: const EdgeInsets.all(16.0),
             child: FloatingActionButton(
               onPressed: () async {
-                LocationPermission
-                permissionStatus = // TODO probably better to do
-                    await Geolocator.checkPermission();
+                LocationPermission permissionStatus =
+                    await Geolocator.checkPermission(); // TODO probably better to do
                 if ([
                   LocationPermission.always,
                   LocationPermission.whileInUse,
@@ -209,5 +213,36 @@ class MapState extends State<MapWidget> {
 
   void hideAllLayers() {
     HapticFeedback.lightImpact();
+  }
+
+  List<Marker> _computeMarkers(List<Category> categories) {
+    final List<Marker> markers = [];
+
+    for (var category in categories) {
+      category.pointsOfInterests?.forEach((poi) {
+        markers.add(
+          Marker(
+            key: Key(poi.id!),
+            point: LatLng(
+              poi.coordinates!.latitude!,
+              poi.coordinates!.longitude!,
+            ),
+            width: 16,
+            height: 16,
+            rotate: true,
+            child: Container(
+              decoration: BoxDecoration(
+                color: HexColor.fromHex(poi.color ?? category.color!),
+                shape: BoxShape.circle,
+                border: BoxBorder.all(color: Colors.white, width: 1),
+              ),
+              child: BrocplanIcon(poi.icon, color: Colors.white, size: 10),
+            ),
+          ),
+        );
+      });
+    }
+
+    return markers;
   }
 }

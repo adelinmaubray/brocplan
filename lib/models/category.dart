@@ -4,6 +4,7 @@ import 'package:brocplan/models/translation.dart';
 class Category {
   String? id;
   int? displayOrder;
+  bool? displayInListView;
   Translation? title;
   String? icon;
   String? color;
@@ -21,6 +22,7 @@ class Category {
   Category.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     displayOrder = json['displayOrder'];
+    displayInListView = json['displayInListView'];
     title = json['title'] != null ? Translation.fromJson(json['title']) : null;
     icon = json['icon'];
     color = json['color'];
