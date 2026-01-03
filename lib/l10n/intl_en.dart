@@ -60,33 +60,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menu_remove_markers => 'Remove all markers';
 
   @override
-  String get menu_tents => 'Tents';
-
-  @override
-  String get menu_food_trucks => 'Food Trucks';
-
-  @override
-  String get menu_parkings => 'Parkings';
-
-  @override
-  String get menu_toilets => 'Toilets';
-
-  @override
-  String get menu_rescue => 'Rescue Squad';
-
-  @override
-  String get menu_info => 'Info';
-
-  @override
-  String get menu_entries => 'Entries';
-
-  @override
-  String get menu_exits => 'Exists';
-
-  @override
-  String get menu_activities => 'Activities';
-
-  @override
   String get menu_show => 'Display all layers';
 
   @override

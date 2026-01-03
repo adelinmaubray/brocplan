@@ -3,7 +3,7 @@ import 'package:material_icons_named/material_icons_named.dart';
 
 class BrocplanIcon extends Icon {
   BrocplanIcon(
-    String? iconName, {
+    String iconName, {
     Key? key,
     double? size,
     Color? color,

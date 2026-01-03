@@ -202,60 +202,6 @@ abstract class AppLocalizations {
   /// **'Remove all markers'**
   String get menu_remove_markers;
 
-  /// No description provided for @menu_tents.
-  ///
-  /// In en, this message translates to:
-  /// **'Tents'**
-  String get menu_tents;
-
-  /// No description provided for @menu_food_trucks.
-  ///
-  /// In en, this message translates to:
-  /// **'Food Trucks'**
-  String get menu_food_trucks;
-
-  /// No description provided for @menu_parkings.
-  ///
-  /// In en, this message translates to:
-  /// **'Parkings'**
-  String get menu_parkings;
-
-  /// No description provided for @menu_toilets.
-  ///
-  /// In en, this message translates to:
-  /// **'Toilets'**
-  String get menu_toilets;
-
-  /// No description provided for @menu_rescue.
-  ///
-  /// In en, this message translates to:
-  /// **'Rescue Squad'**
-  String get menu_rescue;
-
-  /// No description provided for @menu_info.
-  ///
-  /// In en, this message translates to:
-  /// **'Info'**
-  String get menu_info;
-
-  /// No description provided for @menu_entries.
-  ///
-  /// In en, this message translates to:
-  /// **'Entries'**
-  String get menu_entries;
-
-  /// No description provided for @menu_exits.
-  ///
-  /// In en, this message translates to:
-  /// **'Exists'**
-  String get menu_exits;
-
-  /// No description provided for @menu_activities.
-  ///
-  /// In en, this message translates to:
-  /// **'Activities'**
-  String get menu_activities;
-
   /// No description provided for @menu_show.
   ///
   /// In en, this message translates to:

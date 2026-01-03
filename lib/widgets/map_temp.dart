@@ -16,19 +16,20 @@ import '../utils/colors.utils.dart';
 import '../utils/tiles_utils.dart';
 
 class MapWidget extends StatefulWidget {
+  final MapType mapType;
   final List<Category> categories;
 
-  const MapWidget({required Key key, required this.categories})
-    : super(key: key);
+  const MapWidget({
+    required Key key,
+    required this.categories,
+    required this.mapType,
+  }) : super(key: key);
 
   @override
   State<StatefulWidget> createState() => MapState();
 }
 
 class MapState extends State<MapWidget> {
-  // map type defined in the drawer
-  MapType mapType = MapType.normal;
-
   // initial map state
   final _initialZoom = 13.0;
   final _maxZoom = 19.0;
@@ -58,8 +59,9 @@ class MapState extends State<MapWidget> {
   @override
   Widget build(BuildContext context) {
     final categories = widget.categories;
+    final mapType = widget.mapType;
     final List<PointOfInterest> pois = categories
-        .expand<PointOfInterest>((category) => category.pointsOfInterests ?? [])
+        .expand<PointOfInterest>((category) => category.pointsOfInterests)
         .toList();
     final markers = _computeMarkers(categories);
 
@@ -193,20 +195,7 @@ class MapState extends State<MapWidget> {
     );
   }
 
-  void setMapType(BuildContext context, MapType newMapType) {
-    HapticFeedback.lightImpact();
-    Navigator.pop(context);
-
-    setState(() {
-      mapType = newMapType;
-    });
-  }
-
   void displayList(BuildContext context) {
-    HapticFeedback.lightImpact();
-  }
-
-  void layerTap(String layerName) {
     HapticFeedback.lightImpact();
   }
 
@@ -220,29 +209,20 @@ class MapState extends State<MapWidget> {
     Navigator.pop(context);
   }
 
-  void displayAllLayers() {
-    HapticFeedback.lightImpact();
-  }
-
-  void hideAllLayers() {
-    HapticFeedback.lightImpact();
-  }
-
   List<Marker> _computeMarkers(List<Category> categories) {
     final List<Marker> markers = [];
-
     for (var category in categories) {
-      category.pointsOfInterests?.forEach((poi) {
+      for (var poi in category.pointsOfInterests) {
         markers.add(
           Marker(
             key: poi.id,
-            point: poi.coordinates!,
+            point: poi.coordinates,
             width: 16,
             height: 16,
             rotate: true,
             child: Container(
               decoration: BoxDecoration(
-                color: HexColor.fromHex(poi.color ?? category.color!),
+                color: HexColor.fromHex(poi.color ?? category.color),
                 shape: BoxShape.circle,
                 border: BoxBorder.all(color: Colors.white, width: 1),
                 boxShadow: [
@@ -256,9 +236,8 @@ class MapState extends State<MapWidget> {
             ),
           ),
         );
-      });
+      }
     }
-
     return markers;
   }
 

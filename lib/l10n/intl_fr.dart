@@ -60,33 +60,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menu_remove_markers => 'Supprimer les repères';
 
   @override
-  String get menu_tents => 'Chapiteaux';
-
-  @override
-  String get menu_food_trucks => 'Food trucks';
-
-  @override
-  String get menu_parkings => 'Parkings';
-
-  @override
-  String get menu_toilets => 'Toilettes';
-
-  @override
-  String get menu_rescue => 'Secours';
-
-  @override
-  String get menu_info => 'Info';
-
-  @override
-  String get menu_entries => 'Entrées';
-
-  @override
-  String get menu_exits => 'Sorties';
-
-  @override
-  String get menu_activities => 'Activités';
-
-  @override
   String get menu_show => 'Afficher toutes les catégories';
 
   @override

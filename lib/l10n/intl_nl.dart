@@ -61,33 +61,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get menu_remove_markers => 'Remove all markers';
 
   @override
-  String get menu_tents => 'Grote Tenten';
-
-  @override
-  String get menu_food_trucks => 'Food Trucks';
-
-  @override
-  String get menu_parkings => 'Parkings';
-
-  @override
-  String get menu_toilets => 'WC';
-
-  @override
-  String get menu_rescue => 'Opluchting';
-
-  @override
-  String get menu_info => 'Info';
-
-  @override
-  String get menu_entries => 'Ingang';
-
-  @override
-  String get menu_exits => 'Outgang';
-
-  @override
-  String get menu_activities => 'Activiteiten';
-
-  @override
   String get menu_show => 'Bekijk alle categorieën';
 
   @override

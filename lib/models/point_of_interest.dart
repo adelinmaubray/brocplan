@@ -3,37 +3,36 @@ import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 
 class PointOfInterest {
-  Key? id;
-  Translation? title;
-  Translation? description;
-  String? icon;
-  String? color;
-  LatLng? coordinates;
+  late Key id;
+  late Translation title;
+  late Translation description;
+  late String icon;
+  late String? color;
+  late LatLng coordinates;
 
   PointOfInterest({
-    this.id,
-    this.title,
-    this.description,
-    this.icon,
-    this.color,
-    this.coordinates,
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.icon,
+    required this.color,
+    required this.coordinates,
   });
 
   PointOfInterest.fromJson(Map<String, dynamic> json) {
     id = Key(json['id']);
-    title = json['title'] != null ? Translation.fromJson(json['title']) : null;
-    description = json['description'] != null
-        ? Translation.fromJson(json['description'])
-        : null;
+    title = Translation.fromJson(json['title']);
+    description = Translation.fromJson(json['description']);
     icon = json['icon'];
     color = json['color'] == '' ? null : json['color'];
 
     final jsonCoordinates = json['coordinates'];
-    coordinates = json['coordinates'] != null
-        ? LatLng(jsonCoordinates['latitude'], jsonCoordinates['longitude'])
-        : null;
+    coordinates = LatLng(
+      jsonCoordinates['latitude'],
+      jsonCoordinates['longitude'],
+    );
   }
 
   @override
-  String toString() => 'PointOfInterest{id: $id, title: ${title?.en}}';
+  String toString() => 'PointOfInterest{id: $id, title: ${title.en}}';
 }

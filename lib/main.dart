@@ -49,7 +49,7 @@ class Brocplan extends StatelessWidget {
           } else if (snapshot.hasError) {
             return Center(child: Text('Error: ${snapshot.error}'));
           } else {
-            return BrocplanApp(categories: snapshot.data!);
+            return BrocplanApp(allCategories: snapshot.data!);
           }
         },
       ),

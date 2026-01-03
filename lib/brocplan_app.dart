@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 
 import 'constants/colors.dart';
 import 'l10n/intl.dart';
-import 'models/layer.dart';
 import 'models/map_type.dart';
 import 'widgets/contact.dart';
 import 'widgets/map_temp.dart';
@@ -14,9 +13,9 @@ import 'widgets/subwidgets/divider_utils.dart';
 import 'widgets/webview.dart';
 
 class BrocplanApp extends StatefulWidget {
-  final List<Category> categories;
+  final List<Category> allCategories;
 
-  const BrocplanApp({super.key, required this.categories});
+  const BrocplanApp({super.key, required this.allCategories});
 
   @override
   BrocplanAppState createState() => BrocplanAppState();
@@ -30,30 +29,28 @@ class BrocplanAppState extends State<BrocplanApp> {
 
   // Element for drawer menu
   MapType mapType = MapType.normal;
-  Map<String, Layer> layers = {};
+  late List<Category> allCategories;
+  late List<Category> categories;
 
   // GlobalKey of MapWidget
   final GlobalKey<MapState> mapKey = GlobalKey();
 
-  // final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey();
-
-  // @override
-  // void initState() {
-  //   super.initState();
-  //   // open the drawer at app startup
-  //   Timer.run(() => scaffoldKey.currentState?.openDrawer());
-  // }
+  @override
+  void initState() {
+    super.initState();
+    allCategories = widget.allCategories;
+    categories = allCategories;
+  }
 
   @override
   Widget build(BuildContext context) {
     List<Widget> pages = <Widget>[
-      MapWidget(key: mapKey, categories: widget.categories),
+      MapWidget(key: mapKey, categories: categories, mapType: mapType),
       const WebviewWidget(),
       ContactWidget(),
     ];
 
     return Scaffold(
-      // key: scaffoldKey,
       appBar: displayAppBar
           ? AppBar(
               title: Text(
@@ -123,130 +120,51 @@ class BrocplanAppState extends State<BrocplanApp> {
                   ),
                   getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_roadmap,
-                    icon: Icons.map_rounded,
+                    iconData: Icons.map_rounded,
                     isSelected: mapType == MapType.normal,
-                    onTapFunction: () =>
-                        _changeMapType(context, MapType.normal),
+                    onTapFunction: () => _changeMapType(MapType.normal),
                   ),
                   getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_satellite,
-                    icon: Icons.satellite_rounded,
+                    iconData: Icons.satellite_rounded,
                     isSelected: mapType == MapType.satellite,
-                    onTapFunction: () =>
-                        _changeMapType(context, MapType.satellite),
+                    onTapFunction: () => _changeMapType(MapType.satellite),
                   ),
                   getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_eat,
-                    icon: Icons.list_rounded,
+                    iconData: Icons.list_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.displayList(context),
                   ),
                   DividerUtils.getDrawerDivider(),
                   getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_add_marker,
-                    icon: Icons.add_location_alt_rounded,
+                    iconData: Icons.add_location_alt_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.addMarker(context),
                   ),
                   getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_remove_markers,
-                    icon: Icons.location_off_rounded,
+                    iconData: Icons.location_off_rounded,
                     onTapFunction: () =>
                         mapKey.currentState?.removeMarkers(context),
                   ),
                   DividerUtils.getDrawerDivider(),
-                  getDrawerListTile(
-                    text: AppLocalizations.of(context)!.menu_entries,
-                    icon: Icons.exit_to_app_rounded,
-                    onTapFunction: () =>
-                        mapKey.currentState?.layerTap('layer_entrees'),
-                    isSelected: layers['layer_entrees'] != null
-                        ? layers['layer_entrees']!.display
-                        : false,
-                  ),
-                  getDrawerListTile(
-                    text: AppLocalizations.of(context)!.menu_parkings,
-                    icon: Icons.local_parking_rounded,
-                    onTapFunction: () =>
-                        mapKey.currentState?.layerTap('layer_parking'),
-                    isSelected: layers['layer_parking'] != null
-                        ? layers['layer_parking']!.display
-                        : false,
-                  ),
-                  getDrawerListTile(
-                    text: AppLocalizations.of(context)!.menu_tents,
-                    icon: Icons.local_drink_rounded,
-                    onTapFunction: () =>
-                        mapKey.currentState?.layerTap('layer_chapiteaux'),
-                    isSelected: layers['layer_chapiteaux'] != null
-                        ? layers['layer_chapiteaux']!.display
-                        : false,
-                  ),
-                  getDrawerListTile(
-                    text: AppLocalizations.of(context)!.menu_food_trucks,
-                    icon: Icons.restaurant_rounded,
-                    onTapFunction: () =>
-                        mapKey.currentState?.layerTap('layer_foodtruck'),
-                    isSelected: layers['layer_foodtruck'] != null
-                        ? layers['layer_foodtruck']!.display
-                        : false,
-                  ),
-                  getDrawerListTile(
-                    text: AppLocalizations.of(context)!.menu_toilets,
-                    icon: Icons.family_restroom_rounded,
-                    onTapFunction: () =>
-                        mapKey.currentState?.layerTap('layer_toilettes'),
-                    isSelected: layers['layer_toilettes'] != null
-                        ? layers['layer_toilettes']!.display
-                        : false,
-                  ),
-                  getDrawerListTile(
-                    text: AppLocalizations.of(context)!.menu_info,
-                    icon: Icons.info_rounded,
-                    onTapFunction: () =>
-                        mapKey.currentState?.layerTap('layer_info'),
-                    isSelected: layers['layer_info'] != null
-                        ? layers['layer_info']!.display
-                        : false,
-                  ),
-                  getDrawerListTile(
-                    text: AppLocalizations.of(context)!.menu_activities,
-                    icon: Icons.smart_toy_rounded,
-                    onTapFunction: () =>
-                        mapKey.currentState?.layerTap('layer_activitees'),
-                    isSelected: layers['layer_activitees'] != null
-                        ? layers['layer_activitees']!.display
-                        : false,
-                  ),
-                  getDrawerListTile(
-                    text: AppLocalizations.of(context)!.menu_rescue,
-                    icon: Icons.local_hospital_rounded,
-                    onTapFunction: () =>
-                        mapKey.currentState?.layerTap('layer_secours'),
-                    isSelected: layers['layer_secours'] != null
-                        ? layers['layer_secours']!.display
-                        : false,
-                  ),
-                  getDrawerListTile(
-                    text: AppLocalizations.of(context)!.menu_exits,
-                    icon: Icons.directions_car_rounded,
-                    onTapFunction: () =>
-                        mapKey.currentState?.layerTap('layer_sorties'),
-                    isSelected: layers['layer_sorties'] != null
-                        ? layers['layer_sorties']!.display
-                        : false,
+                  ...getDrawerCategories(
+                    allCategories,
+                    Localizations.localeOf(context).languageCode,
+                    _categoryTapped,
                   ),
                   DividerUtils.getDrawerDivider(),
                   getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_show,
-                    icon: Icons.layers_rounded,
-                    onTapFunction: () =>
-                        mapKey.currentState?.displayAllLayers(),
+                    iconData: Icons.layers_rounded,
+                    onTapFunction: _displayAllLayers,
                   ),
                   getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_hide,
-                    icon: Icons.layers_clear_rounded,
-                    onTapFunction: () => mapKey.currentState?.hideAllLayers(),
+                    iconData: Icons.layers_clear_rounded,
+                    onTapFunction: _hideAllLayers,
                   ),
                   DividerUtils.getDrawerDivider(),
                   Container(
@@ -284,10 +202,44 @@ class BrocplanAppState extends State<BrocplanApp> {
     });
   }
 
-  void _changeMapType(BuildContext context, MapType newMapType) {
+  void _changeMapType(MapType newMapType) {
+    HapticFeedback.lightImpact();
+    Navigator.pop(context);
     setState(() {
       mapType = newMapType;
     });
-    mapKey.currentState?.setMapType(context, newMapType);
+  }
+
+  void _categoryTapped(String categoryId) {
+    HapticFeedback.lightImpact();
+    final tappedCategory = allCategories.firstWhere(
+      (cat) => cat.id == categoryId,
+    );
+    tappedCategory.displayOnMap = !tappedCategory.displayOnMap;
+    _setCategories();
+  }
+
+  void _displayAllLayers() {
+    HapticFeedback.lightImpact();
+    for (var category in allCategories) {
+      category.displayOnMap = true;
+    }
+    _setCategories();
+  }
+
+  void _hideAllLayers() {
+    HapticFeedback.lightImpact();
+    for (var category in allCategories) {
+      category.displayOnMap = false;
+    }
+    _setCategories();
+  }
+
+  void _setCategories() {
+    setState(() {
+      categories = widget.allCategories
+          .where((category) => category.displayOnMap)
+          .toList();
+    });
   }
 }

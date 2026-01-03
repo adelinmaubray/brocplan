@@ -1,9 +1,9 @@
 class Translation {
-  String? fr;
-  String? en;
-  String? nl;
+  late String fr;
+  late String en;
+  late String nl;
 
-  Translation({this.fr, this.en, this.nl});
+  Translation({required this.fr, required this.en, required this.nl});
 
   Translation.fromJson(Map<String, dynamic> json) {
     fr = json['fr'];
@@ -11,16 +11,14 @@ class Translation {
     nl = json['nl'];
   }
 
-  String? operator [](String key) {
+  String operator [](String key) {
     switch (key) {
       case 'fr':
         return fr;
-      case 'en':
-        return en;
       case 'nl':
         return nl;
       default:
-        return null;
+        return en;
     }
   }
 

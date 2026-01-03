@@ -34,7 +34,7 @@ class _MarkerPopupState extends State<MarkerPopup> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    widget.pointOfInterest.title![currentLang]!,
+                    widget.pointOfInterest.title[currentLang],
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
@@ -42,7 +42,7 @@ class _MarkerPopupState extends State<MarkerPopup> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    widget.pointOfInterest.description![currentLang]!,
+                    widget.pointOfInterest.description[currentLang],
                     style: const TextStyle(fontSize: 14),
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
