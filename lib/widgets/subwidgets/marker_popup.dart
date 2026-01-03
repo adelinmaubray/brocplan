@@ -4,7 +4,7 @@ import 'package:brocplan/widgets/subwidgets/pointer.dart';
 import 'package:flutter/material.dart';
 
 class MarkerPopup extends StatefulWidget {
-  final PointOfInterest pointOfInterest;
+  final PointOfInterest? pointOfInterest;
 
   const MarkerPopup(this.pointOfInterest, {super.key});
 
@@ -15,6 +15,11 @@ class MarkerPopup extends StatefulWidget {
 class _MarkerPopupState extends State<MarkerPopup> {
   @override
   Widget build(BuildContext context) {
+    final pointOfInterest = widget.pointOfInterest;
+    if (pointOfInterest == null) {
+      return SizedBox.shrink();
+    }
+
     final currentLang = Localizations.localeOf(context).languageCode;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -34,7 +39,7 @@ class _MarkerPopupState extends State<MarkerPopup> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    widget.pointOfInterest.title[currentLang],
+                    pointOfInterest.title[currentLang],
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 16,
@@ -42,7 +47,7 @@ class _MarkerPopupState extends State<MarkerPopup> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    widget.pointOfInterest.description[currentLang],
+                    pointOfInterest.description[currentLang],
                     style: const TextStyle(fontSize: 14),
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,

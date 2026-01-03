@@ -1,4 +1,5 @@
 import 'package:brocplan/models/category.dart';
+import 'package:brocplan/utils/snackbar_utils.dart';
 import 'package:brocplan/utils/tiles_utils.dart';
 import 'package:brocplan/widgets/subwidgets/list_tile_utils.dart';
 import 'package:flutter/material.dart';
@@ -33,19 +34,28 @@ class BrocplanAppState extends State<BrocplanApp> {
   late List<Category> categories;
 
   // GlobalKey of MapWidget
-  final GlobalKey<MapState> mapKey = GlobalKey();
+  final GlobalKey<MapState> mapState = GlobalKey();
+
+  // Utils
+  late SnackBarUtils snackBarUtils;
 
   @override
   void initState() {
     super.initState();
     allCategories = widget.allCategories;
     categories = allCategories;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      snackBarUtils = SnackBarUtils(
+        context,
+      ); // Initialize here as context is stable
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     List<Widget> pages = <Widget>[
-      MapWidget(key: mapKey, categories: categories, mapType: mapType),
+      MapWidget(key: mapState, categories: categories, mapType: mapType),
       const WebviewWidget(),
       ContactWidget(),
     ];
@@ -133,21 +143,20 @@ class BrocplanAppState extends State<BrocplanApp> {
                   getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_eat,
                     iconData: Icons.list_rounded,
-                    onTapFunction: () =>
-                        mapKey.currentState?.displayList(context),
+                    onTapFunction: _displayList,
                   ),
                   DividerUtils.getDrawerDivider(),
                   getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_add_marker,
                     iconData: Icons.add_location_alt_rounded,
                     onTapFunction: () =>
-                        mapKey.currentState?.addMarker(context),
+                        mapState.currentState?.addMarker(context),
                   ),
                   getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_remove_markers,
                     iconData: Icons.location_off_rounded,
                     onTapFunction: () =>
-                        mapKey.currentState?.removeMarkers(context),
+                        mapState.currentState?.removeMarkers(context),
                   ),
                   DividerUtils.getDrawerDivider(),
                   ...getDrawerCategories(
@@ -210,6 +219,82 @@ class BrocplanAppState extends State<BrocplanApp> {
     });
   }
 
+  void _displayList() {
+    HapticFeedback.lightImpact();
+
+    snackBarUtils.openSimpleSnackBar(
+      AppLocalizations.of(context)!.menu_eat_click,
+    );
+
+    final pointsOfInterest = allCategories
+        .where((category) => category.displayInListView)
+        .expand((category) => category.pointsOfInterests)
+        .toList();
+
+    final currentLang = Localizations.localeOf(context).languageCode;
+
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: false,
+      // should dialog be dismissed when tapped outside
+      barrierLabel: "Modal",
+      // label for barrier
+      pageBuilder: (_, __, ___) => Scaffold(
+        appBar: AppBar(
+          backgroundColor: BrocplanColor.light,
+          centerTitle: true,
+          leading: IconButton(
+            icon: const Icon(Icons.close, color: Colors.black),
+            onPressed: () {
+              Navigator.pop(context);
+            },
+          ),
+          title: Text(
+            AppLocalizations.of(context)!.menu_eat,
+            style: const TextStyle(
+              color: Colors.black,
+              fontSize: 25,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          systemOverlayStyle: const SystemUiOverlayStyle(
+            statusBarColor: Colors.black,
+            statusBarIconBrightness: Brightness.light, // Android
+            statusBarBrightness: Brightness.light, // iOS
+          ),
+        ),
+        backgroundColor: BrocplanColor.light,
+        body: Container(
+          padding: const EdgeInsets.all(20),
+          child: ListView.separated(
+            separatorBuilder: (context, _) =>
+                const Divider(thickness: 1.5, height: 25),
+            itemCount: pointsOfInterest.length,
+            itemBuilder: (context, index) => ListTile(
+              dense: true,
+              title: Text(
+                pointsOfInterest[index].title[currentLang],
+                style: const TextStyle(
+                  color: BrocplanColor.secondary,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              subtitle: Text(
+                pointsOfInterest[index].description[currentLang],
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              onTap: () => _foodTruckTapped(index),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _categoryTapped(String categoryId) {
     HapticFeedback.lightImpact();
     final tappedCategory = allCategories.firstWhere(
@@ -217,6 +302,26 @@ class BrocplanAppState extends State<BrocplanApp> {
     );
     tappedCategory.displayOnMap = !tappedCategory.displayOnMap;
     _setCategories();
+  }
+
+  void _foodTruckTapped(int index) {
+    HapticFeedback.lightImpact();
+
+    for (var category in allCategories) {
+      category.displayOnMap = category.displayInListView;
+    }
+
+    _setCategories();
+
+    final foodTruck = allCategories
+        .where((category) => category.displayInListView)
+        .expand((category) => category.pointsOfInterests)
+        .toList()[index];
+
+    mapState.currentState?.selectMarker(foodTruck);
+
+    Navigator.pop(context);
+    Navigator.pop(context);
   }
 
   void _displayAllLayers() {
@@ -236,6 +341,7 @@ class BrocplanAppState extends State<BrocplanApp> {
   }
 
   void _setCategories() {
+    mapState.currentState?.unselectMarker();
     setState(() {
       categories = widget.allCategories
           .where((category) => category.displayOnMap)

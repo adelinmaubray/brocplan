@@ -3,12 +3,12 @@ import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 
 class PointOfInterest {
-  late Key id;
-  late Translation title;
-  late Translation description;
-  late String icon;
-  late String? color;
-  late LatLng coordinates;
+  late final Key id;
+  late final Translation title;
+  late final Translation description;
+  late final String icon;
+  late final String? color;
+  late final LatLng coordinates;
 
   PointOfInterest({
     required this.id,

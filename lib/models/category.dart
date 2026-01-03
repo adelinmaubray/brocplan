@@ -2,13 +2,13 @@ import 'package:brocplan/models/point_of_interest.dart';
 import 'package:brocplan/models/translation.dart';
 
 class Category {
-  late String id;
-  late int displayOrder;
-  late bool displayInListView;
+  late final String id;
+  late final int displayOrder;
+  late final bool displayInListView;
   bool displayOnMap = true;
-  late Translation title;
-  late String icon;
-  late String color;
+  late final Translation title;
+  late final String icon;
+  late final String color;
   late List<PointOfInterest> pointsOfInterests = [];
 
   Category({

@@ -2,6 +2,7 @@ import 'package:brocplan/constants/colors.dart';
 import 'package:brocplan/models/category.dart';
 import 'package:brocplan/models/point_of_interest.dart';
 import 'package:brocplan/widgets/subwidgets/marker_popup.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -31,9 +32,9 @@ class MapWidget extends StatefulWidget {
 
 class MapState extends State<MapWidget> {
   // initial map state
-  final _initialZoom = 13.0;
-  final _maxZoom = 19.0;
-  final _minZoom = 14.0;
+  static const _initialZoom = 13.0;
+  static const _maxZoom = 19.0;
+  static const _minZoom = 14.0;
 
   // map controller
   final _mapController = MapController();
@@ -49,6 +50,9 @@ class MapState extends State<MapWidget> {
   late LatLng _currentCenter;
   late double _currentZoom;
 
+  // created markers
+  late List<Marker> markers;
+
   @override
   void initState() {
     super.initState();
@@ -60,8 +64,9 @@ class MapState extends State<MapWidget> {
   Widget build(BuildContext context) {
     final categories = widget.categories;
     final mapType = widget.mapType;
-    final List<PointOfInterest> pois = categories
-        .expand<PointOfInterest>((category) => category.pointsOfInterests)
+
+    final pois = categories
+        .expand((category) => category.pointsOfInterests)
         .toList();
     final markers = _computeMarkers(categories);
 
@@ -95,11 +100,12 @@ class MapState extends State<MapWidget> {
           ),
           PopupMarkerLayer(
             options: PopupMarkerLayerOptions(
+              markerTapBehavior: _markerTap,
               markers: markers,
               markerCenterAnimation: const MarkerCenterAnimation(),
               popupDisplayOptions: PopupDisplayOptions(
                 builder: (BuildContext context, Marker marker) {
-                  final selectedPoi = pois.firstWhere(
+                  final selectedPoi = pois.firstWhereOrNull(
                     (poi) => poi.id == marker.key,
                   );
                   return MarkerPopup(selectedPoi);
@@ -195,8 +201,16 @@ class MapState extends State<MapWidget> {
     );
   }
 
-  void displayList(BuildContext context) {
-    HapticFeedback.lightImpact();
+  selectMarker(PointOfInterest poi, {double zoom = _maxZoom}) {
+    final selectedMarker = markers
+        .where((marker) => marker.key == poi.id)
+        .toList();
+    _mapController.move(poi.coordinates, zoom);
+    _popupController.showPopupsOnlyFor(selectedMarker);
+  }
+
+  unselectMarker() {
+    _popupController.hideAllPopups();
   }
 
   void addMarker(BuildContext context) async {
@@ -210,15 +224,15 @@ class MapState extends State<MapWidget> {
   }
 
   List<Marker> _computeMarkers(List<Category> categories) {
-    final List<Marker> markers = [];
+    markers = [];
     for (var category in categories) {
       for (var poi in category.pointsOfInterests) {
         markers.add(
           Marker(
             key: poi.id,
             point: poi.coordinates,
-            width: 16,
-            height: 16,
+            width: 20,
+            height: 20,
             rotate: true,
             child: Container(
               decoration: BoxDecoration(
@@ -232,7 +246,7 @@ class MapState extends State<MapWidget> {
                   ), //BoxShadow
                 ],
               ),
-              child: BrocplanIcon(poi.icon, color: Colors.white, size: 10),
+              child: BrocplanIcon(poi.icon, color: Colors.white, size: 13),
             ),
           ),
         );
@@ -240,6 +254,22 @@ class MapState extends State<MapWidget> {
     }
     return markers;
   }
+
+  final _markerTap = MarkerTapBehavior.custom((
+    PopupSpec popupSpec,
+    PopupState popupState,
+    PopupController popupController,
+  ) {
+    HapticFeedback.lightImpact();
+
+    // This is the default behavior
+    // found on https://github.com/rorystephenson/flutter_map_marker_popup/blob/8ebd7a9751a3b840c417d77377f84924eef968e8/lib/src/marker_tap_behavior.dart#L13
+    if (popupState.selectedPopupSpecs.contains(popupSpec)) {
+      popupController.hideAllPopups();
+    } else {
+      popupController.showPopupsOnlyForSpecs([popupSpec]);
+    }
+  });
 
   void _handlePositionChanged(MapCamera camera, _) {
     _currentZoom = camera.zoom;
