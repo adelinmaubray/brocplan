@@ -1,5 +1,6 @@
 import 'package:brocplan/models/category.dart';
 import 'package:brocplan/utils/tiles_utils.dart';
+import 'package:brocplan/widgets/subwidgets/list_tile_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -7,10 +8,9 @@ import 'constants/colors.dart';
 import 'l10n/intl.dart';
 import 'models/layer.dart';
 import 'models/map_type.dart';
-import 'utils/ui/divider_utils.dart';
-import 'utils/ui/list_tile_utils.dart';
 import 'widgets/contact.dart';
 import 'widgets/map_temp.dart';
+import 'widgets/subwidgets/divider_utils.dart';
 import 'widgets/webview.dart';
 
 class BrocplanApp extends StatefulWidget {
@@ -101,7 +101,7 @@ class BrocplanAppState extends State<BrocplanApp> {
       drawer: selectedPageIndex != 0
           ? null
           : Drawer(
-              backgroundColor: BrocplanColor.light,
+              backgroundColor: BrocplanColor.drawer,
               child: ListView(
                 padding: EdgeInsets.zero,
                 children: [

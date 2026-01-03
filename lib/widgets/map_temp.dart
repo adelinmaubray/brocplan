@@ -1,9 +1,12 @@
 import 'package:brocplan/constants/colors.dart';
 import 'package:brocplan/models/category.dart';
+import 'package:brocplan/models/point_of_interest.dart';
+import 'package:brocplan/widgets/subwidgets/marker_popup.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
+import 'package:flutter_map_marker_popup/flutter_map_marker_popup.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -33,6 +36,7 @@ class MapState extends State<MapWidget> {
 
   // map controller
   final _mapController = MapController();
+  final _popupController = PopupController();
   final _initialCenter = LatLng(50.55082, 3.503725);
 
   // display buttons on map
@@ -53,130 +57,139 @@ class MapState extends State<MapWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final markers = _computeMarkers(widget.categories);
+    final categories = widget.categories;
+    final List<PointOfInterest> pois = categories
+        .expand<PointOfInterest>((category) => category.pointsOfInterests ?? [])
+        .toList();
+    final markers = _computeMarkers(categories);
 
-    return FlutterMap(
-      mapController: _mapController,
-      options: MapOptions(
-        initialCenter: _initialCenter,
-        initialZoom: _initialZoom,
-        minZoom: _minZoom,
-        maxZoom: _maxZoom,
-        // Stop aligning the location marker to the center of the map widget
-        // if user interacted with the map.
-        onPositionChanged: (MapCamera camera, bool hasGesture) {
-          if (!_displayNorthUpButton && camera.rotation != 0) {
-            setState(() {
-              _displayNorthUpButton = true;
-            });
-          }
-
-          _currentZoom = camera.zoom;
-          _currentCenter = camera.center;
-
-          setState(() {
-            _displayZoomInButton = _currentZoom != _maxZoom;
-            _displayZoomOutButton = _currentZoom != _minZoom;
-          });
-        },
-      ),
-      children: [
-        TileLayer(
-          urlTemplate: getTilesUrlTemplate(mapType),
-          tileProvider: NetworkTileProvider(
-            cachingProvider: BuiltInMapCachingProvider.getOrCreateInstance(),
-          ),
+    return PopupScope(
+      popupController: _popupController,
+      child: FlutterMap(
+        mapController: _mapController,
+        options: MapOptions(
+          initialCenter: _initialCenter,
+          initialZoom: _initialZoom,
+          minZoom: _minZoom,
+          maxZoom: _maxZoom,
+          onTap: (_, _) => _popupController.hideAllPopups(),
+          onPositionChanged: _handlePositionChanged,
         ),
-        MarkerLayer(markers: markers),
-        CurrentLocationLayer(
-          style: LocationMarkerStyle(
-            marker: const DefaultLocationMarker(color: BrocplanColor.primary),
-            markerSize: const Size.square(18),
-            accuracyCircleColor: BrocplanColor.light.withValues(alpha: 0.15),
-            headingSectorColor: BrocplanColor.primary.withValues(alpha: 0.85),
-            headingSectorRadius: 50,
-          ),
-        ),
-        Align(
-          alignment: Alignment.topRight,
-          child: Padding(
-            padding: EdgeInsetsGeometry.all(16.0),
-            child: Column(
-              spacing: 10,
-              children: [
-                ?_displayZoomInButton
-                    ? FloatingActionButton(
-                        backgroundColor: BrocplanColor.light,
-                        onPressed: () {
-                          _currentZoom += 1;
-                          _mapController.move(_currentCenter, _currentZoom);
-                        },
-                        child: const Icon(
-                          Icons.add,
-                          color: BrocplanColor.primary,
-                        ),
-                      )
-                    : null,
-                ?_displayZoomOutButton
-                    ? FloatingActionButton(
-                        backgroundColor: BrocplanColor.light,
-                        onPressed: () {
-                          _currentZoom -= 1;
-                          _mapController.move(_currentCenter, _currentZoom);
-                        },
-                        child: const Icon(
-                          Icons.remove,
-                          color: BrocplanColor.primary,
-                        ),
-                      )
-                    : null,
-                ?_displayNorthUpButton
-                    ? FloatingActionButton(
-                        backgroundColor: BrocplanColor.light,
-                        onPressed: () {
-                          _mapController.rotate(0);
-                          setState(() {
-                            _displayNorthUpButton = false;
-                          });
-                        },
-                        child: const Icon(
-                          Icons.explore,
-                          color: BrocplanColor.primary,
-                        ),
-                      )
-                    : null,
-              ],
+        children: [
+          TileLayer(
+            urlTemplate: getTilesUrlTemplate(mapType),
+            tileProvider: NetworkTileProvider(
+              cachingProvider: BuiltInMapCachingProvider.getOrCreateInstance(),
             ),
           ),
-        ),
-        Align(
-          alignment: Alignment.bottomRight,
-          child: Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: FloatingActionButton(
-              onPressed: () async {
-                LocationPermission permissionStatus =
-                    await Geolocator.checkPermission(); // TODO probably better to do
-                if ([
-                  LocationPermission.always,
-                  LocationPermission.whileInUse,
-                ].contains(permissionStatus)) {
-                  final currentLocation = await Geolocator.getCurrentPosition();
-                  _mapController.move(
-                    LatLng(currentLocation.latitude, currentLocation.longitude),
-                    19,
+          CurrentLocationLayer(
+            style: LocationMarkerStyle(
+              marker: const DefaultLocationMarker(color: BrocplanColor.primary),
+              markerSize: const Size.square(18),
+              accuracyCircleColor: BrocplanColor.light.withValues(alpha: 0.15),
+              headingSectorColor: BrocplanColor.primary.withValues(alpha: 0.85),
+              headingSectorRadius: 50,
+            ),
+          ),
+          PopupMarkerLayer(
+            options: PopupMarkerLayerOptions(
+              markers: markers,
+              markerCenterAnimation: const MarkerCenterAnimation(),
+              popupDisplayOptions: PopupDisplayOptions(
+                builder: (BuildContext context, Marker marker) {
+                  final selectedPoi = pois.firstWhere(
+                    (poi) => poi.id == marker.key,
                   );
-                }
-              },
-              backgroundColor: BrocplanColor.light,
-              child: const Icon(
-                Icons.my_location,
-                color: BrocplanColor.primary,
+                  return MarkerPopup(selectedPoi);
+                },
               ),
             ),
           ),
-        ),
-      ],
+          Align(
+            alignment: Alignment.topRight,
+            child: Padding(
+              padding: EdgeInsetsGeometry.all(16.0),
+              child: Column(
+                spacing: 10,
+                children: [
+                  ?_displayZoomInButton
+                      ? FloatingActionButton(
+                          backgroundColor: BrocplanColor.light,
+                          onPressed: () {
+                            _currentZoom += 1;
+                            _mapController.move(_currentCenter, _currentZoom);
+                          },
+                          child: const Icon(
+                            Icons.add,
+                            color: BrocplanColor.primary,
+                          ),
+                        )
+                      : null,
+                  ?_displayZoomOutButton
+                      ? FloatingActionButton(
+                          backgroundColor: BrocplanColor.light,
+                          onPressed: () {
+                            _currentZoom -= 1;
+                            _mapController.move(_currentCenter, _currentZoom);
+                          },
+                          child: const Icon(
+                            Icons.remove,
+                            color: BrocplanColor.primary,
+                          ),
+                        )
+                      : null,
+                  ?_displayNorthUpButton
+                      ? FloatingActionButton(
+                          backgroundColor: BrocplanColor.light,
+                          onPressed: () {
+                            _mapController.rotate(0);
+                            setState(() {
+                              _displayNorthUpButton = false;
+                            });
+                          },
+                          child: const Icon(
+                            Icons.explore,
+                            color: BrocplanColor.primary,
+                          ),
+                        )
+                      : null,
+                ],
+              ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomRight,
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: FloatingActionButton(
+                onPressed: () async {
+                  LocationPermission permissionStatus =
+                      await Geolocator.checkPermission(); // TODO probably better to do
+                  if ([
+                    LocationPermission.always,
+                    LocationPermission.whileInUse,
+                  ].contains(permissionStatus)) {
+                    final currentLocation =
+                        await Geolocator.getCurrentPosition();
+                    _mapController.move(
+                      LatLng(
+                        currentLocation.latitude,
+                        currentLocation.longitude,
+                      ),
+                      19,
+                    );
+                  }
+                },
+                backgroundColor: BrocplanColor.light,
+                child: const Icon(
+                  Icons.my_location,
+                  color: BrocplanColor.primary,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -222,11 +235,8 @@ class MapState extends State<MapWidget> {
       category.pointsOfInterests?.forEach((poi) {
         markers.add(
           Marker(
-            key: Key(poi.id!),
-            point: LatLng(
-              poi.coordinates!.latitude!,
-              poi.coordinates!.longitude!,
-            ),
+            key: poi.id,
+            point: poi.coordinates!,
             width: 16,
             height: 16,
             rotate: true,
@@ -235,6 +245,12 @@ class MapState extends State<MapWidget> {
                 color: HexColor.fromHex(poi.color ?? category.color!),
                 shape: BoxShape.circle,
                 border: BoxBorder.all(color: Colors.white, width: 1),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey,
+                    offset: const Offset(0, 1.5),
+                  ), //BoxShadow
+                ],
               ),
               child: BrocplanIcon(poi.icon, color: Colors.white, size: 10),
             ),
@@ -244,5 +260,16 @@ class MapState extends State<MapWidget> {
     }
 
     return markers;
+  }
+
+  void _handlePositionChanged(MapCamera camera, _) {
+    _currentZoom = camera.zoom;
+    _currentCenter = camera.center;
+
+    setState(() {
+      _displayNorthUpButton = camera.rotation != 0;
+      _displayZoomInButton = _currentZoom != _maxZoom;
+      _displayZoomOutButton = _currentZoom != _minZoom;
+    });
   }
 }

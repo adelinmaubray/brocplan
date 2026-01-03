@@ -11,6 +11,19 @@ class Translation {
     nl = json['nl'];
   }
 
+  String? operator [](String key) {
+    switch (key) {
+      case 'fr':
+        return fr;
+      case 'en':
+        return en;
+      case 'nl':
+        return nl;
+      default:
+        return null;
+    }
+  }
+
   @override
   String toString() => 'Translation{fr: $fr, en: $en, nl: $nl}';
 }
