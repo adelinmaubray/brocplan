@@ -34,60 +34,59 @@ class _MarkerPopupState extends State<MarkerPopup> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ConstrainedBox(
+        Container(
           constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.width * 0.7,
+            maxWidth: MediaQuery.of(context).size.width * 0.7,
           ),
-          child: IntrinsicWidth(
-            child: Card(
-              color: BrocplanColor.light,
-              shadowColor: Colors.black,
-              elevation: 5,
-              child: Padding(
-                padding: EdgeInsetsGeometry.all(10),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            pointOfInterest != null
-                                ? pointOfInterest.title[currentLang]
-                                : (text ?? ''),
-                            style: const TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: 16,
-                            ),
+          child: Card(
+            color: BrocplanColor.light,
+            shadowColor: Colors.black,
+            elevation: 5,
+            child: Padding(
+              padding: EdgeInsetsGeometry.all(10),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          pointOfInterest != null
+                              ? pointOfInterest.title[currentLang]
+                              : (text ?? ''),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
                           ),
                         ),
-                        if (distance != null) ...[
-                          const SizedBox(width: 12),
-                          Text(
-                            distance >= 1000
-                                ? '${(distance / 1000).toStringAsFixed(1)} km'
-                                : '${distance.toStringAsFixed(0)} m',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.normal,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    if (pointOfInterest != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        pointOfInterest.description[currentLang],
-                        style: const TextStyle(fontSize: 14),
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
                       ),
+                      if (distance != null) ...[
+                        const SizedBox(width: 12),
+                        Text(
+                          distance >= 1000
+                              ? '${(distance / 1000).toStringAsFixed(1)} km'
+                              : '${distance.toStringAsFixed(0)} m',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.normal,
+                          ),
+                        ),
+                      ],
                     ],
+                  ),
+                  if (pointOfInterest != null) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      pointOfInterest.description[currentLang],
+                      style: const TextStyle(fontSize: 14),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      softWrap: true,
+                    ),
                   ],
-                ),
+                ],
               ),
             ),
           ),
