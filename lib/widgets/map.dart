@@ -20,6 +20,7 @@ import 'package:latlong2/latlong.dart';
 import '../models/brocplan_icon.dart';
 import '../models/map_type.dart';
 import '../utils/colors.utils.dart';
+import '../utils/location_utils.dart';
 import '../utils/snackbar_utils.dart';
 import '../utils/tiles_utils.dart';
 
@@ -219,12 +220,7 @@ class MapState extends State<MapWidget> {
               padding: const EdgeInsets.all(16.0),
               child: FloatingActionButton(
                 onPressed: () async {
-                  LocationPermission permissionStatus =
-                      await Geolocator.checkPermission(); // TODO probably better to do
-                  if ([
-                    LocationPermission.always,
-                    LocationPermission.whileInUse,
-                  ].contains(permissionStatus)) {
+                  if (await LocationUtils.askForLocationPermission(context)) {
                     final currentLocation =
                         await Geolocator.getCurrentPosition();
                     _mapController.move(
@@ -351,23 +347,14 @@ class MapState extends State<MapWidget> {
   }
 
   Future<void> _getRouteFromOSRM(LatLng destination) async {
-    final connectivityResult = await HttpUtils.checkConnectivity();
-    if (!connectivityResult) {
+    if (!await HttpUtils.checkConnectivity()) {
       snackBarUtils.openSimpleSnackBar(
         AppLocalizations.of(context)?.internet_connection,
       );
       return;
     }
 
-    LocationPermission permissionStatus =
-        await Geolocator.checkPermission(); // TODO probably better to do
-    if (![
-      LocationPermission.always,
-      LocationPermission.whileInUse,
-    ].contains(permissionStatus)) {
-      snackBarUtils.openSimpleSnackBar(
-        AppLocalizations.of(context)?.location_accept_all_functionalities,
-      );
+    if (!await LocationUtils.askForLocationPermission(context)) {
       return;
     }
 

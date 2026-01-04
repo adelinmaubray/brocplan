@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:brocplan/models/category.dart';
 import 'package:brocplan/models/personal-marker.dart';
+import 'package:brocplan/utils/location_utils.dart';
 import 'package:brocplan/utils/snackbar_utils.dart';
 import 'package:brocplan/utils/tiles_utils.dart';
 import 'package:brocplan/widgets/subwidgets/list_tile_utils.dart';
@@ -380,14 +381,7 @@ class BrocplanAppState extends State<BrocplanApp> {
       return;
     }
 
-    // properly check for location
-    LocationPermission permissionStatus =
-        await Geolocator.checkPermission(); // TODO probably better to do
-
-    if ([
-      LocationPermission.always,
-      LocationPermission.whileInUse,
-    ].contains(permissionStatus)) {
+    if (await LocationUtils.askForLocationPermission(context)) {
       _showFullScreenDialog(context);
     } else {
       snackBarUtils.openSimpleSnackBar(
