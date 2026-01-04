@@ -1,5 +1,6 @@
 import 'package:brocplan/constants/colors.dart';
 import 'package:brocplan/models/category.dart';
+import 'package:brocplan/models/personal-marker.dart';
 import 'package:brocplan/models/point_of_interest.dart';
 import 'package:brocplan/widgets/subwidgets/marker_popup.dart';
 import 'package:collection/collection.dart';
@@ -19,11 +20,13 @@ import '../utils/tiles_utils.dart';
 class MapWidget extends StatefulWidget {
   final MapType mapType;
   final List<Category> categories;
+  final List<PersonalMarker> personalMarkers;
 
   const MapWidget({
     required Key key,
     required this.categories,
     required this.mapType,
+    required this.personalMarkers,
   }) : super(key: key);
 
   @override
@@ -62,8 +65,9 @@ class MapState extends State<MapWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final categories = widget.categories;
     final mapType = widget.mapType;
+    final categories = widget.categories;
+    final personalMarkers = widget.personalMarkers;
 
     final pois = categories
         .expand((category) => category.pointsOfInterests)
@@ -108,7 +112,16 @@ class MapState extends State<MapWidget> {
                   final selectedPoi = pois.firstWhereOrNull(
                     (poi) => poi.id == marker.key,
                   );
-                  return MarkerPopup(selectedPoi);
+
+                  if (selectedPoi != null) {
+                    return MarkerPopup(pointOfInterest: selectedPoi);
+                  }
+
+                  final selectedPersonalMarker = personalMarkers
+                      .firstWhereOrNull(
+                        (personalMarker) => personalMarker.id == marker.key,
+                      );
+                  return MarkerPopup(text: selectedPersonalMarker?.title);
                 },
               ),
             ),
@@ -213,16 +226,6 @@ class MapState extends State<MapWidget> {
     _popupController.hideAllPopups();
   }
 
-  void addMarker(BuildContext context) async {
-    HapticFeedback.lightImpact();
-    Navigator.pop(context);
-  }
-
-  void removeMarkers(BuildContext context) {
-    HapticFeedback.lightImpact();
-    Navigator.pop(context);
-  }
-
   List<Marker> _computeMarkers(List<Category> categories) {
     markers = [];
     for (var category in categories) {
@@ -252,6 +255,23 @@ class MapState extends State<MapWidget> {
         );
       }
     }
+
+    for (var personalMarker in widget.personalMarkers) {
+      markers.add(
+        Marker(
+          key: personalMarker.id,
+          point: personalMarker.coordinates,
+          width: 20,
+          height: 20,
+          rotate: true,
+          child: const Icon(
+            Icons.location_pin,
+            color: BrocplanColor.primaryDark,
+          ),
+        ),
+      );
+    }
+
     return markers;
   }
 

@@ -1,9 +1,16 @@
+import 'dart:convert';
+
 import 'package:brocplan/models/category.dart';
+import 'package:brocplan/models/personal-marker.dart';
 import 'package:brocplan/utils/snackbar_utils.dart';
 import 'package:brocplan/utils/tiles_utils.dart';
 import 'package:brocplan/widgets/subwidgets/list_tile_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:uuid/uuid.dart';
 
 import 'constants/colors.dart';
 import 'l10n/intl.dart';
@@ -41,6 +48,13 @@ class BrocplanAppState extends State<BrocplanApp> {
   // GlobalKey of MapWidget
   final GlobalKey<MapState> mapState = GlobalKey();
 
+  // SharedPreferences
+  late SharedPreferences sharedPreferences;
+  static const String sharedPreferenceMarkersKey = 'personal_markers';
+  late List<PersonalMarker> personalMarkers = [];
+  final TextEditingController personalMarkerController =
+      TextEditingController();
+
   // Utils
   late SnackBarUtils snackBarUtils;
 
@@ -49,6 +63,8 @@ class BrocplanAppState extends State<BrocplanApp> {
     super.initState();
     allCategories = widget.allCategories;
     categories = allCategories;
+
+    _getSavedPersonalMarkers();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -66,7 +82,12 @@ class BrocplanAppState extends State<BrocplanApp> {
   @override
   Widget build(BuildContext context) {
     List<Widget> pages = <Widget>[
-      MapWidget(key: mapState, categories: categories, mapType: mapType),
+      MapWidget(
+        key: mapState,
+        mapType: mapType,
+        categories: categories,
+        personalMarkers: personalMarkers,
+      ),
       const WebviewWidget(),
       ContactWidget(),
     ];
@@ -160,14 +181,12 @@ class BrocplanAppState extends State<BrocplanApp> {
                   getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_add_marker,
                     iconData: Icons.add_location_alt_rounded,
-                    onTapFunction: () =>
-                        mapState.currentState?.addMarker(context),
+                    onTapFunction: _addPersonalMarker,
                   ),
                   getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_remove_markers,
                     iconData: Icons.location_off_rounded,
-                    onTapFunction: () =>
-                        mapState.currentState?.removeMarkers(context),
+                    onTapFunction: _removePersonalMarkers,
                   ),
                   DividerUtils.getDrawerDivider(),
                   ...getDrawerCategories(
@@ -220,6 +239,22 @@ class BrocplanAppState extends State<BrocplanApp> {
           throw UnimplementedError('No Widget for $index');
       }
     });
+  }
+
+  void _getSavedPersonalMarkers() async {
+    // Get the previously saved markers
+    sharedPreferences = await SharedPreferences.getInstance();
+    final retrievedMarkers = sharedPreferences.getStringList(
+      sharedPreferenceMarkersKey,
+    );
+
+    final List<PersonalMarker> markers = retrievedMarkers == null
+        ? []
+        : retrievedMarkers
+              .map((marker) => PersonalMarker.fromJson(jsonDecode(marker)))
+              .toList();
+
+    _setPersonalMarkers(markers, saving: false);
   }
 
   void _changeMapType(MapType newMapType) {
@@ -335,6 +370,36 @@ class BrocplanAppState extends State<BrocplanApp> {
     Navigator.pop(context);
   }
 
+  Future<void> _addPersonalMarker() async {
+    HapticFeedback.lightImpact();
+    Navigator.pop(context);
+
+    if (!context.mounted) {
+      return;
+    }
+
+    // properly check for location
+    LocationPermission permissionStatus =
+        await Geolocator.checkPermission(); // TODO probably better to do
+
+    if ([
+      LocationPermission.always,
+      LocationPermission.whileInUse,
+    ].contains(permissionStatus)) {
+      _showFullScreenDialog(context);
+    } else {
+      snackBarUtils.openSimpleSnackBar(
+        AppLocalizations.of(context)?.location_accept_marker,
+      );
+    }
+  }
+
+  _removePersonalMarkers() {
+    HapticFeedback.lightImpact();
+    Navigator.pop(context);
+    _setPersonalMarkers([]);
+  }
+
   void _displayAllLayers() {
     HapticFeedback.lightImpact();
     for (var category in allCategories) {
@@ -349,6 +414,88 @@ class BrocplanAppState extends State<BrocplanApp> {
       category.displayOnMap = false;
     }
     _setCategories();
+  }
+
+  void _showFullScreenDialog(BuildContext context) {
+    final localization = AppLocalizations.of(context)!;
+    showDialog(
+      context: context,
+      useSafeArea: true,
+      builder: (context) => AlertDialog(
+        backgroundColor: BrocplanColor.light,
+        title: Text(
+          localization.add_marker_popup_title,
+          style: const TextStyle(color: BrocplanColor.secondary),
+        ),
+        content: TextField(
+          controller: personalMarkerController,
+          autofocus: true,
+          cursorColor: BrocplanColor.secondary,
+          decoration: const InputDecoration(
+            focusedBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: BrocplanColor.secondary),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            child: Text(
+              localization.cancel.toUpperCase(),
+              style: const TextStyle(color: BrocplanColor.secondary),
+            ),
+            onPressed: () {
+              HapticFeedback.lightImpact();
+              Navigator.pop(context);
+              personalMarkerController.text = '';
+            },
+          ),
+          TextButton(
+            child: Text(
+              localization.ok.toUpperCase(),
+              style: const TextStyle(color: BrocplanColor.secondary),
+            ),
+            onPressed: () {
+              HapticFeedback.lightImpact();
+              Navigator.pop(context);
+              _createPersonalMarker();
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _createPersonalMarker() async {
+    final currentLocation = await Geolocator.getCurrentPosition();
+
+    final marker = PersonalMarker(
+      id: Key(Uuid().v4()),
+      title: personalMarkerController.text,
+      coordinates: LatLng(currentLocation.latitude, currentLocation.longitude),
+    );
+
+    final allPersonalMarkers = [...personalMarkers, marker];
+
+    _setPersonalMarkers(allPersonalMarkers);
+
+    personalMarkerController.text = '';
+  }
+
+  void _setPersonalMarkers(List<PersonalMarker> markers, {saving = true}) {
+    if (saving) {
+      final List<String> encodedMarkers = markers
+          .map((marker) => jsonEncode(marker.toJson()))
+          .toList();
+      sharedPreferences.setStringList(
+        sharedPreferenceMarkersKey,
+        encodedMarkers,
+      );
+    }
+
+    mapState.currentState?.unselectMarker();
+    setState(() {
+      personalMarkers = markers;
+    });
   }
 
   void _setCategories() {

@@ -5,8 +5,9 @@ import 'package:flutter/material.dart';
 
 class MarkerPopup extends StatefulWidget {
   final PointOfInterest? pointOfInterest;
+  final String? text;
 
-  const MarkerPopup(this.pointOfInterest, {super.key});
+  const MarkerPopup({super.key, this.pointOfInterest, this.text});
 
   @override
   State<StatefulWidget> createState() => _MarkerPopupState();
@@ -16,7 +17,8 @@ class _MarkerPopupState extends State<MarkerPopup> {
   @override
   Widget build(BuildContext context) {
     final pointOfInterest = widget.pointOfInterest;
-    if (pointOfInterest == null) {
+    final text = widget.text;
+    if (pointOfInterest == null && text == null) {
       return SizedBox.shrink();
     }
 
@@ -38,20 +40,30 @@ class _MarkerPopupState extends State<MarkerPopup> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    pointOfInterest.title[currentLang],
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
+                  if (pointOfInterest != null) ...[
+                    Text(
+                      pointOfInterest.title[currentLang],
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    pointOfInterest.description[currentLang],
-                    style: const TextStyle(fontSize: 14),
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                    const SizedBox(height: 4),
+                    Text(
+                      pointOfInterest.description[currentLang],
+                      style: const TextStyle(fontSize: 14),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ] else ...[
+                    Text(
+                      text ?? '',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

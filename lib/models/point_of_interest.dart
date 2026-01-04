@@ -19,17 +19,17 @@ class PointOfInterest {
     required this.coordinates,
   });
 
-  PointOfInterest.fromJson(Map<String, dynamic> json) {
-    id = Key(json['id']);
-    title = Translation.fromJson(json['title']);
-    description = Translation.fromJson(json['description']);
-    icon = json['icon'];
-    color = json['color'] == '' ? null : json['color'];
-
-    final jsonCoordinates = json['coordinates'];
-    coordinates = LatLng(
-      jsonCoordinates['latitude'],
-      jsonCoordinates['longitude'],
+  factory PointOfInterest.fromJson(Map<String, dynamic> json) {
+    return PointOfInterest(
+      id: Key(json['id']),
+      title: Translation.fromJson(json['title']),
+      description: Translation.fromJson(json['description']),
+      icon: json['icon'],
+      color: json['color'] == '' ? null : json['color'],
+      coordinates: LatLng(
+        json['coordinates']['latitude'],
+        json['coordinates']['longitude'],
+      ),
     );
   }
 

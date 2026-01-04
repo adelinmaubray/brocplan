@@ -14,13 +14,11 @@ import '../l10n/intl.dart';
 import '../utils/snackbar_utils.dart';
 
 class ContactWidget extends StatelessWidget {
-  late SnackBarUtils snackBarUtils;
-
-  ContactWidget({super.key});
+  const ContactWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    snackBarUtils = SnackBarUtils(context);
+    final snackBarUtils = SnackBarUtils(context);
 
     mailTo() async {
       HapticFeedback.lightImpact();
@@ -52,32 +50,46 @@ class ContactWidget extends StatelessWidget {
       final coords = Coords(50.551497, 3.502374);
       const title = "Maubray";
       const zoom = 15;
-      final availableMaps = await MapLauncher.installedMaps;
 
       showModalBottomSheet(
         context: context,
         builder: (context) {
-          return SafeArea(
-            child: SingleChildScrollView(
-              child: Wrap(
-                children: [
-                  for (var map in availableMaps)
-                    ListTile(
-                      onTap: () => map.showMarker(
-                        coords: coords,
-                        title: title,
-                        zoom: zoom,
-                      ),
-                      title: Text(map.mapName),
-                      leading: SvgPicture.asset(
-                        map.icon,
-                        height: 30,
-                        width: 30,
-                      ),
-                    ),
-                ],
-              ),
-            ),
+          return FutureBuilder(
+            future: MapLauncher.installedMaps,
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
+              if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                return const Center(child: Text("No maps available"));
+              }
+
+              final availableMaps = snapshot.data!;
+
+              return SafeArea(
+                child: SingleChildScrollView(
+                  child: Wrap(
+                    children: [
+                      for (var map in availableMaps)
+                        ListTile(
+                          onTap: () => map.showMarker(
+                            coords: coords,
+                            title: title,
+                            zoom: zoom,
+                          ),
+                          title: Text(map.mapName),
+                          leading: SvgPicture.asset(
+                            map.icon,
+                            height: 30,
+                            width: 30,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              );
+            },
           );
         },
       );

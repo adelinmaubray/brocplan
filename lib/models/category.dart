@@ -2,14 +2,14 @@ import 'package:brocplan/models/point_of_interest.dart';
 import 'package:brocplan/models/translation.dart';
 
 class Category {
-  late final String id;
-  late final int displayOrder;
-  late final bool displayInListView;
+  final String id;
+  final int displayOrder;
+  final bool displayInListView;
   bool displayOnMap = true;
-  late final Translation title;
-  late final String icon;
-  late final String color;
-  late List<PointOfInterest> pointsOfInterests = [];
+  final Translation title;
+  final String icon;
+  final String color;
+  final List<PointOfInterest> pointsOfInterests;
 
   Category({
     required this.id,
@@ -21,18 +21,22 @@ class Category {
     required this.pointsOfInterests,
   });
 
-  Category.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    displayOrder = json['displayOrder'];
-    displayInListView = json['displayInListView'];
-    title = Translation.fromJson(json['title']);
-    icon = json['icon'];
-    color = json['color'];
-    if (json['pointsOfInterests'] != null) {
-      pointsOfInterests = List<PointOfInterest>.from(
-        json['pointsOfInterests'].map((poi) => PointOfInterest.fromJson(poi)),
-      );
-    }
+  factory Category.fromJson(Map<String, dynamic> json) {
+    return Category(
+      id: json['id'],
+      displayOrder: json['displayOrder'],
+      displayInListView: json['displayInListView'],
+      title: Translation.fromJson(json['title']),
+      icon: json['icon'],
+      color: json['color'],
+      pointsOfInterests: json['pointsOfInterests'] == null
+          ? []
+          : List<PointOfInterest>.from(
+              json['pointsOfInterests'].map(
+                (poi) => PointOfInterest.fromJson(poi),
+              ),
+            ),
+    );
   }
 
   @override

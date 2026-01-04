@@ -2,10 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:brocplan/models/category.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
-
-import 'connectivity_utils.dart';
 
 typedef CategoriesResult = ({
   bool noInternetConnection,
@@ -15,7 +14,7 @@ typedef CategoriesResult = ({
 class HttpUtils {
   static Future<CategoriesResult> getCategories() async {
     // check if the device has connectivity
-    if (!await checkConnectivity()) {
+    if (!await _checkConnectivity()) {
       // if not, get the categories from saved in the assets
       return _getEmbeddedCategories();
     }
@@ -40,6 +39,13 @@ class HttpUtils {
     } on TimeoutException catch (_) {
       return _getEmbeddedCategories();
     }
+  }
+
+  static Future<bool> _checkConnectivity() async {
+    final connectivityResults = await (Connectivity().checkConnectivity());
+    return (connectivityResults.contains(ConnectivityResult.mobile) ||
+        connectivityResults.contains(ConnectivityResult.wifi) ||
+        connectivityResults.contains(ConnectivityResult.ethernet));
   }
 
   static Future<CategoriesResult> _getEmbeddedCategories() async {
