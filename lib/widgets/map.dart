@@ -1,9 +1,11 @@
 import 'dart:convert';
 
 import 'package:brocplan/constants/colors.dart';
+import 'package:brocplan/l10n/intl.dart';
 import 'package:brocplan/models/category.dart';
 import 'package:brocplan/models/personal-marker.dart';
 import 'package:brocplan/models/point_of_interest.dart';
+import 'package:brocplan/utils/http_utils.dart';
 import 'package:brocplan/widgets/subwidgets/marker_popup.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
@@ -18,6 +20,7 @@ import 'package:latlong2/latlong.dart';
 import '../models/brocplan_icon.dart';
 import '../models/map_type.dart';
 import '../utils/colors.utils.dart';
+import '../utils/snackbar_utils.dart';
 import '../utils/tiles_utils.dart';
 
 class MapWidget extends StatefulWidget {
@@ -63,11 +66,20 @@ class MapState extends State<MapWidget> {
   List<LatLng> routePoints = [];
   num? routeDistance;
 
+  // Utils
+  late SnackBarUtils snackBarUtils;
+
   @override
   void initState() {
     super.initState();
     _currentCenter = _initialCenter;
     _currentZoom = _initialZoom;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        snackBarUtils = SnackBarUtils(context);
+      }
+    });
   }
 
   @override
@@ -339,7 +351,13 @@ class MapState extends State<MapWidget> {
   }
 
   Future<void> _getRouteFromOSRM(LatLng destination) async {
-    // TODO check connectivity
+    final connectivityResult = await HttpUtils.checkConnectivity();
+    if (!connectivityResult) {
+      snackBarUtils.openSimpleSnackBar(
+        AppLocalizations.of(context)?.internet_connection,
+      );
+      return;
+    }
 
     LocationPermission permissionStatus =
         await Geolocator.checkPermission(); // TODO probably better to do
@@ -347,6 +365,9 @@ class MapState extends State<MapWidget> {
       LocationPermission.always,
       LocationPermission.whileInUse,
     ].contains(permissionStatus)) {
+      snackBarUtils.openSimpleSnackBar(
+        AppLocalizations.of(context)?.location_accept_all_functionalities,
+      );
       return;
     }
 

@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 
 class PointOfInterest {
-  late final Key id;
+  late final ValueKey<String> id;
   late final Translation title;
   late final Translation description;
   late final String icon;
@@ -21,7 +21,7 @@ class PointOfInterest {
 
   factory PointOfInterest.fromJson(Map<String, dynamic> json) {
     return PointOfInterest(
-      id: Key(json['id']),
+      id: ValueKey(json['id']),
       title: Translation.fromJson(json['title']),
       description: Translation.fromJson(json['description']),
       icon: json['icon'],
@@ -31,6 +31,20 @@ class PointOfInterest {
         json['coordinates']['longitude'],
       ),
     );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id.value,
+      'title': title.toJson(),
+      'description': description.toJson(),
+      'icon': icon,
+      'color': color,
+      'coordinates': {
+        'latitude': coordinates.latitude,
+        'longitude': coordinates.longitude,
+      },
+    };
   }
 
   @override

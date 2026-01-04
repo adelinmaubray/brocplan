@@ -5,6 +5,7 @@ import 'package:brocplan/models/category.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 typedef CategoriesResult = ({
   bool noInternetConnection,
@@ -12,9 +13,11 @@ typedef CategoriesResult = ({
 });
 
 class HttpUtils {
+  static const String sharedPreferenceCategoriesKey = 'categories';
+
   static Future<CategoriesResult> getCategories() async {
     // check if the device has connectivity
-    if (!await _checkConnectivity()) {
+    if (!await checkConnectivity()) {
       // if not, get the categories from saved in the assets
       return _getEmbeddedCategories();
     }
@@ -29,10 +32,17 @@ class HttpUtils {
 
       // if the request is successful, then parse the categories
       if (response.statusCode == 200) {
-        return (
-          noInternetConnection: false,
-          categories: _convertJson(jsonDecode(response.body)),
+        final categories = _convertJson(jsonDecode(response.body));
+        final List<String> encodedCategories = categories
+            .map((category) => jsonEncode(category.toJson()))
+            .toList();
+        final sharedPreferences = await SharedPreferences.getInstance();
+        sharedPreferences.setStringList(
+          sharedPreferenceCategoriesKey,
+          encodedCategories,
         );
+
+        return (noInternetConnection: false, categories: categories);
       } else {
         return _getEmbeddedCategories();
       }
@@ -41,7 +51,7 @@ class HttpUtils {
     }
   }
 
-  static Future<bool> _checkConnectivity() async {
+  static Future<bool> checkConnectivity() async {
     final connectivityResults = await (Connectivity().checkConnectivity());
     return (connectivityResults.contains(ConnectivityResult.mobile) ||
         connectivityResults.contains(ConnectivityResult.wifi) ||
@@ -49,9 +59,26 @@ class HttpUtils {
   }
 
   static Future<CategoriesResult> _getEmbeddedCategories() async {
+    // check first in shared preferences if newer categories exist
+    final sharedPreferences = await SharedPreferences.getInstance();
+    final retrievedCategories = sharedPreferences.getStringList(
+      sharedPreferenceCategoriesKey,
+    );
+
+    if (retrievedCategories != null) {
+      return (
+        noInternetConnection: true,
+        categories: _convertJson(
+          retrievedCategories.map((item) => jsonDecode(item)).toList(),
+        ),
+      );
+    }
+
+    // if not, get the get categories from assets
     final String jsonString = await rootBundle.loadString(
       'assets/categories/categories.json',
     );
+
     return (
       noInternetConnection: true,
       categories: _convertJson(jsonDecode(jsonString)),

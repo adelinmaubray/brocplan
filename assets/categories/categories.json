@@ -279,19 +279,6 @@
 		]
 	},
 	{
-		"id": "cabde1ac-6e75-484d-8877-9486719940b9",
-		"displayOrder": 600,
-		"title": {
-			"fr": "Info",
-			"en": "Info",
-			"nl": "Info"
-		},
-		"icon": "info",
-		"color": "#4dd0e1",
-		"displayInListView": false,
-		"pointsOfInterests": []
-	},
-	{
 		"id": "5dd7853a-dd9f-43f8-954c-e023f92d4c40",
 		"displayOrder": 700,
 		"title": {

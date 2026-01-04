@@ -39,6 +39,21 @@ class Category {
     );
   }
 
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'displayOrder': displayOrder,
+      'displayInListView': displayInListView,
+      'displayOnMap': displayOnMap,
+      'title': title.toJson(),
+      'icon': icon,
+      'color': color,
+      'pointsOfInterests': pointsOfInterests
+          .map((poi) => poi.toJson())
+          .toList(),
+    };
+  }
+
   @override
   String toString() =>
       'Category{id: $id, displayOrder: $displayOrder, title: ${title.en}}';

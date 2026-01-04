@@ -473,7 +473,7 @@ class BrocplanAppState extends State<BrocplanApp> {
     final currentLocation = await Geolocator.getCurrentPosition();
 
     final marker = PersonalMarker(
-      id: Key(Uuid().v4()),
+      id: ValueKey(Uuid().v4()),
       title: personalMarkerController.text,
       coordinates: LatLng(currentLocation.latitude, currentLocation.longitude),
     );

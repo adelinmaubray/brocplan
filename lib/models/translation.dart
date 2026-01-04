@@ -22,6 +22,10 @@ class Translation {
     }
   }
 
+  Map<String, dynamic> toJson() {
+    return {'en': en, 'fr': fr, 'nl': nl};
+  }
+
   @override
   String toString() => 'Translation{fr: $fr, en: $en, nl: $nl}';
 }

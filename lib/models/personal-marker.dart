@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 
 class PersonalMarker {
-  final Key id;
+  final ValueKey<String> id;
   final String title;
   final LatLng coordinates;
 
@@ -14,7 +14,7 @@ class PersonalMarker {
 
   factory PersonalMarker.fromJson(Map<String, dynamic> json) {
     return PersonalMarker(
-      id: Key(json['id']),
+      id: ValueKey(json['id']),
       title: json['title'],
       coordinates: LatLng(
         json['coordinates']['latitude'],
@@ -25,7 +25,7 @@ class PersonalMarker {
 
   Map<String, dynamic> toJson() {
     return {
-      'id': id.toString(),
+      'id': id.value,
       'title': title,
       'coordinates': {
         'latitude': coordinates.latitude,
