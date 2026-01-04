@@ -1,8 +1,8 @@
 import 'package:brocplan/constants/colors.dart';
 import 'package:flutter/material.dart';
 
-class TrianglePointer extends StatelessWidget {
-  const TrianglePointer({super.key});
+class PopupTrianglePointer extends StatelessWidget {
+  const PopupTrianglePointer({super.key});
 
   @override
   Widget build(BuildContext context) {

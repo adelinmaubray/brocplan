@@ -343,6 +343,7 @@ class BrocplanAppState extends State<BrocplanApp> {
 
   void _categoryTapped(String categoryId) {
     HapticFeedback.lightImpact();
+    mapState.currentState?.clearRoute();
     final tappedCategory = allCategories.firstWhere(
       (cat) => cat.id == categoryId,
     );
@@ -352,6 +353,7 @@ class BrocplanAppState extends State<BrocplanApp> {
 
   void _foodTruckTapped(int index) {
     HapticFeedback.lightImpact();
+    mapState.currentState?.clearRoute();
 
     for (var category in allCategories) {
       category.displayOnMap = category.displayInListView;
@@ -394,9 +396,10 @@ class BrocplanAppState extends State<BrocplanApp> {
     }
   }
 
-  _removePersonalMarkers() {
+  void _removePersonalMarkers() {
     HapticFeedback.lightImpact();
     Navigator.pop(context);
+    mapState.currentState?.clearRoute();
     _setPersonalMarkers([]);
   }
 
@@ -413,6 +416,7 @@ class BrocplanAppState extends State<BrocplanApp> {
     for (var category in allCategories) {
       category.displayOnMap = false;
     }
+    mapState.currentState?.clearRoute();
     _setCategories();
   }
 
@@ -475,7 +479,6 @@ class BrocplanAppState extends State<BrocplanApp> {
     );
 
     final allPersonalMarkers = [...personalMarkers, marker];
-
     _setPersonalMarkers(allPersonalMarkers);
 
     personalMarkerController.text = '';

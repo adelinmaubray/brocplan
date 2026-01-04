@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:brocplan/constants/colors.dart';
 import 'package:brocplan/models/category.dart';
 import 'package:brocplan/models/personal-marker.dart';
@@ -10,6 +12,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
 import 'package:flutter_map_marker_popup/flutter_map_marker_popup.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
 import '../models/brocplan_icon.dart';
@@ -53,8 +56,12 @@ class MapState extends State<MapWidget> {
   late LatLng _currentCenter;
   late double _currentZoom;
 
-  // created markers
-  late List<Marker> markers;
+  // all markers
+  late List<Marker> allMarkers;
+
+  // route feature
+  List<LatLng> routePoints = [];
+  num? routeDistance;
 
   @override
   void initState() {
@@ -93,6 +100,16 @@ class MapState extends State<MapWidget> {
               cachingProvider: BuiltInMapCachingProvider.getOrCreateInstance(),
             ),
           ),
+          if (routePoints.isNotEmpty)
+            PolylineLayer(
+              polylines: [
+                Polyline(
+                  points: routePoints,
+                  color: BrocplanColor.primaryDark,
+                  strokeWidth: 4,
+                ),
+              ],
+            ),
           CurrentLocationLayer(
             style: LocationMarkerStyle(
               marker: const DefaultLocationMarker(color: BrocplanColor.primary),
@@ -104,7 +121,7 @@ class MapState extends State<MapWidget> {
           ),
           PopupMarkerLayer(
             options: PopupMarkerLayerOptions(
-              markerTapBehavior: _markerTap,
+              markerTapBehavior: MarkerTapBehavior.custom(_handleMarkerTap),
               markers: markers,
               markerCenterAnimation: const MarkerCenterAnimation(),
               popupDisplayOptions: PopupDisplayOptions(
@@ -114,14 +131,20 @@ class MapState extends State<MapWidget> {
                   );
 
                   if (selectedPoi != null) {
-                    return MarkerPopup(pointOfInterest: selectedPoi);
+                    return MarkerPopup(
+                      pointOfInterest: selectedPoi,
+                      distance: routeDistance,
+                    );
                   }
 
                   final selectedPersonalMarker = personalMarkers
                       .firstWhereOrNull(
                         (personalMarker) => personalMarker.id == marker.key,
                       );
-                  return MarkerPopup(text: selectedPersonalMarker?.title);
+                  return MarkerPopup(
+                    text: selectedPersonalMarker?.title,
+                    distance: routeDistance,
+                  );
                 },
               ),
             ),
@@ -215,22 +238,30 @@ class MapState extends State<MapWidget> {
   }
 
   selectMarker(PointOfInterest poi, {double zoom = _maxZoom}) {
-    final selectedMarker = markers
+    final selectedMarker = allMarkers
         .where((marker) => marker.key == poi.id)
         .toList();
     _mapController.move(poi.coordinates, zoom);
     _popupController.showPopupsOnlyFor(selectedMarker);
+    _getRouteFromOSRM(selectedMarker[0].point);
   }
 
   unselectMarker() {
     _popupController.hideAllPopups();
   }
 
+  void clearRoute() {
+    setState(() {
+      routePoints = [];
+      routeDistance = null;
+    });
+  }
+
   List<Marker> _computeMarkers(List<Category> categories) {
-    markers = [];
+    allMarkers = [];
     for (var category in categories) {
       for (var poi in category.pointsOfInterests) {
-        markers.add(
+        allMarkers.add(
           Marker(
             key: poi.id,
             point: poi.coordinates,
@@ -257,7 +288,7 @@ class MapState extends State<MapWidget> {
     }
 
     for (var personalMarker in widget.personalMarkers) {
-      markers.add(
+      allMarkers.add(
         Marker(
           key: personalMarker.id,
           point: personalMarker.coordinates,
@@ -272,15 +303,20 @@ class MapState extends State<MapWidget> {
       );
     }
 
-    return markers;
+    return allMarkers;
   }
 
-  final _markerTap = MarkerTapBehavior.custom((
+  void _handleMarkerTap(
     PopupSpec popupSpec,
     PopupState popupState,
     PopupController popupController,
   ) {
     HapticFeedback.lightImpact();
+
+    _getRouteFromOSRM(popupSpec.markerPoint);
+    setState(() {
+      routeDistance = null;
+    });
 
     // This is the default behavior
     // found on https://github.com/rorystephenson/flutter_map_marker_popup/blob/8ebd7a9751a3b840c417d77377f84924eef968e8/lib/src/marker_tap_behavior.dart#L13
@@ -289,7 +325,7 @@ class MapState extends State<MapWidget> {
     } else {
       popupController.showPopupsOnlyForSpecs([popupSpec]);
     }
-  });
+  }
 
   void _handlePositionChanged(MapCamera camera, _) {
     _currentZoom = camera.zoom;
@@ -300,5 +336,71 @@ class MapState extends State<MapWidget> {
       _displayZoomInButton = _currentZoom != _maxZoom;
       _displayZoomOutButton = _currentZoom != _minZoom;
     });
+  }
+
+  Future<void> _getRouteFromOSRM(LatLng destination) async {
+    // TODO check connectivity
+
+    LocationPermission permissionStatus =
+        await Geolocator.checkPermission(); // TODO probably better to do
+    if (![
+      LocationPermission.always,
+      LocationPermission.whileInUse,
+    ].contains(permissionStatus)) {
+      return;
+    }
+
+    final currentLocation = await Geolocator.getCurrentPosition();
+
+    // OSRM public API endpoint
+    final String baseUrl =
+        'https://routing.openstreetmap.de/routed-foot/route/v1';
+    // final String baseUrl = 'https://router.project-osrm.org/route/v1';
+    final String profile = 'foot';
+
+    // Format coordinates (note: longitude,latitude order)
+    final String coordinates =
+        '${currentLocation.longitude},${currentLocation.latitude};${destination.longitude},${destination.latitude}';
+
+    // API options
+    final String options = 'overview=full&geometries=geojson';
+
+    // Request URL
+    final String url = '$baseUrl/$profile/$coordinates?$options';
+
+    try {
+      // API request
+      final response = await http.get(Uri.parse(url));
+
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+
+        if (data['code'] == 'Ok') {
+          // Extract points from GeoJSON
+          final route = data['routes'][0];
+          final geometry = route['geometry'];
+          final coordinates = geometry['coordinates'] as List;
+
+          // Extract route information
+          final distance = route['distance'] as num;
+
+          // Convert to LatLng list (note: GeoJSON uses [lng, lat] format)
+          List<LatLng> points = coordinates.map((coord) {
+            return LatLng(coord[1] as double, coord[0] as double);
+          }).toList();
+
+          setState(() {
+            routePoints = points;
+            routeDistance = distance;
+          });
+        } else {
+          throw Exception('Route calculation error: ${data['message']}');
+        }
+      } else {
+        throw Exception('API response error: ${response.statusCode}');
+      }
+    } catch (e) {
+      print('OSRM API error: $e');
+    }
   }
 }
