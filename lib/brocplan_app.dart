@@ -16,7 +16,7 @@ import 'constants/colors.dart';
 import 'l10n/intl.dart';
 import 'models/map_type.dart';
 import 'widgets/contact.dart';
-import 'widgets/map_temp.dart';
+import 'widgets/map.dart';
 import 'widgets/subwidgets/divider_utils.dart';
 import 'widgets/webview.dart';
 
