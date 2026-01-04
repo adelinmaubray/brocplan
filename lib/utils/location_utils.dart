@@ -10,10 +10,10 @@ class LocationUtils {
     Function(LocationPermission) updateStatus,
     BuildContext context,
   ) async {
-    final localizations = AppLocalizations.of(context)!;
+    final localizations = AppLocalizations.of(context);
     if (!await Geolocator.isLocationServiceEnabled()) {
       // Location disable on the device
-      snackBarUtils.openLongSnackBar(localizations.location_activate);
+      snackBarUtils.openLongSnackBar(localizations?.location_activate);
     } else {
       LocationPermission permissionStatus = await Geolocator.checkPermission();
       updateStatus(permissionStatus);
@@ -24,8 +24,8 @@ class LocationUtils {
         updateStatus(permissionStatus);
         if (permissionStatus == LocationPermission.denied) {
           snackBarUtils.openSnackBarOpenSettings(
-            localizations.location_accept_all_functionalities,
-            localizations.settings,
+            localizations?.location_accept_all_functionalities,
+            localizations?.settings,
           );
         }
       }
@@ -33,8 +33,8 @@ class LocationUtils {
       if (permissionStatus == LocationPermission.deniedForever) {
         // Permissions are denied forever, handle appropriately.
         snackBarUtils.openSnackBarOpenSettings(
-          localizations.location_accept_all_functionalities,
-          localizations.settings,
+          localizations?.location_accept_all_functionalities,
+          localizations?.settings,
         );
       }
     }

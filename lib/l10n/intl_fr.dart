@@ -15,9 +15,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get map => 'Carte';
 
   @override
-  String get map_poi_updated => 'Points d\'intérêt mis à jour';
-
-  @override
   String get booking => 'Réservation';
 
   @override
@@ -82,15 +79,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get internet_connection =>
       'Veuillez vous connecter à Internet afin de profiter de toutes les fonctionnalités';
-
-  @override
-  String get ftp_connection => 'Impossible de se connecter au server';
-
-  @override
-  String get ftp_download => 'Erreur lors du téléchargement de la mise à jour';
-
-  @override
-  String get ftp_disconnection => 'Problème lors de la déconnexion du server';
 
   @override
   String get settings => 'Paramètres';

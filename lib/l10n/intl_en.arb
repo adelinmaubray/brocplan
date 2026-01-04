@@ -2,7 +2,6 @@
 	"@@locale": "en",
 	"title": "Brocplan",
 	"map": "Map",
-	"map_poi_updated": "Point of interest updated",
 	"booking": "Booking",
 	"contact": "Contact",
 	"contact_email_subject": "Information",
@@ -24,9 +23,6 @@
 	"location_accept_marker": "Please activate and accept the location to add a marker",
 	"location_accept_all_functionalities": "Please enable location to enjoy all features",
 	"internet_connection": "Please connect to the Internet to enjoy all the features",
-	"ftp_connection": "Impossible to establish connection with the server",
-	"ftp_download": "Error downloading the update",
-	"ftp_disconnection": "Error during the server disconnection",
 	"settings": "Settings",
 	"ok": "Ok",
 	"cancel": "Cancel"

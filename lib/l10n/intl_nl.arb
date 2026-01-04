@@ -2,7 +2,6 @@
 	"@@locale": "nl",
 	"title": "Brocplan",
 	"map": "Kaart",
-	"map_poi_updated": "Punt van belang bijgewerkt",
 	"booking": "Reservering",
 	"contact": "Contact",
 	"contact_email_subject": "Informatie",
@@ -24,9 +23,6 @@
 	"location_accept_marker": "Activeer en accepteer de locatie om een marker toe te voegen",
 	"location_accept_all_functionalities": "Schakel locatie in om van alle functies te genieten",
 	"internet_connection": "Maak verbinding met het internet om van alle functies te genieten",
-	"ftp_connection": "Onmogelijk om verbinding te maken met de server",
-	"ftp_download": "Fout bij het downloaden van de update",
-	"ftp_disconnection": "Fout tijdens de ontkoppeling van de server",
 	"settings": "Instellingen",
 	"ok": "Ok",
 	"cancel": "Annuleren"

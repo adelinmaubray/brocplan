@@ -112,12 +112,6 @@ abstract class AppLocalizations {
   /// **'Map'**
   String get map;
 
-  /// No description provided for @map_poi_updated.
-  ///
-  /// In en, this message translates to:
-  /// **'Point of interest updated'**
-  String get map_poi_updated;
-
   /// No description provided for @booking.
   ///
   /// In en, this message translates to:
@@ -243,24 +237,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please connect to the Internet to enjoy all the features'**
   String get internet_connection;
-
-  /// No description provided for @ftp_connection.
-  ///
-  /// In en, this message translates to:
-  /// **'Impossible to establish connection with the server'**
-  String get ftp_connection;
-
-  /// No description provided for @ftp_download.
-  ///
-  /// In en, this message translates to:
-  /// **'Error downloading the update'**
-  String get ftp_download;
-
-  /// No description provided for @ftp_disconnection.
-  ///
-  /// In en, this message translates to:
-  /// **'Error during the server disconnection'**
-  String get ftp_disconnection;
 
   /// No description provided for @settings.
   ///

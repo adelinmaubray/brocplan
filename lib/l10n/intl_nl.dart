@@ -15,9 +15,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get map => 'Kaart';
 
   @override
-  String get map_poi_updated => 'Punt van belang bijgewerkt';
-
-  @override
   String get booking => 'Reservering';
 
   @override
@@ -83,16 +80,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get internet_connection =>
       'Maak verbinding met het internet om van alle functies te genieten';
-
-  @override
-  String get ftp_connection =>
-      'Onmogelijk om verbinding te maken met de server';
-
-  @override
-  String get ftp_download => 'Fout bij het downloaden van de update';
-
-  @override
-  String get ftp_disconnection => 'Fout tijdens de ontkoppeling van de server';
 
   @override
   String get settings => 'Instellingen';

@@ -26,7 +26,7 @@ class ContactWidget extends StatelessWidget {
       HapticFeedback.lightImpact();
       final mailto = Mailto(
         to: ['brocante@maubray.be'],
-        subject: AppLocalizations.of(context)!.contact_email_subject,
+        subject: AppLocalizations.of(context)?.contact_email_subject,
       );
       final mailCreationIssueMessage = AppLocalizations.of(
         context,
@@ -85,7 +85,7 @@ class ContactWidget extends StatelessWidget {
 
     webTo() async {
       HapticFeedback.lightImpact();
-      final webIssueMessage = AppLocalizations.of(context)!.contact_web_issue;
+      final webIssueMessage = AppLocalizations.of(context)?.contact_web_issue;
       if (!await launchUrl(
         Uri.https('brocante.maubray.be', '/contact.html'),
         mode: LaunchMode.externalApplication,

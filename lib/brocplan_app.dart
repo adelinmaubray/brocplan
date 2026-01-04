@@ -15,8 +15,13 @@ import 'widgets/webview.dart';
 
 class BrocplanApp extends StatefulWidget {
   final List<Category> allCategories;
+  final bool noInternetConnection;
 
-  const BrocplanApp({super.key, required this.allCategories});
+  const BrocplanApp({
+    super.key,
+    required this.allCategories,
+    required this.noInternetConnection,
+  });
 
   @override
   BrocplanAppState createState() => BrocplanAppState();
@@ -46,9 +51,15 @@ class BrocplanAppState extends State<BrocplanApp> {
     categories = allCategories;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      snackBarUtils = SnackBarUtils(
-        context,
-      ); // Initialize here as context is stable
+      if (mounted) {
+        snackBarUtils = SnackBarUtils(context);
+
+        if (widget.noInternetConnection) {
+          snackBarUtils.openSimpleSnackBar(
+            AppLocalizations.of(context)?.internet_connection,
+          );
+        }
+      }
     });
   }
 
@@ -90,17 +101,17 @@ class BrocplanAppState extends State<BrocplanApp> {
         items: [
           BottomNavigationBarItem(
             icon: const Icon(Icons.map_rounded),
-            label: AppLocalizations.of(context)!.map,
+            label: AppLocalizations.of(context)?.map,
             backgroundColor: BrocplanColor.primary,
           ),
           BottomNavigationBarItem(
             icon: const Icon(Icons.web_rounded),
-            label: AppLocalizations.of(context)!.booking,
+            label: AppLocalizations.of(context)?.booking,
             backgroundColor: BrocplanColor.primary,
           ),
           BottomNavigationBarItem(
             icon: const Icon(Icons.info_outline_rounded),
-            label: AppLocalizations.of(context)!.contact,
+            label: AppLocalizations.of(context)?.contact,
             backgroundColor: BrocplanColor.primary,
           ),
         ],
@@ -195,14 +206,14 @@ class BrocplanAppState extends State<BrocplanApp> {
       selectedPageIndex = index;
       switch (index) {
         case 0:
-          appBarTitle = AppLocalizations.of(context)!.map;
+          appBarTitle = AppLocalizations.of(context)?.map;
           displayAppBar = true;
           break;
         case 1:
           displayAppBar = false;
           break;
         case 2:
-          appBarTitle = AppLocalizations.of(context)!.contact;
+          appBarTitle = AppLocalizations.of(context)?.contact;
           displayAppBar = true;
           break;
         default:
@@ -223,7 +234,7 @@ class BrocplanAppState extends State<BrocplanApp> {
     HapticFeedback.lightImpact();
 
     snackBarUtils.openSimpleSnackBar(
-      AppLocalizations.of(context)!.menu_eat_click,
+      AppLocalizations.of(context)?.menu_eat_click,
     );
 
     final pointsOfInterest = allCategories

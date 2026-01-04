@@ -7,8 +7,13 @@ import 'package:http/http.dart' as http;
 
 import 'connectivity_utils.dart';
 
+typedef CategoriesResult = ({
+  bool noInternetConnection,
+  List<Category> categories,
+});
+
 class HttpUtils {
-  static Future<List<Category>> getCategories() async {
+  static Future<CategoriesResult> getCategories() async {
     // check if the device has connectivity
     if (!await checkConnectivity()) {
       // if not, get the categories from saved in the assets
@@ -25,7 +30,10 @@ class HttpUtils {
 
       // if the request is successful, then parse the categories
       if (response.statusCode == 200) {
-        return _convertJson(jsonDecode(response.body));
+        return (
+          noInternetConnection: false,
+          categories: _convertJson(jsonDecode(response.body)),
+        );
       } else {
         return _getEmbeddedCategories();
       }
@@ -34,11 +42,14 @@ class HttpUtils {
     }
   }
 
-  static Future<List<Category>> _getEmbeddedCategories() async {
+  static Future<CategoriesResult> _getEmbeddedCategories() async {
     final String jsonString = await rootBundle.loadString(
-      'assets/layers/layers.json',
+      'assets/categories/categories.json',
     );
-    return _convertJson(jsonDecode(jsonString));
+    return (
+      noInternetConnection: true,
+      categories: _convertJson(jsonDecode(jsonString)),
+    );
   }
 
   static List<Category> _convertJson(List<dynamic> jsonList) {

@@ -2,7 +2,6 @@
 	"@@locale": "fr",
 	"title": "Brocplan",
 	"map": "Carte",
-	"map_poi_updated": "Points d'intérêt mis à jour",
 	"booking": "Réservation",
 	"contact": "Contact",
 	"contact_email_subject": "Demande d'information",
@@ -24,9 +23,6 @@
 	"location_accept_marker": "Veuillez activer et accepter la localisation pour ajouter un point",
 	"location_accept_all_functionalities": "Veuillez autoriser la localisation afin de profiter de toutes les fonctionnalités",
 	"internet_connection": "Veuillez vous connecter à Internet afin de profiter de toutes les fonctionnalités",
-	"ftp_connection": "Impossible de se connecter au server",
-	"ftp_download": "Erreur lors du téléchargement de la mise à jour",
-	"ftp_disconnection": "Problème lors de la déconnexion du server",
 	"settings": "Paramètres",
 	"ok": "Ok",
 	"cancel": "Annuler"

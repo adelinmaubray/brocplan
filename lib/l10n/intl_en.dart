@@ -15,9 +15,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get map => 'Map';
 
   @override
-  String get map_poi_updated => 'Point of interest updated';
-
-  @override
   String get booking => 'Booking';
 
   @override
@@ -82,16 +79,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get internet_connection =>
       'Please connect to the Internet to enjoy all the features';
-
-  @override
-  String get ftp_connection =>
-      'Impossible to establish connection with the server';
-
-  @override
-  String get ftp_download => 'Error downloading the update';
-
-  @override
-  String get ftp_disconnection => 'Error during the server disconnection';
 
   @override
   String get settings => 'Settings';
