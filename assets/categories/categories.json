@@ -1,0 +1,475 @@
+[
+	{
+		"id": "84f521e3-1004-450d-84e1-a6b22e4047ce",
+		"displayOrder": 100,
+		"title": {
+			"fr": "Entrées",
+			"en": "Entrances",
+			"nl": "Ingangen"
+		},
+		"icon": "directions_car",
+		"color": "#2e7d32",
+		"displayInListView": false,
+		"pointsOfInterests": [
+			{
+				"id": "9193e0e1-1985-4a26-bc84-4501a3c59f0c",
+				"title": {
+					"fr": "Entrée A",
+					"en": "Entrance A",
+					"nl": "Ingang A"
+				},
+				"description": {
+					"fr": "Entrée les exposants des emplacements n° 1 à 195, HB1 à HB27 & X01 à X14.  Entrée visiteurs la journée",
+					"en": "Entrance for exhibitors at stands 1 to 195, HB1 to HB27 & X01 to X14.  Visitor entrance during the day",
+					"nl": "Ingang voor exposanten van standnummers 1 tot 195, HB1 tot HB27 & X01 tot X14.  Ingang voor bezoekers overdag"
+				},
+				"icon": "star",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55017833325735,
+					"longitude": 3.511462211608887
+				}
+			},
+			{
+				"id": "f5a3df23-b64e-4e74-91cd-c7f0c488e85e",
+				"title": {
+					"fr": "Entrée B",
+					"en": "Entrance B",
+					"nl": "Ingang B"
+				},
+				"description": {
+					"fr": "Entrée exposants aux emplacements 196 à 547, EG.., CA.., SA.. & Pl..  Entrée visiteur la journée",
+					"en": "Exhibitor entrance at locations 196 to 547, EG.., CA.., SA.. & Pl..  Visitor entrance during the day",
+					"nl": "Ingang exposanten op standplaatsen 196 tot 547, EG.., CA.., SA.. & Pl..  Ingang bezoekers overdag"
+				},
+				"icon": "star",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.54647139389478,
+					"longitude": 3.495933564120484
+				}
+			},
+			{
+				"id": "16f379bc-e8cb-4d6d-981a-76239c7b1f7a",
+				"title": {
+					"fr": "Entrée C",
+					"en": "Entrance C",
+					"nl": "Ingang C"
+				},
+				"description": {
+					"fr": "Croisement des rues des Sables et des Caves.  Brocante à 800m",
+					"en": "Crossroads of Rue des Sables and Rue des Caves.  Flea market 800 metres away.",
+					"nl": "Kruising van de Rue des Sables en de Rue des Caves.  Rommelmarkt op 800 m"
+				},
+				"icon": "star",
+				"color": "#4caf50",
+				"coordinates": {
+					"latitude": 50.54784189570933,
+					"longitude": 3.5026697547834744
+				}
+			}
+		]
+	},
+	{
+		"id": "345a1b15-2253-434a-9b12-745b74560e8a",
+		"displayOrder": 200,
+		"title": {
+			"fr": "Parkings",
+			"en": "Parkings",
+			"nl": "Parkeerplaatsen"
+		},
+		"icon": "local_parking",
+		"color": "#1e88e5",
+		"displayInListView": false,
+		"pointsOfInterests": [
+			{
+				"id": "babe0619-dd76-41b8-b3ac-7f06782744ae",
+				"title": {
+					"fr": "Parking Exposants et Artistes",
+					"en": "Parking for Exhibitors and Artists",
+					"nl": "Parkeerplaats voor exposanten en kunstenaars"
+				},
+				"description": {
+					"fr": "Parking en prairie",
+					"en": "Grass car park",
+					"nl": "Parkeren op een grasveld"
+				},
+				"icon": "local_parking",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.550528940819895,
+					"longitude": 3.5113765760388125
+				}
+			},
+			{
+				"id": "274ca7cb-2c3f-426d-adae-6587dec809bf",
+				"title": {
+					"fr": "Parking PMR",
+					"en": "Disabled Parking",
+					"nl": "Parkeerplaats voor mindervaliden"
+				},
+				"description": {
+					"fr": "Parking pavé gratuit exclusif PMR",
+					"en": "Exclusive free paved parking for people with reduced mobility",
+					"nl": "Gratis gepaveerde parkeerplaats exclusief voor mindervaliden"
+				},
+				"icon": "local_parking",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.548206438299864,
+					"longitude": 3.500292152166367
+				}
+			},
+			{
+				"id": "92143f1c-67f1-4bde-893e-c4a2fae87b86",
+				"title": {
+					"fr": "Parking Motos",
+					"en": "Motorcycle parking",
+					"nl": "Motorparkeerplaats"
+				},
+				"description": {
+					"fr": "Sur la place de Maubray",
+					"en": "On Maubray Square",
+					"nl": "Op het plein van Maubray"
+				},
+				"icon": "motorcycle",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.54603660033172,
+					"longitude": 3.4955502674123116
+				}
+			}
+		]
+	},
+	{
+		"id": "68765355-a3ce-4f2a-857a-d3e489d03fe9",
+		"displayOrder": 300,
+		"title": {
+			"fr": "Buvette",
+			"en": "Refreshment bar",
+			"nl": "Bar"
+		},
+		"icon": "local_drink",
+		"color": "#ba68c8",
+		"displayInListView": true,
+		"pointsOfInterests": [
+			{
+				"id": "96240931-3639-48d3-90ce-54f288c5c53e",
+				"title": {
+					"fr": "Chapiteau central de L'AMI MAUBRAY asbl",
+					"en": "Chapiteau central de L'AMI MAUBRAY asbl",
+					"nl": "Chapiteau central de L'AMI MAUBRAY asbl"
+				},
+				"description": {
+					"fr": "Bar central (DiÔle), petits déjeuners",
+					"en": "Central bar (DiÔle), breakfasts",
+					"nl": "Centrale bar (DiÔle), ontbijt"
+				},
+				"icon": "festival",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55137467265225,
+					"longitude": 3.502063915425274
+				}
+			}
+		]
+	},
+	{
+		"id": "ce32e7f2-ab56-4b55-929b-da284627cd33",
+		"displayOrder": 400,
+		"title": {
+			"fr": "Food trucks",
+			"en": "Food trucks",
+			"nl": "Foodtrucks"
+		},
+		"icon": "restaurant",
+		"color": "#ffa726",
+		"displayInListView": true,
+		"pointsOfInterests": [
+			{
+				"id": "246a3fd1-57b0-4d2d-9d9a-2456d70bf1a8",
+				"title": {
+					"fr": "CREP'MICH",
+					"en": "CREP'MICH",
+					"nl": "CREP'MICH"
+				},
+				"description": {
+					"fr": "crêpes, gaufres liégeoises, glaces à l'italienne, boissons soft",
+					"en": "crepes, Liège waffles, soft serve ice cream, soft drinks",
+					"nl": "pannenkoeken, Luikse wafels, softijs, frisdranken"
+				},
+				"icon": "cookie",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.550966967671435,
+					"longitude": 3.50837323027097
+				}
+			},
+			{
+				"id": "63d09dc3-4dce-4003-833b-977eb11896fc",
+				"title": {
+					"fr": "JFC Event",
+					"en": "JFC Event",
+					"nl": "JFC Event"
+				},
+				"description": {
+					"fr": "Pain-saucisse au BBQ",
+					"en": "BBQ sausage roll",
+					"nl": "Brood met worst op de barbecue"
+				},
+				"icon": "outdoor_grill",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55072744714081,
+					"longitude": 3.4970617622321774
+				}
+			}
+		]
+	},
+	{
+		"id": "9c06b52c-f57b-4758-89f5-87ace05aaf25",
+		"displayOrder": 500,
+		"title": {
+			"fr": "Toilettes",
+			"en": "Toilets",
+			"nl": "Toiletten"
+		},
+		"icon": "family_restroom",
+		"color": "#283593",
+		"displayInListView": false,
+		"pointsOfInterests": [
+			{
+				"id": "61e99278-6062-4143-b849-3b9f0d69844d",
+				"title": {
+					"fr": "Toilettes",
+					"en": "Toilets",
+					"nl": "Toiletten"
+				},
+				"description": {
+					"fr": "Batterie de 3 WC chimiques, personnel de maintenance",
+					"en": "3 chemical toilet batteries, maintenance staff",
+					"nl": "3 chemische toiletten, onderhoudspersoneel"
+				},
+				"icon": "wc",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.552356311527355,
+					"longitude": 3.501216798588876
+				}
+			},
+			{
+				"id": "fa75e5ee-e178-4ea7-b902-dc2616e95d96",
+				"title": {
+					"fr": "Toilettes",
+					"en": "Toilets",
+					"nl": "Toiletten"
+				},
+				"description": {
+					"fr": "Batterie de 5 WC chimiques, personnel de maintenance",
+					"en": "5 chemical toilet batteries, maintenance staff",
+					"nl": "5 chemische toiletten, onderhoudspersoneel"
+				},
+				"icon": "wc",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.548263244279845,
+					"longitude": 3.4966117347256365
+				}
+			}
+		]
+	},
+	{
+		"id": "5dd7853a-dd9f-43f8-954c-e023f92d4c40",
+		"displayOrder": 700,
+		"title": {
+			"fr": "Animations",
+			"en": "Entertainment",
+			"nl": "Animaties"
+		},
+		"icon": "comedy_mask",
+		"color": "#ff7043",
+		"displayInListView": false,
+		"pointsOfInterests": [
+			{
+				"id": "7230e76d-9d7c-42b6-9969-a2316234ed09",
+				"title": {
+					"fr": "Pêche aux Canards",
+					"en": "Duck fishing",
+					"nl": "Eenden vissen"
+				},
+				"description": {
+					"fr": "Pour les petits, la traditionnelle Pêche aux Canards",
+					"en": "For the little ones, the traditional Duck Fishing",
+					"nl": "Voor de kleintjes is er het traditionele eendjes vissen."
+				},
+				"icon": "phishing",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55135234783247,
+					"longitude": 3.5043117601802463
+				}
+			},
+			{
+				"id": "be78d227-7733-4f49-9e8e-b510535abd36",
+				"title": {
+					"fr": "Sant Jordi's Band - 13h30-17h30",
+					"en": "Sant Jordi's Band - 13h30-17h30",
+					"nl": "Sant Jordi's Band - 13h30-17h30"
+				},
+				"description": {
+					"fr": "déambule de l'entré B à l'entrée A entre 13h30 et 17h30",
+					"en": "walk from entrance B to entrance A between 1:30 p.m. and 5:30 p.m.",
+					"nl": "wandelt tussen 13.30 en 17.30 uur van ingang B naar ingang A"
+				},
+				"icon": "music_note",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.54805134193972,
+					"longitude": 3.496586680412293
+				}
+			}
+		]
+	},
+	{
+		"id": "f35b7712-eca5-4c80-994a-91de3eeaaa80",
+		"displayOrder": 800,
+		"title": {
+			"fr": "Secours",
+			"en": "Rescue Squad",
+			"nl": "Hulp"
+		},
+		"icon": "local_hospital",
+		"color": "#f33737",
+		"displayInListView": false,
+		"pointsOfInterests": [
+			{
+				"id": "895a8f20-14f1-4cc6-990a-43ca1e1c7b29",
+				"title": {
+					"fr": "Secours médical d'urgence",
+					"en": "Emergency medical assistance",
+					"nl": "Medische noodhulp"
+				},
+				"description": {
+					"fr": "Appelez +32 496 23 15 23",
+					"en": "Call +32 496 23 15 23",
+					"nl": "Bel +32 496 23 15 23"
+				},
+				"icon": "medical_services",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55119717349019,
+					"longitude": 3.504743445335628
+				}
+			}
+		]
+	},
+	{
+		"id": "2ef73914-6564-4e61-8974-7cb5a3bef07b",
+		"displayOrder": 900,
+		"title": {
+			"fr": "Sorties",
+			"en": "Exits",
+			"nl": "Uitgangen"
+		},
+		"icon": "exit_to_app",
+		"color": "#616161",
+		"displayInListView": false,
+		"pointsOfInterests": [
+			{
+				"id": "69e421e0-befc-433f-9211-6ff609d4ca15",
+				"title": {
+					"fr": "Sortie bleue",
+					"en": "Blue exit",
+					"nl": "Blauwe uitgang"
+				},
+				"description": {
+					"fr": "Les exposants en zone bleue doivent emprunter cette rue",
+					"en": "Exhibitors in the blue zone must use this street.",
+					"nl": "Exposanten in de blauwe zone moeten deze straat nemen."
+				},
+				"icon": "directions_car",
+				"color": "#01b0f1",
+				"coordinates": {
+					"latitude": 50.54877060504886,
+					"longitude": 3.499467936543535
+				}
+			},
+			{
+				"id": "ef09a4f5-e15f-4f09-914a-549875a0b21b",
+				"title": {
+					"fr": "Sortie verte",
+					"en": "Green exit",
+					"nl": "Groene uitgang"
+				},
+				"description": {
+					"fr": "Les exposants en zone verte doivent emprunter cette rue",
+					"en": "Exhibitors in the green zone must use this street.",
+					"nl": "Exposanten in de groene zone moeten deze straat nemen."
+				},
+				"icon": "directions_car",
+				"color": "#02af50",
+				"coordinates": {
+					"latitude": 50.551088790136895,
+					"longitude": 3.49549381875872
+				}
+			},
+			{
+				"id": "b4e4494f-7d9e-4ab6-9ea0-4e17abde826c",
+				"title": {
+					"fr": "Sortie brune",
+					"en": "Brown exit",
+					"nl": "Bruine uitgang"
+				},
+				"description": {
+					"fr": "Les exposants en zone brune doivent emprunter cette rue",
+					"en": "Exhibitors in the brown zone must use this street.",
+					"nl": "Exposanten in de bruine zone moeten deze straat nemen."
+				},
+				"icon": "directions_car",
+				"color": "#996533",
+				"coordinates": {
+					"latitude": 50.55018515038294,
+					"longitude": 3.503552377223969
+				}
+			},
+			{
+				"id": "176342fc-4f12-44e5-bff0-54456aa5da45",
+				"title": {
+					"fr": "Sortie noir",
+					"en": "Black exit",
+					"nl": "Zwarte uitgang"
+				},
+				"description": {
+					"fr": "Les exposants en zone noire doivent emprunter  cette rue",
+					"en": "Exhibitors in the black zone must use this street.",
+					"nl": "Exposanten in de zwarte zone moeten  deze straat nemen."
+				},
+				"icon": "directions_car",
+				"color": "#000",
+				"coordinates": {
+					"latitude": 50.5522149056894,
+					"longitude": 3.5115212202072144
+				}
+			},
+			{
+				"id": "c5dc245c-8c3a-4abd-a73e-813a87c7d1f4",
+				"title": {
+					"fr": "Sortie rose",
+					"en": "Pink exit",
+					"nl": "Paarse uitgang"
+				},
+				"description": {
+					"fr": "Les exposants en zone rose doivent emprunter cette rue",
+					"en": "Exhibitors in the pink zone must use this street.",
+					"nl": "Exposanten in de roze zone moeten deze straat nemen."
+				},
+				"icon": "directions_car",
+				"color": "#fe66cb",
+				"coordinates": {
+					"latitude": 50.553933657559746,
+					"longitude": 3.497206340114763
+				}
+			}
+		]
+	}
+]

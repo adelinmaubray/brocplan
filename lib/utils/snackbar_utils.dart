@@ -1,38 +1,42 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_translate/flutter_translate.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class SnackBarUtils {
+  final BuildContext _context;
 
-  final BuildContext context;
+  SnackBarUtils(this._context);
 
-  SnackBarUtils(this.context);
-
-  openSimpleSnackBar(String text) {
+  openSimpleSnackBar(String? text) {
+    if (text == null) {
+      return;
+    }
     final snackBar = SnackBar(
       content: Text(text),
       duration: const Duration(seconds: 5),
     );
-    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+    ScaffoldMessenger.of(_context).showSnackBar(snackBar);
   }
 
-  openLongSnackBar(String text) {
+  openLongSnackBar(String? text) {
+    if (text == null) {
+      return;
+    }
     final snackBar = SnackBar(
       content: Text(text),
       duration: const Duration(seconds: 15),
     );
-    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+    ScaffoldMessenger.of(_context).showSnackBar(snackBar);
   }
 
-  openSnackBarOpenSettings(String text) {
+  openSnackBarOpenSettings(String? text, String? settingsLabel) {
+    if (text == null || settingsLabel == null) {
+      return;
+    }
     final snackBar = SnackBar(
       content: Text(text),
-      duration: const Duration(seconds: 20),
-      action: SnackBarAction(
-        label: translate('settings'),
-        onPressed: openAppSettings,
-      ),
+      duration: const Duration(seconds: 15),
+      action: SnackBarAction(label: settingsLabel, onPressed: openAppSettings),
     );
-    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+    ScaffoldMessenger.of(_context).showSnackBar(snackBar);
   }
 }

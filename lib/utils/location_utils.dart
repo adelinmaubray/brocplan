@@ -1,38 +1,41 @@
-import 'package:flutter_translate/flutter_translate.dart';
+import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 
+import '../l10n/intl.dart';
 import 'snackbar_utils.dart';
 
 class LocationUtils {
-  static Future<void> askForLocationPermission(
-    SnackBarUtils snackBarUtils,
-    Function(LocationPermission) updateStatus,
-  ) async {
-
+  static Future<bool> askForLocationPermission(BuildContext context) async {
+    final localizations = AppLocalizations.of(context);
+    final snackBarUtils = SnackBarUtils(context);
     if (!await Geolocator.isLocationServiceEnabled()) {
-
       // Location disable on the device
-      snackBarUtils.openLongSnackBar(translate('location.activate'));
-
+      snackBarUtils.openLongSnackBar(localizations?.location_activate);
+      return false;
     } else {
-
       LocationPermission permissionStatus = await Geolocator.checkPermission();
-      updateStatus(permissionStatus);
-
       if (permissionStatus == LocationPermission.denied) {
-
         // Request for permission
         permissionStatus = await Geolocator.requestPermission();
-        updateStatus(permissionStatus);
         if (permissionStatus == LocationPermission.denied) {
-          snackBarUtils.openSnackBarOpenSettings(translate('location.accept.all-functionalities'));
+          snackBarUtils.openSnackBarOpenSettings(
+            localizations?.location_accept_all_functionalities,
+            localizations?.settings,
+          );
+          return false;
         }
       }
 
       if (permissionStatus == LocationPermission.deniedForever) {
         // Permissions are denied forever, handle appropriately.
-        snackBarUtils.openSnackBarOpenSettings(translate('location.accept.all-functionalities'));
+        snackBarUtils.openSnackBarOpenSettings(
+          localizations?.location_accept_all_functionalities,
+          localizations?.settings,
+        );
+        return false;
       }
     }
+
+    return true;
   }
 }
