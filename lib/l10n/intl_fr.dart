@@ -63,6 +63,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menu_hide => 'Cacher toutes les catégories';
 
   @override
+  String get poi_refreshed => 'Points d\'intérêts mis à jour';
+
+  @override
   String get add_marker_popup_title => 'Quel est le nom de votre pin ?';
 
   @override

@@ -63,6 +63,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menu_hide => 'Hide all layers';
 
   @override
+  String get poi_refreshed => 'Points of interest refreshed';
+
+  @override
   String get add_marker_popup_title => 'What is the name of your pin ?';
 
   @override

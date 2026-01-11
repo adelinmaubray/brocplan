@@ -208,6 +208,12 @@ abstract class AppLocalizations {
   /// **'Hide all layers'**
   String get menu_hide;
 
+  /// No description provided for @poi_refreshed.
+  ///
+  /// In en, this message translates to:
+  /// **'Points of interest refreshed'**
+  String get poi_refreshed;
+
   /// No description provided for @add_marker_popup_title.
   ///
   /// In en, this message translates to:

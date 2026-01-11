@@ -18,6 +18,7 @@
 	"menu_remove_markers": "Supprimer les repères",
 	"menu_show": "Afficher toutes les catégories",
 	"menu_hide": "Cacher toutes les catégories",
+	"poi_refreshed": "Points d'intérêts mis à jour",
 	"add_marker_popup_title": "Quel est le nom de votre pin ?",
 	"location_activate": "Veuillez activer la localisation !",
 	"location_accept_marker": "Veuillez activer et accepter la localisation pour ajouter un point",

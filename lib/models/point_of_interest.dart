@@ -49,4 +49,14 @@ class PointOfInterest {
 
   @override
   String toString() => 'PointOfInterest{id: $id, title: ${title.en}}';
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PointOfInterest &&
+          runtimeType == other.runtimeType &&
+          id == other.id;
+
+  @override
+  int get hashCode => id.hashCode;
 }

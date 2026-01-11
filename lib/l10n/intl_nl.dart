@@ -64,6 +64,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get menu_hide => 'Verberg alle lagen';
 
   @override
+  String get poi_refreshed => 'Bezienswaardigheden vernieuwd';
+
+  @override
   String get add_marker_popup_title => 'Wat is de naam van je speld ?';
 
   @override

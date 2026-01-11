@@ -18,6 +18,7 @@
 	"menu_remove_markers": "Remove all markers",
 	"menu_show": "Display all layers",
 	"menu_hide": "Hide all layers",
+	"poi_refreshed": "Points of interest refreshed",
 	"add_marker_popup_title": "What is the name of your pin ?",
 	"location_activate": "Please activate the location !",
 	"location_accept_marker": "Please activate and accept the location to add a marker",

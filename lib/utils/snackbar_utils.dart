@@ -7,13 +7,16 @@ class SnackBarUtils {
 
   SnackBarUtils(this._context);
 
-  openSnackBar(String? text) {
+  openSnackBar(String? text, {duration = 30}) {
     if (text == null) {
       return;
     }
+
+    ScaffoldMessenger.of(_context).removeCurrentSnackBar();
+
     final snackBar = SnackBar(
       content: Text(text),
-      duration: const Duration(seconds: 30),
+      duration: Duration(seconds: duration),
       action: SnackBarAction(
         label: 'OK',
         textColor: BrocplanColor.light,
@@ -27,6 +30,9 @@ class SnackBarUtils {
     if (text == null || settingsLabel == null) {
       return;
     }
+
+    ScaffoldMessenger.of(_context).removeCurrentSnackBar();
+
     final snackBar = SnackBar(
       content: Text(text),
       duration: const Duration(seconds: 15),

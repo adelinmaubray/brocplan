@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:brocplan/models/category.dart';
 import 'package:brocplan/models/personal_marker.dart';
+import 'package:brocplan/utils/http_utils.dart';
 import 'package:brocplan/utils/location_utils.dart';
 import 'package:brocplan/utils/snackbar_utils.dart';
 import 'package:brocplan/utils/tiles_utils.dart';
@@ -35,7 +36,8 @@ class BrocplanApp extends StatefulWidget {
   BrocplanAppState createState() => BrocplanAppState();
 }
 
-class BrocplanAppState extends State<BrocplanApp> {
+class BrocplanAppState extends State<BrocplanApp>
+    with SingleTickerProviderStateMixin {
   // Widgets
   int selectedPageIndex = 0;
   String? appBarTitle;
@@ -59,6 +61,10 @@ class BrocplanAppState extends State<BrocplanApp> {
   // Utils
   late SnackBarUtils snackBarUtils;
 
+  // Refresh button animation
+  late AnimationController _animationController;
+  late Animation<double> _rotation;
+
   @override
   void initState() {
     super.initState();
@@ -66,6 +72,14 @@ class BrocplanAppState extends State<BrocplanApp> {
     categories = allCategories;
 
     _getSavedPersonalMarkers();
+
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
+    _rotation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animationController, curve: Curves.linear),
+    );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -209,9 +223,22 @@ class BrocplanAppState extends State<BrocplanApp> {
                   DividerUtils.getDrawerDivider(),
                   Container(
                     margin: EdgeInsets.only(bottom: 24, right: 16),
-                    child: Text(
-                      getTitlesAttribution(mapType),
-                      textAlign: TextAlign.end,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.max,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        RotationTransition(
+                          turns: _rotation,
+                          child: IconButton(
+                            icon: Icon(Icons.cached_rounded),
+                            onPressed: _refreshPoi,
+                          ),
+                        ),
+                        Text(
+                          getTitlesAttribution(mapType),
+                          textAlign: TextAlign.end,
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -412,6 +439,24 @@ class BrocplanAppState extends State<BrocplanApp> {
     _setCategories();
   }
 
+  Future<void> _refreshPoi() async {
+    _animationController.repeat();
+    final localization = AppLocalizations.of(context)!;
+
+    var response = await HttpUtils.getCategories();
+
+    snackBarUtils.openSnackBar(localization.poi_refreshed, duration: 3);
+
+    setState(() {
+      allCategories = response.categories;
+      categories = response.categories;
+    });
+
+    Navigator.pop(context);
+    _animationController.stop();
+    _animationController.reset();
+  }
+
   void _showFullScreenDialog(BuildContext context) {
     final localization = AppLocalizations.of(context)!;
     showDialog(
@@ -496,7 +541,7 @@ class BrocplanAppState extends State<BrocplanApp> {
   void _setCategories() {
     mapState.currentState?.unselectMarker();
     setState(() {
-      categories = widget.allCategories
+      categories = allCategories
           .where((category) => category.displayOnMap)
           .toList();
     });
