@@ -10,7 +10,7 @@ class LocationUtils {
     final snackBarUtils = SnackBarUtils(context);
     if (!await Geolocator.isLocationServiceEnabled()) {
       // Location disable on the device
-      snackBarUtils.openLongSnackBar(localizations?.location_activate);
+      snackBarUtils.openSnackBar(localizations?.location_activate);
       return false;
     } else {
       LocationPermission permissionStatus = await Geolocator.checkPermission();

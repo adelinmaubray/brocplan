@@ -30,7 +30,7 @@ class ContactWidget extends StatelessWidget {
         context,
       )!.contact_email_issue;
       if (!await launchUrlString(mailto.toString())) {
-        snackBarUtils.openSimpleSnackBar(mailCreationIssueMessage);
+        snackBarUtils.openSnackBar(mailCreationIssueMessage);
       }
     }
 
@@ -41,7 +41,7 @@ class ContactWidget extends StatelessWidget {
         context,
       )!.contact_phone_issue;
       if (!await launchUrl(phoneNumber)) {
-        snackBarUtils.openSimpleSnackBar(phoneDialerIssueMessage);
+        snackBarUtils.openSnackBar(phoneDialerIssueMessage);
       }
     }
 
@@ -102,7 +102,7 @@ class ContactWidget extends StatelessWidget {
         Uri.https('brocante.maubray.be', '/contact.html'),
         mode: LaunchMode.externalApplication,
       )) {
-        snackBarUtils.openSimpleSnackBar(webIssueMessage);
+        snackBarUtils.openSnackBar(webIssueMessage);
       }
     }
 
@@ -114,7 +114,7 @@ class ContactWidget extends StatelessWidget {
         Uri.https('www.instagram.com', '/brocantedumarais'),
         mode: LaunchMode.externalApplication,
       )) {
-        snackBarUtils.openSimpleSnackBar(instagramIssue);
+        snackBarUtils.openSnackBar(instagramIssue);
       }
     }
 
@@ -150,7 +150,7 @@ class ContactWidget extends StatelessWidget {
         Uri.https('www.facebook.com', '/brocantedumarais'),
         mode: LaunchMode.externalApplication,
       )) {
-        snackBarUtils.openSimpleSnackBar(facebookIssue);
+        snackBarUtils.openSnackBar(facebookIssue);
       }
     }
 

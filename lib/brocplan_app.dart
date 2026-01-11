@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:brocplan/models/category.dart';
-import 'package:brocplan/models/personal-marker.dart';
+import 'package:brocplan/models/personal_marker.dart';
 import 'package:brocplan/utils/location_utils.dart';
 import 'package:brocplan/utils/snackbar_utils.dart';
 import 'package:brocplan/utils/tiles_utils.dart';
@@ -72,7 +72,7 @@ class BrocplanAppState extends State<BrocplanApp> {
         snackBarUtils = SnackBarUtils(context);
 
         if (widget.noInternetConnection) {
-          snackBarUtils.openSimpleSnackBar(
+          snackBarUtils.openSnackBar(
             AppLocalizations.of(context)?.internet_connection,
           );
         }
@@ -269,9 +269,7 @@ class BrocplanAppState extends State<BrocplanApp> {
   void _displayList() {
     HapticFeedback.lightImpact();
 
-    snackBarUtils.openSimpleSnackBar(
-      AppLocalizations.of(context)?.menu_eat_click,
-    );
+    snackBarUtils.openSnackBar(AppLocalizations.of(context)?.menu_eat_click);
 
     final pointsOfInterest = allCategories
         .where((category) => category.displayInListView)
@@ -384,7 +382,7 @@ class BrocplanAppState extends State<BrocplanApp> {
     if (await LocationUtils.askForLocationPermission(context)) {
       _showFullScreenDialog(context);
     } else {
-      snackBarUtils.openSimpleSnackBar(
+      snackBarUtils.openSnackBar(
         AppLocalizations.of(context)?.location_accept_marker,
       );
     }

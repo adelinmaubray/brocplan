@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:brocplan/constants/colors.dart';
 import 'package:brocplan/l10n/intl.dart';
 import 'package:brocplan/models/category.dart';
-import 'package:brocplan/models/personal-marker.dart';
+import 'package:brocplan/models/personal_marker.dart';
 import 'package:brocplan/models/point_of_interest.dart';
 import 'package:brocplan/utils/http_utils.dart';
 import 'package:brocplan/widgets/subwidgets/marker_popup.dart';
@@ -348,7 +348,7 @@ class MapState extends State<MapWidget> {
 
   Future<void> _getRouteFromOSRM(LatLng destination) async {
     if (!await HttpUtils.checkConnectivity()) {
-      snackBarUtils.openSimpleSnackBar(
+      snackBarUtils.openSnackBar(
         AppLocalizations.of(context)?.internet_connection,
       );
       return;
@@ -408,7 +408,7 @@ class MapState extends State<MapWidget> {
         throw Exception('API response error: ${response.statusCode}');
       }
     } catch (e) {
-      print('OSRM API error: $e');
+      debugPrint('OSRM API error: $e');
     }
   }
 }
