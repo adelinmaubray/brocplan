@@ -234,9 +234,12 @@ class BrocplanAppState extends State<BrocplanApp>
                             onPressed: _refreshPoi,
                           ),
                         ),
-                        Text(
-                          getTitlesAttribution(mapType),
-                          textAlign: TextAlign.end,
+                        Flexible(
+                          child: Text(
+                            getTitlesAttribution(mapType),
+                            textAlign: TextAlign.end,
+                            maxLines: 2,
+                          ),
                         ),
                       ],
                     ),
