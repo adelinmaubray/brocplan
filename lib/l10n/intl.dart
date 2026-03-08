@@ -160,6 +160,12 @@ abstract class AppLocalizations {
   /// **'Impossible to open Facebook'**
   String get contact_facebook_issue;
 
+  /// No description provided for @menu_search_spot.
+  ///
+  /// In en, this message translates to:
+  /// **'Search spot number'**
+  String get menu_search_spot;
+
   /// No description provided for @menu_roadmap.
   ///
   /// In en, this message translates to:
@@ -243,6 +249,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please connect to the Internet to enjoy all the features'**
   String get internet_connection;
+
+  /// No description provided for @spot_not_found.
+  ///
+  /// In en, this message translates to:
+  /// **'Spot does not exist'**
+  String get spot_not_found;
+
+  /// No description provided for @spot.
+  ///
+  /// In en, this message translates to:
+  /// **'Spot n°'**
+  String get spot;
 
   /// No description provided for @settings.
   ///

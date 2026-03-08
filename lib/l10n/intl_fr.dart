@@ -39,6 +39,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get contact_facebook_issue => 'Impossible d\'ouvrir Facebook';
 
   @override
+  String get menu_search_spot => 'Rechercher n° emplacement';
+
+  @override
   String get menu_roadmap => 'Carte';
 
   @override
@@ -82,6 +85,12 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get internet_connection =>
       'Veuillez vous connecter à Internet afin de profiter de toutes les fonctionnalités';
+
+  @override
+  String get spot_not_found => 'L\'emplacement n\'existe pas';
+
+  @override
+  String get spot => 'Emplacement n°';
 
   @override
   String get settings => 'Paramètres';

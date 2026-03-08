@@ -10,6 +10,7 @@
 	"contact_web_issue": "Impossible d'ouvrir le site web",
 	"contact_instagram_issue": "Impossible d'ouvrir Instagram",
 	"contact_facebook_issue": "Impossible d'ouvrir Facebook",
+	"menu_search_spot": "Rechercher n° emplacement",
 	"menu_roadmap": "Carte",
 	"menu_satellite": "Satellite",
 	"menu_eat": "Se restaurer",
@@ -24,6 +25,8 @@
 	"location_accept_marker": "Veuillez activer et accepter la localisation pour ajouter un point",
 	"location_accept_all_functionalities": "Veuillez autoriser la localisation afin de profiter de toutes les fonctionnalités",
 	"internet_connection": "Veuillez vous connecter à Internet afin de profiter de toutes les fonctionnalités",
+	"spot_not_found": "L'emplacement n'existe pas",
+	"spot": "Emplacement n°",
 	"settings": "Paramètres",
 	"ok": "Ok",
 	"cancel": "Annuler"

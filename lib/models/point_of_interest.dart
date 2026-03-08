@@ -1,13 +1,16 @@
+import 'package:brocplan/models/markable.dart';
 import 'package:brocplan/models/translation.dart';
 import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 
-class PointOfInterest {
+class PointOfInterest extends Markable {
+  @override
   late final ValueKey<String> id;
   late final Translation title;
   late final Translation description;
   late final String icon;
   late final String? color;
+  @override
   late final LatLng coordinates;
 
   PointOfInterest({

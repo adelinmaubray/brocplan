@@ -10,6 +10,7 @@
 	"contact_web_issue": "Impossible to open the website",
 	"contact_instagram_issue": "Impossible to open Instagram",
 	"contact_facebook_issue": "Impossible to open Facebook",
+	"menu_search_spot": "Search spot number",
 	"menu_roadmap": "Roadmap",
 	"menu_satellite": "Satellite",
 	"menu_eat": "To eat",
@@ -24,6 +25,8 @@
 	"location_accept_marker": "Please activate and accept the location to add a marker",
 	"location_accept_all_functionalities": "Please enable location to enjoy all features",
 	"internet_connection": "Please connect to the Internet to enjoy all the features",
+	"spot_not_found": "Spot does not exist",
+	"spot": "Spot n°",
 	"settings": "Settings",
 	"ok": "Ok",
 	"cancel": "Cancel"

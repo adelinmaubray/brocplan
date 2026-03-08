@@ -7,13 +7,48 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/spot.dart';
+
 typedef CategoriesResult = ({
   bool noInternetConnection,
   List<Category> categories,
 });
 
+typedef SpotResult = ({bool noInternetConnection, Spot? spot});
+
 class HttpUtils {
   static const String sharedPreferenceCategoriesKey = 'categories';
+
+  static Future<SpotResult> getSpot(String spotNumber) async {
+    // check if the device has connectivity
+    if (!await checkConnectivity()) {
+      return (noInternetConnection: true, spot: null);
+    }
+
+    try {
+      // make the request
+      final response = await http
+          .get(
+            Uri.parse(
+              'https://event.is-very-good.org/brocvation/api/brocplan/spot-coordinates/$spotNumber',
+            ),
+          )
+          .timeout(const Duration(seconds: 2));
+
+      final body = response.body;
+      // check the spot has been found
+      if (body.isEmpty) {
+        return (noInternetConnection: false, spot: null);
+      } else {
+        return (
+          noInternetConnection: false,
+          spot: Spot.fromJson(jsonDecode(body)),
+        );
+      }
+    } on TimeoutException catch (_) {
+      return (noInternetConnection: true, spot: null);
+    }
+  }
 
   static Future<CategoriesResult> getCategories() async {
     // check if the device has connectivity

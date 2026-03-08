@@ -7,7 +7,7 @@ class SnackBarUtils {
 
   SnackBarUtils(this._context);
 
-  openSnackBar(String? text, {duration = 30}) {
+  openSnackBar(String? text, {duration = 5}) {
     if (text == null) {
       return;
     }

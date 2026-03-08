@@ -1,9 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 
-class PersonalMarker {
+import 'markable.dart';
+
+class PersonalMarker extends Markable {
+  @override
   final ValueKey<String> id;
   final String title;
+  @override
   final LatLng coordinates;
 
   PersonalMarker({

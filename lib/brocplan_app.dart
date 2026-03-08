@@ -55,6 +55,9 @@ class BrocplanAppState extends State<BrocplanApp>
   late SharedPreferences sharedPreferences;
   static const String sharedPreferenceMarkersKey = 'personal_markers';
   late List<PersonalMarker> personalMarkers = [];
+
+  // text inputs
+  final TextEditingController spotSearchController = TextEditingController();
   final TextEditingController personalMarkerController =
       TextEditingController();
 
@@ -175,6 +178,24 @@ class BrocplanAppState extends State<BrocplanApp>
                       child: null,
                     ),
                   ),
+                  TextField(
+                    controller: spotSearchController,
+                    decoration: InputDecoration(
+                      hintText: AppLocalizations.of(context)?.menu_search_spot,
+                      prefixIcon: const Icon(
+                        Icons.search,
+                        color: BrocplanColor.secondary,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 0),
+                    ),
+                    cursorColor: BrocplanColor.secondary,
+                    onSubmitted: _searchSpot,
+                  ),
+                  DividerUtils.getDrawerDivider(),
                   getDrawerListTile(
                     text: AppLocalizations.of(context)!.menu_roadmap,
                     iconData: Icons.map_rounded,
@@ -547,6 +568,46 @@ class BrocplanAppState extends State<BrocplanApp>
       categories = allCategories
           .where((category) => category.displayOnMap)
           .toList();
+    });
+  }
+
+  void _searchSpot(String spotNumber) async {
+    if (spotNumber.isEmpty) return;
+
+    spotSearchController.text = '';
+    HapticFeedback.lightImpact();
+    Navigator.pop(context);
+
+    final response = await HttpUtils.getSpot(spotNumber);
+
+    if (response.noInternetConnection) {
+      snackBarUtils.openSnackBar(
+        AppLocalizations.of(context)?.internet_connection,
+      );
+      return;
+    }
+
+    final spot = response.spot;
+    if (spot == null) {
+      snackBarUtils.openSnackBar(AppLocalizations.of(context)?.spot_not_found);
+      return;
+    }
+
+    final spotMarker = PersonalMarker(
+      id: ValueKey(Uuid().v4()),
+      title: AppLocalizations.of(context)!.spot + spot.spotNumber,
+      coordinates: LatLng(
+        spot.coordinates.latitude,
+        spot.coordinates.longitude,
+      ),
+    );
+
+    final allPersonalMarkers = [...personalMarkers, spotMarker];
+    _setPersonalMarkers(allPersonalMarkers);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      mapState.currentState?.clearRoute();
+      mapState.currentState?.selectMarker(spotMarker);
     });
   }
 }

@@ -4,7 +4,6 @@ import 'package:brocplan/constants/colors.dart';
 import 'package:brocplan/l10n/intl.dart';
 import 'package:brocplan/models/category.dart';
 import 'package:brocplan/models/personal_marker.dart';
-import 'package:brocplan/models/point_of_interest.dart';
 import 'package:brocplan/utils/http_utils.dart';
 import 'package:brocplan/widgets/subwidgets/marker_popup.dart';
 import 'package:collection/collection.dart';
@@ -19,6 +18,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../models/brocplan_icon.dart';
 import '../models/map_type.dart';
+import '../models/markable.dart';
 import '../utils/colors.utils.dart';
 import '../utils/location_utils.dart';
 import '../utils/snackbar_utils.dart';
@@ -245,11 +245,11 @@ class MapState extends State<MapWidget> {
     );
   }
 
-  selectMarker(PointOfInterest poi, {double zoom = _maxZoom}) {
+  selectMarker(Markable markable, {double zoom = _maxZoom}) {
     final selectedMarker = allMarkers
-        .where((marker) => marker.key == poi.id)
+        .where((marker) => marker.key == markable.id)
         .toList();
-    _mapController.move(poi.coordinates, zoom);
+    _mapController.move(markable.coordinates, zoom);
     _popupController.showPopupsOnlyFor(selectedMarker);
     _getRouteFromOSRM(selectedMarker[0].point);
   }

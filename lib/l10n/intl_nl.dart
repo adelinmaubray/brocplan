@@ -40,6 +40,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get contact_facebook_issue => 'Onmogelijk om Facebook te openen';
 
   @override
+  String get menu_search_spot => 'Zoek plaatsnummer';
+
+  @override
   String get menu_roadmap => 'Kaart';
 
   @override
@@ -83,6 +86,12 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get internet_connection =>
       'Maak verbinding met het internet om van alle functies te genieten';
+
+  @override
+  String get spot_not_found => 'Plaats niet gevonden';
+
+  @override
+  String get spot => 'Plaats n°';
 
   @override
   String get settings => 'Instellingen';
