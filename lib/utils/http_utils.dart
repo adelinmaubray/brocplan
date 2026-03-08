@@ -26,7 +26,9 @@ class HttpUtils {
     try {
       final response = await http
           .get(
-            Uri.parse('https://event.is-very-good.org/brocvation/api/brocplan'),
+            Uri.parse(
+              'https://event.is-very-good.org/brocvation/api/brocplan/point-of-interests',
+            ),
           )
           .timeout(const Duration(seconds: 2));
 
