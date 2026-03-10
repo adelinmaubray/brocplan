@@ -140,7 +140,7 @@ class MapState extends State<MapWidget> {
               popupDisplayOptions: PopupDisplayOptions(
                 builder: (BuildContext context, Marker marker) {
                   final selectedPoi = pois.firstWhereOrNull(
-                    (poi) => poi.id == marker.key,
+                        (poi) => poi.id == marker.key,
                   );
 
                   if (selectedPoi != null) {
@@ -153,7 +153,7 @@ class MapState extends State<MapWidget> {
                   final selectedPersonalMarker = personalMarkers
                       .firstWhereOrNull(
                         (personalMarker) => personalMarker.id == marker.key,
-                      );
+                  );
                   return MarkerPopup(
                     text: selectedPersonalMarker?.title,
                     distance: routeDistance,
@@ -171,44 +171,44 @@ class MapState extends State<MapWidget> {
                 children: [
                   ?_displayZoomInButton
                       ? FloatingActionButton(
-                          backgroundColor: BrocplanColor.light,
-                          onPressed: () {
-                            _currentZoom += 1;
-                            _mapController.move(_currentCenter, _currentZoom);
-                          },
-                          child: const Icon(
-                            Icons.add,
-                            color: BrocplanColor.primary,
-                          ),
-                        )
+                    backgroundColor: BrocplanColor.light,
+                    onPressed: () {
+                      _currentZoom += 1;
+                      _mapController.move(_currentCenter, _currentZoom);
+                    },
+                    child: const Icon(
+                      Icons.add,
+                      color: BrocplanColor.primary,
+                    ),
+                  )
                       : null,
                   ?_displayZoomOutButton
                       ? FloatingActionButton(
-                          backgroundColor: BrocplanColor.light,
-                          onPressed: () {
-                            _currentZoom -= 1;
-                            _mapController.move(_currentCenter, _currentZoom);
-                          },
-                          child: const Icon(
-                            Icons.remove,
-                            color: BrocplanColor.primary,
-                          ),
-                        )
+                    backgroundColor: BrocplanColor.light,
+                    onPressed: () {
+                      _currentZoom -= 1;
+                      _mapController.move(_currentCenter, _currentZoom);
+                    },
+                    child: const Icon(
+                      Icons.remove,
+                      color: BrocplanColor.primary,
+                    ),
+                  )
                       : null,
                   ?_displayNorthUpButton
                       ? FloatingActionButton(
-                          backgroundColor: BrocplanColor.light,
-                          onPressed: () {
-                            _mapController.rotate(0);
-                            setState(() {
-                              _displayNorthUpButton = false;
-                            });
-                          },
-                          child: const Icon(
-                            Icons.explore,
-                            color: BrocplanColor.primary,
-                          ),
-                        )
+                    backgroundColor: BrocplanColor.light,
+                    onPressed: () {
+                      _mapController.rotate(0);
+                      setState(() {
+                        _displayNorthUpButton = false;
+                      });
+                    },
+                    child: const Icon(
+                      Icons.explore,
+                      color: BrocplanColor.primary,
+                    ),
+                  )
                       : null,
                 ],
               ),
@@ -222,7 +222,7 @@ class MapState extends State<MapWidget> {
                 onPressed: () async {
                   if (await LocationUtils.askForLocationPermission(context)) {
                     final currentLocation =
-                        await Geolocator.getCurrentPosition();
+                    await Geolocator.getCurrentPosition();
                     _mapController.move(
                       LatLng(
                         currentLocation.latitude,
@@ -314,11 +314,9 @@ class MapState extends State<MapWidget> {
     return allMarkers;
   }
 
-  void _handleMarkerTap(
-    PopupSpec popupSpec,
-    PopupState popupState,
-    PopupController popupController,
-  ) {
+  void _handleMarkerTap(PopupSpec popupSpec,
+      PopupState popupState,
+      PopupController popupController,) {
     HapticFeedback.lightImpact();
 
     _getRouteFromOSRM(popupSpec.markerPoint);
@@ -349,7 +347,9 @@ class MapState extends State<MapWidget> {
   Future<void> _getRouteFromOSRM(LatLng destination) async {
     if (!await HttpUtils.checkConnectivity()) {
       snackBarUtils.openSnackBar(
-        AppLocalizations.of(context)?.internet_connection,
+        AppLocalizations
+            .of(context)
+            ?.internet_connection,
       );
       return;
     }
@@ -362,13 +362,15 @@ class MapState extends State<MapWidget> {
 
     // OSRM public API endpoint
     final String baseUrl =
-        'https://routing.openstreetmap.de/routed-foot/route/v1';
+        'https://event.is-very-good.org/brocvation/osrm/route/v1/';
+    // final String baseUrl = 'https://routing.openstreetmap.de/routed-foot/route/v1';
     // final String baseUrl = 'https://router.project-osrm.org/route/v1';
     final String profile = 'foot';
 
     // Format coordinates (note: longitude,latitude order)
     final String coordinates =
-        '${currentLocation.longitude},${currentLocation.latitude};${destination.longitude},${destination.latitude}';
+        '${currentLocation.longitude},${currentLocation.latitude};${destination
+        .longitude},${destination.latitude}';
 
     // API options
     final String options = 'overview=full&geometries=geojson';
