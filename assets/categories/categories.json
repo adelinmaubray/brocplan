@@ -19,9 +19,9 @@
 					"nl": "Ingang A"
 				},
 				"description": {
-					"fr": "Entrée les exposants des emplacements n° 1 à 195, HB1 à HB27 & X01 à X14.  Entrée visiteurs la journée",
-					"en": "Entrance for exhibitors at stands 1 to 195, HB1 to HB27 & X01 to X14.  Visitor entrance during the day",
-					"nl": "Ingang voor exposanten van standnummers 1 tot 195, HB1 tot HB27 & X01 tot X14.  Ingang voor bezoekers overdag"
+					"fr": "Entrée des exposants le matin.  Entrée visiteurs la journée via rue des Français (E42 sortie 30)",
+					"en": "Exhibitors enter in the morning.  Visitor entry during the day via rue des Français (E42 exit 30)",
+					"nl": "Exposanten komen 's ochtends binnen.  Toegang van bezoekers gedurende de dag via rue des Français (E42 uitrit 30)"
 				},
 				"icon": "star",
 				"color": "",
@@ -31,22 +31,22 @@
 				}
 			},
 			{
-				"id": "f5a3df23-b64e-4e74-91cd-c7f0c488e85e",
+				"id": "f9a25801-245f-43c7-a6bf-b69d87c5be85",
 				"title": {
-					"fr": "Entrée B",
-					"en": "Entrance B",
-					"nl": "Ingang B"
+					"fr": "Entrée D pour piétons",
+					"en": "Entrance D for pedestrians ",
+					"nl": "Ingang D voor voetgangers "
 				},
 				"description": {
-					"fr": "Entrée exposants aux emplacements 196 à 547, EG.., CA.., SA.. & Pl..  Entrée visiteur la journée",
-					"en": "Exhibitor entrance at locations 196 to 547, EG.., CA.., SA.. & Pl..  Visitor entrance during the day",
-					"nl": "Ingang exposanten op standplaatsen 196 tot 547, EG.., CA.., SA.. & Pl..  Ingang bezoekers overdag"
+					"fr": "Via E42 sortie 30, accès à la Brocante via rue des Caves et rue des sables (900m)",
+					"en": "Via E42 exit 30, access to the Flea Market via rue des Caves and rue des sables (900m) ",
+					"nl": "Via E42 uitrit 30, toegang tot de Vlooienmarkt via rue des Caves en rue des sables (900m) "
 				},
-				"icon": "star",
+				"icon": "stars",
 				"color": "",
 				"coordinates": {
-					"latitude": 50.54647139389478,
-					"longitude": 3.495933564120484
+					"latitude": 50.54659152807591,
+					"longitude": 3.5082895247940193
 				}
 			},
 			{
@@ -57,15 +57,34 @@
 					"nl": "Ingang C"
 				},
 				"description": {
-					"fr": "Croisement des rues des Sables et des Caves.  Brocante à 800m",
-					"en": "Crossroads of Rue des Sables and Rue des Caves.  Flea market 800 metres away.",
-					"nl": "Kruising van de Rue des Sables en de Rue des Caves.  Rommelmarkt op 800 m"
+					"fr": "(E42 sortie31bis) via la rue de la bataille de Fontenoy, accès après le pont du TGV, vers la chapelle Saint-Albin, brocante à 300m",
+					"en": "(E42 Exit 31bis) via rue de la Bataille de Fontenoy, access after the TGV bridge, towards the Saint-Albin chapel, flea market 300m away ",
+					"nl": "(E42 Uitrit 31bis) via rue de la Bataille de Fontenoy, toegang na de TGV-brug, richting de kapel Saint-Albin, vlooienmarkt op 300m afstand "
 				},
 				"icon": "star",
 				"color": "#4caf50",
 				"coordinates": {
-					"latitude": 50.54784189570933,
-					"longitude": 3.5026697547834744
+					"latitude": 50.55604582176345,
+					"longitude": 3.5041151258501473
+				}
+			},
+			{
+				"id": "f5a3df23-b64e-4e74-91cd-c7f0c488e85e",
+				"title": {
+					"fr": "Entrée B",
+					"en": "Entrance B",
+					"nl": "Ingang B"
+				},
+				"description": {
+					"fr": "(E42 sortie31bis) Entrée exposants le matin,  entrée visiteur la journée (P6)",
+					"en": "(E42 exit31bis) Exhibitor entry in the morning, visitor entry during the day (P6)",
+					"nl": "(E42 exit31bis) Exposant binnenkomst in de ochtend, bezoeker binnenkomst gedurende de dag (P6)"
+				},
+				"icon": "star",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.546330538041666,
+					"longitude": 3.495859890509792
 				}
 			}
 		]
@@ -83,11 +102,125 @@
 		"displayInListView": false,
 		"pointsOfInterests": [
 			{
+				"id": "92143f1c-67f1-4bde-893e-c4a2fae87b86",
+				"title": {
+					"fr": "Parking Motos",
+					"en": "Motorcycle parking",
+					"nl": "Motorparkeerplaats"
+				},
+				"description": {
+					"fr": "A proximité de DUP-Motor",
+					"en": "Close to DUP-Motor Company",
+					"nl": "Dicht bij DUP-Motor "
+				},
+				"icon": "motorcycle",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.546029013707845,
+					"longitude": 3.4963342367216614
+				}
+			},
+			{
+				"id": "8f0cf01b-ecfd-4430-bbb4-979dd50be07c",
+				"title": {
+					"fr": "PARKING RIVERAINS",
+					"en": "PARKING for RESIDENTS",
+					"nl": "PARKING voor RESIDENTS"
+				},
+				"description": {
+					"fr": "Parking pour les riverains exclusivement (petit marais et porjet)",
+					"en": "Parking for local residents exclusively (petit marais et porjet)",
+					"nl": "Parkeerplaats voor uitsluitend omwonenden (petit marais et porjet)"
+				},
+				"icon": "local_parking",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55261384129288,
+					"longitude": 3.5006620232872177
+				}
+			},
+			{
+				"id": "710b3351-5e0b-47c2-b165-b90a37857263",
+				"title": {
+					"fr": "Parking N503",
+					"en": "Parking N503",
+					"nl": "Parking N503"
+				},
+				"description": {
+					"fr": "Parking en épi sur N503 depuis YourNature jusqu'au \"Pont des Imbéciles\"",
+					"en": "Herringbone parking on N503 from YourNature to the \"Bridge of Fools\"   ",
+					"nl": "visgraatparkeren op N503 van YourNature naar de \"Bridge of Fools\" "
+				},
+				"icon": "local_parking",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.54923256070098,
+					"longitude": 3.4834592344122943
+				}
+			},
+			{
+				"id": "bf103b19-3ae5-40d8-af81-4eb51568b853",
+				"title": {
+					"fr": "Parking Vélos",
+					"en": "Bicycle parking   ",
+					"nl": "Fietsparkeren"
+				},
+				"description": {
+					"fr": "Parking Vélo à proximité de Viva For Life",
+					"en": "Bike parking near Viva For Life ",
+					"nl": "Fietsparkeren in de buurt van Viva For Life "
+				},
+				"icon": "directions_bike",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.54967203645507,
+					"longitude": 3.499315217949324
+				}
+			},
+			{
+				"id": "274ca7cb-2c3f-426d-adae-6587dec809bf",
+				"title": {
+					"fr": "Parking Artistes",
+					"en": "Artists Parking",
+					"nl": "Parkeerplaats voor Artists"
+				},
+				"description": {
+					"fr": "Parking pavé réservé aux artistes accessible via la rue des Français et la rue des Caves",
+					"en": "Reserved cobblestone parking for artists accessible via Rue des Français and Rue des Caves",
+					"nl": "Parkeerplaats met kasseien gereserveerd voor artiesten, toegankelijk via de rue des Français en de rue des Caves"
+				},
+				"icon": "local_parking",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.548206438299864,
+					"longitude": 3.500292152166367
+				}
+			},
+			{
+				"id": "d8d98515-c4d3-46dc-a0f0-0fb5b4cdd881",
+				"title": {
+					"fr": "Parking Principal N° 6 pour visiteurs",
+					"en": "Visitors Main Parking N° 6",
+					"nl": "Hoofdparkeerplaats Nr. 6 voor bezoekers"
+				},
+				"description": {
+					"fr": "6 hectares de Parking gratuit, accessible depuis la rue de la bataille de Fontenoy",
+					"en": "6 hectares of free parking, accessible from  \"bataille de Fontenoy\" street",
+					"nl": "6 hectare gratis parkeren, toegankelijk vanaf \"de la bataille de Fontenoy\" straat"
+				},
+				"icon": "local_parking",
+				"color": "#1e88e5",
+				"coordinates": {
+					"latitude": 50.556514426152766,
+					"longitude": 3.5029917955398564
+				}
+			},
+			{
 				"id": "babe0619-dd76-41b8-b3ac-7f06782744ae",
 				"title": {
-					"fr": "Parking Exposants et Artistes",
-					"en": "Parking for Exhibitors and Artists",
-					"nl": "Parkeerplaats voor exposanten en kunstenaars"
+					"fr": "Parking N°1 pour Exposants",
+					"en": "Parking N° 1 for Exhibitors",
+					"nl": "Parkeerplaats Nr 1 voor exposanten"
 				},
 				"description": {
 					"fr": "Parking en prairie",
@@ -102,41 +235,41 @@
 				}
 			},
 			{
-				"id": "274ca7cb-2c3f-426d-adae-6587dec809bf",
+				"id": "b28e25fa-48a8-4910-b62d-ed6639e86a88",
 				"title": {
-					"fr": "Parking PMR",
-					"en": "Disabled Parking",
-					"nl": "Parkeerplaats voor mindervaliden"
+					"fr": "Parking N°7 pour Exposants",
+					"en": "Parking N° 7 for Exhibitors",
+					"nl": "Parkeerplaats Nr 7 voor exposanten"
 				},
 				"description": {
-					"fr": "Parking pavé gratuit exclusif PMR",
-					"en": "Exclusive free paved parking for people with reduced mobility",
-					"nl": "Gratis gepaveerde parkeerplaats exclusief voor mindervaliden"
+					"fr": "Parking en prairie",
+					"en": "Grass car park",
+					"nl": "Parkeren op een grasveld"
 				},
 				"icon": "local_parking",
 				"color": "",
 				"coordinates": {
-					"latitude": 50.548206438299864,
-					"longitude": 3.500292152166367
+					"latitude": 50.55167325669001,
+					"longitude": 3.494888210543823
 				}
 			},
 			{
-				"id": "92143f1c-67f1-4bde-893e-c4a2fae87b86",
+				"id": "00d1b98b-7f2c-407a-91c7-fcfc0df25140",
 				"title": {
-					"fr": "Parking Motos",
-					"en": "Motorcycle parking",
-					"nl": "Motorparkeerplaats"
+					"fr": "Parking N°4 pour Visiteurs PMR",
+					"en": "Parking N° 7 for PRM Visitors",
+					"nl": "Parkeerplaats Nr 7 voor PBM bezoekers"
 				},
 				"description": {
-					"fr": "Sur la place de Maubray",
-					"en": "On Maubray Square",
-					"nl": "Op het plein van Maubray"
+					"fr": "Parking en prairie et en épi sur Grand Route N503",
+					"en": "Meadow and groyne parking on Grand Route N503 ",
+					"nl": "Weide- en kribparkeergelegenheid op Grand Route N503 "
 				},
-				"icon": "motorcycle",
+				"icon": "accessible",
 				"color": "",
 				"coordinates": {
-					"latitude": 50.54603660033172,
-					"longitude": 3.4955502674123116
+					"latitude": 50.54583745901011,
+					"longitude": 3.494019991551763
 				}
 			}
 		]
@@ -145,31 +278,107 @@
 		"id": "68765355-a3ce-4f2a-857a-d3e489d03fe9",
 		"displayOrder": 300,
 		"title": {
-			"fr": "Buvette",
-			"en": "Refreshment bar",
-			"nl": "Bar"
+			"fr": "Buvettes",
+			"en": "Refreshment bars",
+			"nl": "Buvetten"
 		},
 		"icon": "local_drink",
 		"color": "#ba68c8",
 		"displayInListView": true,
 		"pointsOfInterests": [
 			{
-				"id": "96240931-3639-48d3-90ce-54f288c5c53e",
+				"id": "d394da32-b0eb-4fec-9e66-b1b8389a41e0",
 				"title": {
-					"fr": "Chapiteau central de L'AMI MAUBRAY asbl",
-					"en": "Chapiteau central de L'AMI MAUBRAY asbl",
-					"nl": "Chapiteau central de L'AMI MAUBRAY asbl"
+					"fr": "Buvette des Scouts de Saint-Brice",
+					"en": "Saint-Brice Scouts refreshment bar ",
+					"nl": "Saint-Brice Scouts verfrissingsbar "
 				},
 				"description": {
-					"fr": "Bar central (DiÔle), petits déjeuners",
-					"en": "Central bar (DiÔle), breakfasts",
-					"nl": "Centrale bar (DiÔle), ontbijt"
+					"fr": "Boissons et gaufres",
+					"en": "Drinks and waffles ",
+					"nl": "Drankjes en wafels "
 				},
 				"icon": "festival",
 				"color": "",
 				"coordinates": {
-					"latitude": 50.55137467265225,
-					"longitude": 3.502063915425274
+					"latitude": 50.55147179303439,
+					"longitude": 3.510051339163694
+				}
+			},
+			{
+				"id": "4dbec729-341b-44a7-9ace-0ed976935b43",
+				"title": {
+					"fr": "Buvette des Scouts Pionniers de Vezon",
+					"en": "Bar  pioneer Scouts of Vezon ",
+					"nl": "Bar  pioniersverkenners van Vezon "
+				},
+				"description": {
+					"fr": "Boissons et saucisses",
+					"en": "Drinks and sausages ",
+					"nl": "Drankjes en worstjes "
+				},
+				"icon": "festival",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.54917270961016,
+					"longitude": 3.497678729130028
+				}
+			},
+			{
+				"id": "96240931-3639-48d3-90ce-54f288c5c53e",
+				"title": {
+					"fr": "Chapiteau central de L'AMI MAUBRAY asbl",
+					"en": "Central tent of L'AMI MAUBRAY asbl",
+					"nl": "Centraal chapiteau van L'AMI MAUBRAY asbl"
+				},
+				"description": {
+					"fr": "Bar central (DiÔle), petits déjeuners, Foodtrucks",
+					"en": "Central bar (DiÔle), breakfasts,  Foodtrucks",
+					"nl": "Centraal bar (DiÔle), ontbijt,  Foodtrucks"
+				},
+				"icon": "festival",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55132764893131,
+					"longitude": 3.5022158334550695
+				}
+			},
+			{
+				"id": "7b3f3b85-1a2d-4188-9388-91d277bb5ba3",
+				"title": {
+					"fr": "Chapiteau des Scouts Eclaireurs de Vezon",
+					"en": "Scouts Eclaireurs de Vezon Big Top",
+					"nl": "Scoutstent van de Verkenners van Vezon"
+				},
+				"description": {
+					"fr": "Boissons et pains-saucisse au BBQ",
+					"en": "Drinks and BBQ sausage breads",
+					"nl": "Dranken en BBQ worstbrood "
+				},
+				"icon": "festival",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.550708109407324,
+					"longitude": 3.5062928168096663
+				}
+			},
+			{
+				"id": "f8f08427-fe32-4db7-bb14-39977dc75854",
+				"title": {
+					"fr": "Chapiteau de l'Amicale des Pompiers",
+					"en": "Firefighters' Association Tent",
+					"nl": "Tent van de Brandweervriendenvereniging"
+				},
+				"description": {
+					"fr": "Bar, croques, hot-dogs, Moinette",
+					"en": "Bar, Moinette, croques, hot-dogs, Moinette",
+					"nl": "Bar, Moinette, croques, hotdogs, Moinette"
+				},
+				"icon": "festival",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55244257821573,
+					"longitude": 3.5008807126981583
 				}
 			}
 		]
@@ -187,30 +396,258 @@
 		"displayInListView": true,
 		"pointsOfInterests": [
 			{
-				"id": "246a3fd1-57b0-4d2d-9d9a-2456d70bf1a8",
+				"id": "a408a75f-ea3c-4bd5-8529-9900707448a0",
 				"title": {
-					"fr": "CREP'MICH",
-					"en": "CREP'MICH",
-					"nl": "CREP'MICH"
+					"fr": "Lucas Churros (Alexandre François)",
+					"en": "Lucas Churros (Alexandre François)",
+					"nl": "Lucas Churros (Alexandre François)"
 				},
 				"description": {
-					"fr": "crêpes, gaufres liégeoises, glaces à l'italienne, boissons soft",
-					"en": "crepes, Liège waffles, soft serve ice cream, soft drinks",
-					"nl": "pannenkoeken, Luikse wafels, softijs, frisdranken"
+					"fr": "Churros, granita,...",
+					"en": "Churros, granita,...",
+					"nl": "Churros, granita,..."
 				},
 				"icon": "cookie",
 				"color": "",
 				"coordinates": {
-					"latitude": 50.550966967671435,
-					"longitude": 3.50837323027097
+					"latitude": 50.551223980203986,
+					"longitude": 3.50476574449163
+				}
+			},
+			{
+				"id": "698c44ba-1a90-46a3-88c5-e6329179be6b",
+				"title": {
+					"fr": "Glaces italiennes et Granita (Lydia Olivier)",
+					"en": "Glaces italiennes et Granita (Lydia Olivier)",
+					"nl": "Glaces italiennes et Granita (Lydia Olivier)"
+				},
+				"description": {
+					"fr": "Granita, glaces italiennes",
+					"en": "Granita, Italian ice cream ",
+					"nl": "Granita, Italiaans ijs "
+				},
+				"icon": "icecream",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.551287822437736,
+					"longitude": 3.5010852040932154
+				}
+			},
+			{
+				"id": "a4d3425e-b934-440a-9a6b-7f15bdc88218",
+				"title": {
+					"fr": "La Chariotte à Desserts (Marie Meurisse)",
+					"en": "La Chariotte à Desserts (Marie Meurisse)",
+					"nl": "La Chariotte à Desserts (Marie Meurisse)"
+				},
+				"description": {
+					"fr": "Gaufres et glaces artisanales",
+					"en": "Artisanal waffles and ice creams ",
+					"nl": "Ambachtelijke wafels en ijsjes "
+				},
+				"icon": "icecream",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.5493533052205,
+					"longitude": 3.4977330093913537
+				}
+			},
+			{
+				"id": "27391d12-738b-4a88-83e4-98bafd14a5b0",
+				"title": {
+					"fr": "100% Beef (Pierre Munafo)",
+					"en": "100% Beef (Pierre Munafo)",
+					"nl": "100% Beef (Pierre Munafo)"
+				},
+				"description": {
+					"fr": "produits de friterie, 100% pur boeuf",
+					"en": "chip shop products, 100% pure beef ",
+					"nl": "frituurproducten, 100% puur rundvlees "
+				},
+				"icon": "fastfood",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.54855488051834,
+					"longitude": 3.497255904403636
+				}
+			},
+			{
+				"id": "1c34409f-c44c-4bd9-8557-21723b104e4c",
+				"title": {
+					"fr": "Pittas Papous (Sandro Munafo)",
+					"en": "Pittas Papous (Sandro Munafo)",
+					"nl": "Pittas Papous (Sandro Munafo)"
+				},
+				"description": {
+					"fr": "Pittas, Kebab...",
+					"en": "Pittas, Kebab...",
+					"nl": "Pittas, Kebab..."
+				},
+				"icon": "kebab_dining",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.5523902809793,
+					"longitude": 3.5005577931008163
+				}
+			},
+			{
+				"id": "db0d0d5e-3227-4d49-8f0c-a35c4111681b",
+				"title": {
+					"fr": "Del Piazza (Jonathan Masure)",
+					"en": "Del Piazza (Jonathan Masure)",
+					"nl": "Del Piazza (Jonathan Masure)"
+				},
+				"description": {
+					"fr": "Pizza",
+					"en": "Pizza",
+					"nl": "Pizza"
+				},
+				"icon": "local_pizza",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55118808179392,
+					"longitude": 3.502842268637117
+				}
+			},
+			{
+				"id": "246a3fd1-57b0-4d2d-9d9a-2456d70bf1a8",
+				"title": {
+					"fr": "Food Punks (Pierrick Duquesne)",
+					"en": "Food Punks (Pierrick Duquesne)",
+					"nl": "Food Punks (Pierrick Duquesne)"
+				},
+				"description": {
+					"fr": "spécialités italiennes, pâtes... boissons softs,...",
+					"en": "italian specialties, pasta... soft drinks,... ",
+					"nl": "italiaanse specialiteiten, pasta... frisdranken,... "
+				},
+				"icon": "dinner_dining",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.550940353978596,
+					"longitude": 3.5083809557618966
+				}
+			},
+			{
+				"id": "1902e9e1-dafe-417e-a356-172951adb3e9",
+				"title": {
+					"fr": "Pain Saucisses (Isabelle Dubois)",
+					"en": "Bread Sausages (Isabelle Dubois) ",
+					"nl": "Broodworstjes (Isabelle Dubois) "
+				},
+				"description": {
+					"fr": "Pain Saucisses, boudins...",
+					"en": "Bread Sausages, blood sausages... ",
+					"nl": "Broodworsten, bloedworsten... "
+				},
+				"icon": "lunch_dining",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.551928181865875,
+					"longitude": 3.50227800253939
+				}
+			},
+			{
+				"id": "d73a7c99-da61-4a0e-9f75-c309e60ceb9a",
+				"title": {
+					"fr": "Frit'House'L Truck (Sébastien Verdi)",
+					"en": "Frit'House'L Truck (Sébastien Verdi)",
+					"nl": "Frit'House'L Truck (Sébastien Verdi)"
+				},
+				"description": {
+					"fr": "produits de friterie",
+					"en": "chip shop products",
+					"nl": "chipshop producten"
+				},
+				"icon": "fastfood",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.551297942835866,
+					"longitude": 3.5027181447443927
+				}
+			},
+			{
+				"id": "38f99609-457f-4918-be06-3317e830d84e",
+				"title": {
+					"fr": "Lucas Churros Junior (Alexandre François)",
+					"en": "Lucas Churros Junior (Alexandre François)",
+					"nl": "Lucas Churros Junior (Alexandre François)"
+				},
+				"description": {
+					"fr": "Churros, granita,...",
+					"en": "Churros, granita,...",
+					"nl": "Churros, granita,..."
+				},
+				"icon": "cookie",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55073838496442,
+					"longitude": 3.497247095140357
+				}
+			},
+			{
+				"id": "5d55c0a1-97ef-406f-88f3-70f244a52d33",
+				"title": {
+					"fr": "JFC Event Sucré (Jean-François Carton)",
+					"en": "JFC Event Sweet  (Jean-François Carton)",
+					"nl": "JFC Event Sweet  (Jean-François Carton)"
+				},
+				"description": {
+					"fr": "Spécialités sucrées, crèpes,... boissons softs,...",
+					"en": "Sweet specialties, crepes,... soft drinks,... ",
+					"nl": "Lieve specialiteiten, pannenkoeken,... frisdranken,... "
+				},
+				"icon": "cookie",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55240242457183,
+					"longitude": 3.5118182392194397
+				}
+			},
+			{
+				"id": "d2a8f4d7-e9ad-4d64-a96e-4c3882205b01",
+				"title": {
+					"fr": "Barbes à Papa (Guillaume Restivo)",
+					"en": "Cotton Candy  (Guillaume Restivo)",
+					"nl": "Barbes à Papa (Guillaume Restivo)"
+				},
+				"description": {
+					"fr": "Barbes à Papa",
+					"en": "Cotton Candy ",
+					"nl": "Cotton Candy "
+				},
+				"icon": "cloud",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.551119701100234,
+					"longitude": 3.504328955303491
+				}
+			},
+			{
+				"id": "5ebca73c-dc1c-4ab6-8493-ba42afeefb72",
+				"title": {
+					"fr": "Vanille & Chocolat (Pascal Comblé)",
+					"en": "Vanille & Chocolat (Pascal Comblé)",
+					"nl": "Vanille & Chocolat (Pascal Comblé)"
+				},
+				"description": {
+					"fr": "Gaufres et crèmes glacées",
+					"en": "Waffles and ice creams ",
+					"nl": "Wafels en ijsjes "
+				},
+				"icon": "icecream",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55234118865366,
+					"longitude": 3.5004449701090277
 				}
 			},
 			{
 				"id": "63d09dc3-4dce-4003-833b-977eb11896fc",
 				"title": {
-					"fr": "JFC Event",
-					"en": "JFC Event",
-					"nl": "JFC Event"
+					"fr": "JFC Event BBQ (Jean-François Carton)",
+					"en": "JFC Event BBQ (Jean-François Carton)",
+					"nl": "JFC Event BBQ (Jean-François Carton)"
 				},
 				"description": {
 					"fr": "Pain-saucisse au BBQ",
@@ -220,8 +657,84 @@
 				"icon": "outdoor_grill",
 				"color": "",
 				"coordinates": {
-					"latitude": 50.55072744714081,
-					"longitude": 3.4970617622321774
+					"latitude": 50.55233886743936,
+					"longitude": 3.5117608014647677
+				}
+			},
+			{
+				"id": "acc3269f-4b46-4af5-9eff-fd5e2ca6cac3",
+				"title": {
+					"fr": "Friterie de l'Eglise (Christophe Eeckout)",
+					"en": "Friterie de l'Eglise (Christophe Eeckout)",
+					"nl": "Friterie de l'Eglise (Christophe Eeckout)"
+				},
+				"description": {
+					"fr": "produits de friterie",
+					"en": "chip shop products ",
+					"nl": "chipshop producten "
+				},
+				"icon": "fastfood",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55150906395299,
+					"longitude": 3.510259671697478
+				}
+			},
+			{
+				"id": "0da2d7e9-8170-4843-a36f-da3af944557a",
+				"title": {
+					"fr": "Royal Foodtruck (Guillaume Olivier)",
+					"en": "Royal Foodtruck (Guillaume Olivier)",
+					"nl": "Royal Foodtruck (Guillaume Olivier)"
+				},
+				"description": {
+					"fr": "produits de friterie",
+					"en": "chip shop products ",
+					"nl": "chipshop producten "
+				},
+				"icon": "fastfood",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.549393189171305,
+					"longitude": 3.4977932593500154
+				}
+			},
+			{
+				"id": "f4f0aea5-6756-44f8-a415-b35225066408",
+				"title": {
+					"fr": "Les Gourmets du Bois (Alexandre Dubois)",
+					"en": "Les Gourmets du Bois (Alexandre Dubois)",
+					"nl": "Les Gourmets du Bois (Alexandre Dubois)"
+				},
+				"description": {
+					"fr": "Produits du Nord, tarte au Maroille",
+					"en": "Northern products, Maroille tart ",
+					"nl": "Noordelijke producten, Maroille taart "
+				},
+				"icon": "outdoor_grill",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55126873537853,
+					"longitude": 3.501879451227317
+				}
+			},
+			{
+				"id": "c39dcb70-b4b0-4686-914e-bd019bda1b3f",
+				"title": {
+					"fr": "L'Ame Burger (Emerance Bossut)",
+					"en": "L'Ame Burger (Emerance Bossut)",
+					"nl": "L'Ame Burger (Emerance Bossut)"
+				},
+				"description": {
+					"fr": "produits de friterie, burger maison...",
+					"en": "chip shop products, homemade burger... ",
+					"nl": "chipshop producten, zelfgemaakte burger... "
+				},
+				"icon": "fastfood",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.5513565128418,
+					"longitude": 3.5020398977658123
 				}
 			}
 		]
@@ -239,41 +752,169 @@
 		"displayInListView": false,
 		"pointsOfInterests": [
 			{
-				"id": "61e99278-6062-4143-b849-3b9f0d69844d",
+				"id": "0017d5f4-b713-4e49-aafe-eae2139df132",
 				"title": {
-					"fr": "Toilettes",
-					"en": "Toilets",
-					"nl": "Toiletten"
+					"fr": "Espace à langer bébé",
+					"en": "Baby changing station ",
+					"nl": "Babywisselstation "
 				},
 				"description": {
-					"fr": "Batterie de 3 WC chimiques, personnel de maintenance",
-					"en": "3 chemical toilet batteries, maintenance staff",
-					"nl": "3 chemische toiletten, onderhoudspersoneel"
+					"fr": "Change pour bébé à l'abri",
+					"en": "Change for baby under cover ",
+					"nl": "Veranderen voor baby onder dekking "
+				},
+				"icon": "baby_changing_station",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55119646222076,
+					"longitude": 3.5044590235189292
+				}
+			},
+			{
+				"id": "b9d5db25-d4ab-48fc-bb66-b068dc171db6",
+				"title": {
+					"fr": "Toilettes Eclaireurs de Vezon",
+					"en": "Vezon Scout Toilets",
+					"nl": "Toiletten Verkenners van Vezon"
+				},
+				"description": {
+					"fr": "WC chimiques entretenux par les Scouts de Saint-Piat : 50 cents",
+					"en": "Chemical toilets maintained by the Scouts of Saint-Piat: 50 cents",
+					"nl": "Chemische WC's onderhouden door de Scouts van Saint-Piat: 50 cent"
 				},
 				"icon": "wc",
 				"color": "",
 				"coordinates": {
-					"latitude": 50.552356311527355,
-					"longitude": 3.501216798588876
+					"latitude": 50.55060371352694,
+					"longitude": 3.50624473545413
+				}
+			},
+			{
+				"id": "2e0b6948-acc4-4c2c-b2e7-484af14780f7",
+				"title": {
+					"fr": "Toilettes Scouts de Saint Brice",
+					"en": "Saint Brice Scout Toilets",
+					"nl": "Toiletten Verkenners van Saint Brice"
+				},
+				"description": {
+					"fr": "WC chimiques entretenux par les Scouts de Saint-Piat : 50 cents pour leur propre profit",
+					"en": "Chemical toilets maintained by the Scouts of Saint-Piat: 50 cents for their own profit ",
+					"nl": "Chemische WC's onderhouden door de Scouts van Saint-Piat: 50 cent voor eigen winst "
+				},
+				"icon": "wc",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.551654210182846,
+					"longitude": 3.5107352154098863
 				}
 			},
 			{
 				"id": "fa75e5ee-e178-4ea7-b902-dc2616e95d96",
 				"title": {
-					"fr": "Toilettes",
-					"en": "Toilets",
-					"nl": "Toiletten"
+					"fr": "Toilettes Scouts Pionniers de Vezon",
+					"en": "Toilets Scouts Pioneers of Vezon ",
+					"nl": "Toiletten Scouts Pioniers van Vezon "
 				},
 				"description": {
-					"fr": "Batterie de 5 WC chimiques, personnel de maintenance",
-					"en": "5 chemical toilet batteries, maintenance staff",
-					"nl": "5 chemische toiletten, onderhoudspersoneel"
+					"fr": "Batterie de 5 WC chimiques, gérés par les Scouts de Saint-Piat 50 cents pour leur propre profit",
+					"en": "Battery of 5 chemical toilets, managed by the Scouts of Saint-Piat 50 cents for their own profit ",
+					"nl": "Batterij van 5 chemische toiletten, beheerd door de Scouts van Saint-Piat 50 cent voor eigen winst "
 				},
 				"icon": "wc",
 				"color": "",
 				"coordinates": {
-					"latitude": 50.548263244279845,
-					"longitude": 3.4966117347256365
+					"latitude": 50.54929973538115,
+					"longitude": 3.4974183308569233
+				}
+			},
+			{
+				"id": "61e99278-6062-4143-b849-3b9f0d69844d",
+				"title": {
+					"fr": "Toilettes du chapiteau central",
+					"en": "Toilets in the central marquee ",
+					"nl": "Toiletten in de centrale feesttent "
+				},
+				"description": {
+					"fr": "Batterie de 5 WC chimiques+PMR, gérés par les Scouts de Saint-Piat 50 cents pour leur propre profit",
+					"en": "Battery of 5 chemical toilets+PRM, managed by the Scouts of Saint-Piat 50 cents for their own profit ",
+					"nl": "Batterij van 5 chemische toiletten+PBM, beheerd door de Scouts van Saint-Piat 50 cent voor eigen winst "
+				},
+				"icon": "wc",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55144493749437,
+					"longitude": 3.5019195261401053
+				}
+			},
+			{
+				"id": "eb2ea8ad-3295-4567-a851-77d674a7627f",
+				"title": {
+					"fr": "Toilettes Chemin de l'Attre",
+					"en": "Chemin de l'Attre Toilets",
+					"nl": "Toiletten Chemin de l'Attre"
+				},
+				"description": {
+					"fr": "Batterie de 3 WC chimiques, gérés par les Scouts de Saint-Piat 50 cents pour leur propre profit",
+					"en": "Battery of 3 chemical toilets, managed by the Scouts of Saint-Piat 50 cents for their own profit ",
+					"nl": "Batterij van 3 chemische toiletten, beheerd door de Scouts van Saint-Piat 50 cent voor eigen winst "
+				},
+				"icon": "wc",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55073538755562,
+					"longitude": 3.4969516118386905
+				}
+			},
+			{
+				"id": "3026a0cc-eb0a-40e0-ad93-3443bd4848bc",
+				"title": {
+					"fr": "Toilettes Amicale des Pompiers",
+					"en": "Firefighters' Association Toilets",
+					"nl": "Brandweervereniging Toiletten"
+				},
+				"description": {
+					"fr": "Batterie de 3 WC chimiques, gérés par les Scouts de Saint-Piat 50 cents pour leur propre profit",
+					"en": "Battery of 3 chemical toilets, managed by the Scouts of Saint-Piat 50 cents for their own profit ",
+					"nl": "Batterij van 3 chemische toiletten, beheerd door de Scouts van Saint-Piat 50 cent voor eigen winst "
+				},
+				"icon": "wc",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.552337963169045,
+					"longitude": 3.5012552170851405
+				}
+			}
+		]
+	},
+	{
+		"id": "cabde1ac-6e75-484d-8877-9486719940b9",
+		"displayOrder": 600,
+		"title": {
+			"fr": "Info",
+			"en": "Info",
+			"nl": "Info"
+		},
+		"icon": "info",
+		"color": "#4dd0e1",
+		"displayInListView": false,
+		"pointsOfInterests": [
+			{
+				"id": "aa428697-c10a-4cb0-aecd-4a2c04d2f129",
+				"title": {
+					"fr": "Point Wifi gratuit",
+					"en": "Free Wi-Fi hotspot",
+					"nl": "Gratis wifi-hotspot"
+				},
+				"description": {
+					"fr": "SSID : Brocante_Free_WIFI",
+					"en": "SSID : Brocante_Free_WIFI",
+					"nl": "SSID : Brocante_Free_WIFI"
+				},
+				"icon": "wifi",
+				"color": "#d81b60",
+				"coordinates": {
+					"latitude": 50.551326226402075,
+					"longitude": 3.5028633590621627
 				}
 			}
 		]
@@ -290,6 +931,44 @@
 		"color": "#ff7043",
 		"displayInListView": false,
 		"pointsOfInterests": [
+			{
+				"id": "3753a029-4da5-48be-8142-ab76bea93888",
+				"title": {
+					"fr": "Basècles Street Band - 11h00-15h00",
+					"en": "Basècles Street Band - 11h00-15h00",
+					"nl": "Basècles Street Band - 11h00-15h00"
+				},
+				"description": {
+					"fr": "déambule de l'entré B à l'entrée A entre 11h00 et 15h00",
+					"en": "walk from entrance B to entrance A between 11:00 a.m. and 3:00 p.m.",
+					"nl": "wandelt tussen 11.00 en 15.00 uur van ingang B naar ingang A"
+				},
+				"icon": "music_note",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.54984904699404,
+					"longitude": 3.498888729426786
+				}
+			},
+			{
+				"id": "2c5b1329-ef86-4ea3-9d10-2500048ce6a7",
+				"title": {
+					"fr": "Palette Artistique",
+					"en": "Artistic Palette ",
+					"nl": "Palette Artistique"
+				},
+				"description": {
+					"fr": "Grimages et maquillages gratuit pour les enfants",
+					"en": "Free face painting and makeup for children ",
+					"nl": "Gratis schminken en make-up voor kinderen "
+				},
+				"icon": "brush",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55101605945788,
+					"longitude": 3.5044141020300406
+				}
+			},
 			{
 				"id": "7230e76d-9d7c-42b6-9969-a2316234ed09",
 				"title": {
@@ -312,20 +991,77 @@
 			{
 				"id": "be78d227-7733-4f49-9e8e-b510535abd36",
 				"title": {
-					"fr": "Sant Jordi's Band - 13h30-17h30",
-					"en": "Sant Jordi's Band - 13h30-17h30",
-					"nl": "Sant Jordi's Band - 13h30-17h30"
+					"fr": "Zikadonf - 13h30-16h30",
+					"en": "Zikadonf - 13h30-16h30",
+					"nl": "Zikadonf - 13h30-16h30"
 				},
 				"description": {
-					"fr": "déambule de l'entré B à l'entrée A entre 13h30 et 17h30",
-					"en": "walk from entrance B to entrance A between 1:30 p.m. and 5:30 p.m.",
-					"nl": "wandelt tussen 13.30 en 17.30 uur van ingang B naar ingang A"
+					"fr": "déambule de l'entré B à l'entrée A entre 13h30 et 16h30",
+					"en": "walk from entrance B to entrance A between 1:30 p.m. and 4:30 p.m.",
+					"nl": "wandelt tussen 13.30 en 16.30 uur van ingang B naar ingang A"
 				},
 				"icon": "music_note",
 				"color": "",
 				"coordinates": {
-					"latitude": 50.54805134193972,
-					"longitude": 3.496586680412293
+					"latitude": 50.548025006050246,
+					"longitude": 3.4965664107568992
+				}
+			},
+			{
+				"id": "2de8f379-c62d-44c5-a7cc-c2a122641d47",
+				"title": {
+					"fr": "LocaParty - Chateaux gonflables & Lego géants",
+					"en": "LocaParty - Giant inflatable & Lego castles ",
+					"nl": "LocaParty - Reuze opblaasbare & Lego kastelen "
+				},
+				"description": {
+					"fr": "Chateaux gonflables & Lego géants sous la surveillance des parents dasn la plaine de jeux",
+					"en": "Giant inflatable & Lego castles under the supervision of parents in the playground ",
+					"nl": "Reuze opblaasbare & Lego kastelen onder toezicht van ouders in de speeltuin "
+				},
+				"icon": "castle",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55091462254041,
+					"longitude": 3.5048537651116622
+				}
+			},
+			{
+				"id": "db2667c1-0c1b-4fe3-a312-aa949110e58c",
+				"title": {
+					"fr": "Le Palais Magique",
+					"en": "The Magic Palace ",
+					"nl": "Het Magische Paleis "
+				},
+				"description": {
+					"fr": "Pour les petits, un carousel magique",
+					"en": "For little ones, a magical carousel ",
+					"nl": "Voor de kleintjes een magische carrousel "
+				},
+				"icon": "attractions",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55128751556462,
+					"longitude": 3.504576606182695
+				}
+			},
+			{
+				"id": "42646a66-bf39-4fe9-8f67-644b79249e7a",
+				"title": {
+					"fr": "Eliens Show - Le Clown géant",
+					"en": "Eliens Show - The Giant Clown ",
+					"nl": "Eliens Show - De gigantische clown "
+				},
+				"description": {
+					"fr": "Déambule à travers les rue pour le plaisir des enfants",
+					"en": "Stroll through the streets for the pleasure of children ",
+					"nl": "Wandel door de straten voor het plezier van kinderen "
+				},
+				"icon": "sports_handball",
+				"color": "",
+				"coordinates": {
+					"latitude": 50.55187694713674,
+					"longitude": 3.5026706359119246
 				}
 			}
 		]
@@ -357,8 +1093,8 @@
 				"icon": "medical_services",
 				"color": "",
 				"coordinates": {
-					"latitude": 50.55119717349019,
-					"longitude": 3.504743445335628
+					"latitude": 50.551121927516476,
+					"longitude": 3.5048663851186617
 				}
 			}
 		]
@@ -376,25 +1112,6 @@
 		"displayInListView": false,
 		"pointsOfInterests": [
 			{
-				"id": "69e421e0-befc-433f-9211-6ff609d4ca15",
-				"title": {
-					"fr": "Sortie bleue",
-					"en": "Blue exit",
-					"nl": "Blauwe uitgang"
-				},
-				"description": {
-					"fr": "Les exposants en zone bleue doivent emprunter cette rue",
-					"en": "Exhibitors in the blue zone must use this street.",
-					"nl": "Exposanten in de blauwe zone moeten deze straat nemen."
-				},
-				"icon": "directions_car",
-				"color": "#01b0f1",
-				"coordinates": {
-					"latitude": 50.54877060504886,
-					"longitude": 3.499467936543535
-				}
-			},
-			{
 				"id": "ef09a4f5-e15f-4f09-914a-549875a0b21b",
 				"title": {
 					"fr": "Sortie verte",
@@ -409,8 +1126,8 @@
 				"icon": "directions_car",
 				"color": "#02af50",
 				"coordinates": {
-					"latitude": 50.551088790136895,
-					"longitude": 3.49549381875872
+					"latitude": 50.551583452226566,
+					"longitude": 3.4933869962703716
 				}
 			},
 			{
@@ -428,14 +1145,14 @@
 				"icon": "directions_car",
 				"color": "#996533",
 				"coordinates": {
-					"latitude": 50.55018515038294,
-					"longitude": 3.503552377223969
+					"latitude": 50.54774191589872,
+					"longitude": 3.502902260801673
 				}
 			},
 			{
 				"id": "176342fc-4f12-44e5-bff0-54456aa5da45",
 				"title": {
-					"fr": "Sortie noir",
+					"fr": "Sortie noire",
 					"en": "Black exit",
 					"nl": "Zwarte uitgang"
 				},
@@ -447,8 +1164,27 @@
 				"icon": "directions_car",
 				"color": "#000",
 				"coordinates": {
-					"latitude": 50.5522149056894,
-					"longitude": 3.5115212202072144
+					"latitude": 50.55586347361333,
+					"longitude": 3.5046064853668217
+				}
+			},
+			{
+				"id": "69e421e0-befc-433f-9211-6ff609d4ca15",
+				"title": {
+					"fr": "Sortie bleue",
+					"en": "Blue exit",
+					"nl": "Blauwe uitgang"
+				},
+				"description": {
+					"fr": "Les exposants en zone bleue doivent emprunter cette rue",
+					"en": "Exhibitors in the blue zone must use this street.",
+					"nl": "Exposanten in de blauwe zone moeten deze straat nemen."
+				},
+				"icon": "directions_car",
+				"color": "#01b0f1",
+				"coordinates": {
+					"latitude": 50.54726505300263,
+					"longitude": 3.502004174310858
 				}
 			},
 			{
@@ -466,8 +1202,8 @@
 				"icon": "directions_car",
 				"color": "#fe66cb",
 				"coordinates": {
-					"latitude": 50.553933657559746,
-					"longitude": 3.497206340114763
+					"latitude": 50.556033880905886,
+					"longitude": 3.492064476013184
 				}
 			}
 		]
