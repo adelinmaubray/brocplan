@@ -45,7 +45,9 @@ class HttpUtils {
           spot: Spot.fromJson(jsonDecode(body)),
         );
       }
-    } on TimeoutException catch (_) {
+    } on Exception catch (_) {
+      // timeout, DNS failure, TLS handshake error (e.g. an intercepted or
+      // mismatched certificate)... treat all of them as "no connection"
       return (noInternetConnection: true, spot: null);
     }
   }
@@ -83,7 +85,10 @@ class HttpUtils {
       } else {
         return _getEmbeddedCategories();
       }
-    } on TimeoutException catch (_) {
+    } on Exception catch (_) {
+      // timeout, DNS failure, TLS handshake error (e.g. an intercepted or
+      // mismatched certificate)... fall back to the cached/embedded categories
+      // instead of blocking the app on an error screen
       return _getEmbeddedCategories();
     }
   }
