@@ -1,4 +1,5 @@
 import 'package:brocplan/brocplan_app.dart';
+import 'package:brocplan/models/category.dart';
 import 'package:brocplan/utils/http_utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,12 +11,34 @@ void main() {
   runApp(const Brocplan());
 }
 
-class Brocplan extends StatelessWidget {
+class Brocplan extends StatefulWidget {
   const Brocplan({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  State<Brocplan> createState() => _BrocplanState();
+}
+
+class _BrocplanState extends State<Brocplan> {
+  // Startup only reads local data (cache, then bundled asset) so the first
+  // frame never waits for the backend. BrocplanApp refreshes from the server
+  // once it is displayed.
+  late Future<List<Category>> _categories;
+
+  @override
+  void initState() {
+    super.initState();
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+    _categories = HttpUtils.getCachedCategories();
+  }
+
+  void _retry() {
+    setState(() {
+      _categories = HttpUtils.getCachedCategories();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Brocplan',
@@ -35,26 +58,58 @@ class Brocplan extends StatelessWidget {
         dividerTheme: const DividerThemeData(color: Colors.transparent),
         fontFamily: 'BalooChettan2',
       ),
-      home: FutureBuilder<CategoriesResult>(
-        future: HttpUtils.getCategories(),
+      home: FutureBuilder<List<Category>>(
+        future: _categories,
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+          if (snapshot.hasError) {
+            return _StartupError(onRetry: _retry);
+          }
+          final categories = snapshot.data;
+          if (categories == null) {
             return Container(
               color: BrocplanColor.light,
               child: const Center(
                 child: CircularProgressIndicator(color: BrocplanColor.primary),
               ),
             );
-          } else if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
-          } else {
-            final data = snapshot.data!;
-            return BrocplanApp(
-              noInternetConnection: data.noInternetConnection,
-              allCategories: data.categories,
-            );
           }
+          return BrocplanApp(allCategories: categories);
         },
+      ),
+    );
+  }
+}
+
+class _StartupError extends StatelessWidget {
+  final VoidCallback onRetry;
+
+  const _StartupError({required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final localization = AppLocalizations.of(context);
+    return Container(
+      color: BrocplanColor.light,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                localization?.startup_error ?? 'Startup error',
+                textAlign: TextAlign.center,
+              ),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: BrocplanColor.primary,
+              ),
+              onPressed: onRetry,
+              child: Text(localization?.startup_error_retry ?? 'Retry'),
+            ),
+          ],
+        ),
       ),
     );
   }

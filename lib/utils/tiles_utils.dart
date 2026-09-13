@@ -1,11 +1,10 @@
+import 'package:brocplan/config/backend_config.dart';
 import 'package:brocplan/models/map_type.dart';
 
 String getTilesUrlTemplate(MapType mapType) {
   switch (mapType) {
     case MapType.normal:
-      return 'https://event.is-very-good.org/brocvation/osm-tiles/tile/{z}/{x}/{y}.png';
-    // return 'https://tile.openstreetmap.be/osmbe/{z}/{x}/{y}.png';
-    // return 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+      return BackendConfig.osmTileUrlTemplate;
     case MapType.satellite:
       return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   }
