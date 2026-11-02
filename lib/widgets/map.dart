@@ -42,9 +42,9 @@ class MapWidget extends StatefulWidget {
 
 class MapState extends State<MapWidget> {
   // initial map state
-  static const _initialZoom = 13.0;
-  static const _maxZoom = 19.0;
   static const _minZoom = 14.0;
+  static const _maxZoom = 22.0;
+  static const _markerZoom = 19.0; // zoom used when centering on a marker / my location
 
   // map controller
   final _mapController = MapController();
@@ -74,7 +74,7 @@ class MapState extends State<MapWidget> {
   void initState() {
     super.initState();
     _currentCenter = _initialCenter;
-    _currentZoom = _initialZoom;
+    _currentZoom = _minZoom;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -100,7 +100,7 @@ class MapState extends State<MapWidget> {
         mapController: _mapController,
         options: MapOptions(
           initialCenter: _initialCenter,
-          initialZoom: _initialZoom,
+          initialZoom: _minZoom,
           minZoom: _minZoom,
           maxZoom: _maxZoom,
           onTap: (_, _) => _popupController.hideAllPopups(),
@@ -109,6 +109,9 @@ class MapState extends State<MapWidget> {
         children: [
           TileLayer(
             urlTemplate: getTilesUrlTemplate(mapType),
+            tileDimension: getTileDimension(mapType),
+            zoomOffset: getZoomOffset(mapType),
+            maxNativeZoom: getMaxNativeZoom(mapType),
             tileProvider: NetworkTileProvider(
               cachingProvider: BuiltInMapCachingProvider.getOrCreateInstance(),
             ),
@@ -228,7 +231,7 @@ class MapState extends State<MapWidget> {
                         currentLocation.latitude,
                         currentLocation.longitude,
                       ),
-                      19,
+                      _markerZoom,
                     );
                   }
                 },
@@ -245,7 +248,7 @@ class MapState extends State<MapWidget> {
     );
   }
 
-  selectMarker(Markable markable, {double zoom = _maxZoom}) {
+  selectMarker(Markable markable, {double zoom = _markerZoom}) {
     final selectedMarker = allMarkers
         .where((marker) => marker.key == markable.id)
         .toList();
