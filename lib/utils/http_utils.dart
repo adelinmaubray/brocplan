@@ -64,11 +64,14 @@ class HttpUtils {
       return (status: _statusForException(e), spot: null);
     }
 
-    if (response.statusCode == 404 || response.body.isEmpty) {
+    if (response.statusCode == 404) {
       return (status: FetchStatus.online, spot: null);
     }
     if (response.statusCode != 200) {
       return (status: FetchStatus.serverError, spot: null);
+    }
+    if (response.body.isEmpty) {
+      return (status: FetchStatus.online, spot: null);
     }
 
     try {

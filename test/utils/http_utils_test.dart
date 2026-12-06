@@ -238,6 +238,15 @@ void main() {
       expect(result.spot, isNull);
     });
 
+    test('empty 500 → serverError', () async {
+      HttpUtils.client = clientReturning(500, '');
+
+      final result = await HttpUtils.getSpot('A12');
+
+      expect(result.status, FetchStatus.serverError);
+      expect(result.spot, isNull);
+    });
+
     test('200 with non-JSON body → serverError', () async {
       HttpUtils.client = clientReturning(200, '<html>login</html>');
 

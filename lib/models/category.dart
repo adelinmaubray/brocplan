@@ -21,6 +21,22 @@ class Category {
     required this.pointsOfInterests,
   });
 
+  static List<Category> preserveMapVisibility(
+    Iterable<Category> refreshedCategories,
+    Iterable<Category> currentCategories,
+  ) {
+    final visibilityById = {
+      for (final category in currentCategories)
+        category.id: category.displayOnMap,
+    };
+
+    return refreshedCategories.map((category) {
+      category.displayOnMap =
+          visibilityById[category.id] ?? category.displayOnMap;
+      return category;
+    }).toList();
+  }
+
   factory Category.fromJson(Map<String, dynamic> json) {
     return Category(
       id: json['id'],

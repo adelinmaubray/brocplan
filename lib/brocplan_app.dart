@@ -92,9 +92,15 @@ class BrocplanAppState extends State<BrocplanApp>
     if (!mounted) return;
 
     if (result.status == FetchStatus.online) {
+      final refreshedCategories = Category.preserveMapVisibility(
+        result.categories,
+        allCategories,
+      );
       setState(() {
-        allCategories = result.categories;
-        categories = result.categories;
+        allCategories = refreshedCategories;
+        categories = refreshedCategories
+            .where((category) => category.displayOnMap)
+            .toList();
       });
     } else {
       snackBarUtils.openSnackBar(_statusMessage(result.status));
@@ -488,9 +494,15 @@ class BrocplanAppState extends State<BrocplanApp>
     if (!mounted) return;
 
     if (result.status == FetchStatus.online) {
+      final refreshedCategories = Category.preserveMapVisibility(
+        result.categories,
+        allCategories,
+      );
       setState(() {
-        allCategories = result.categories;
-        categories = result.categories;
+        allCategories = refreshedCategories;
+        categories = refreshedCategories
+            .where((category) => category.displayOnMap)
+            .toList();
       });
       snackBarUtils.openSnackBar(
         AppLocalizations.of(context)?.poi_refreshed,
