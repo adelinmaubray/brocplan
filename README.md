@@ -4,8 +4,8 @@ The map application for the Brocante du Marais
 
 ## Technologies
 
-- Flutter 3.38.3
-- Gradle 8.14.2
+- Flutter 3.50.2
+- Gradle 9.5.0 (Android Gradle Plugin 9.3.1, Kotlin 2.4.20)
 
 ## Build
 

@@ -1,6 +1,6 @@
 import 'package:brocplan/models/point_of_interest.dart';
 import 'package:brocplan/widgets/subwidgets/popup_pointer.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../constants/colors.dart';
 

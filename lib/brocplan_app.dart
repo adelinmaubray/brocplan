@@ -7,10 +7,10 @@ import 'package:brocplan/utils/location_utils.dart';
 import 'package:brocplan/utils/snackbar_utils.dart';
 import 'package:brocplan/utils/tiles_utils.dart';
 import 'package:brocplan/widgets/subwidgets/list_tile_utils.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
@@ -356,7 +356,7 @@ class BrocplanAppState extends State<BrocplanApp>
       // should dialog be dismissed when tapped outside
       barrierLabel: "Modal",
       // label for barrier
-      pageBuilder: (_, __, ___) => Scaffold(
+      pageBuilder: (_, _, _) => Scaffold(
         appBar: AppBar(
           backgroundColor: BrocplanColor.light,
           centerTitle: true,
