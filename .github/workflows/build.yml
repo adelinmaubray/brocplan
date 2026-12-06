@@ -5,6 +5,10 @@ on:
         branches:
             - develop
 
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
 jobs:
     # Same tests as on every other branch, defined once in test.yml.
     test:
