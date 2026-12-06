@@ -5,6 +5,18 @@
 	<uses-permission android:name="android.permission.INTERNET"/>
 	<uses-permission android:name="android.permission.VIBRATE"/>
 	
+	<!-- Map apps discoverable by map_launcher (keep in sync with contact.dart) -->
+	<queries>
+		<package android:name="com.google.android.apps.maps"/>
+		<package android:name="com.waze"/>
+		<package android:name="com.here.app.maps"/>
+		<package android:name="com.tomtom.gplay.navapp"/>
+		<package android:name="net.osmand"/>
+		<package android:name="net.osmand.plus"/>
+		<package android:name="com.mapswithme.maps.pro"/>
+		<package android:name="com.citymapper.app.release"/>
+	</queries>
+	
 	<application
 		android:label="Brocplan"
 		android:name="${applicationName}"

@@ -81,7 +81,7 @@ class HttpUtils {
 
         return (noInternetConnection: false, categories: categories);
       } else {
-        return _getEmbeddedCategories();
+        return await _getEmbeddedCategories();
       }
     } on TimeoutException catch (_) {
       return _getEmbeddedCategories();

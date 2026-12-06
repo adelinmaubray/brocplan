@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mailto/mailto.dart';
 import 'package:map_launcher/map_launcher.dart';
@@ -12,6 +11,21 @@ import 'package:url_launcher/url_launcher_string.dart';
 import '../constants/colors.dart';
 import '../l10n/intl.dart';
 import '../utils/snackbar_utils.dart';
+
+/// Map apps offered in the "directions" picker. Keep in sync with the
+/// Android `<queries>` in AndroidManifest.xml and the iOS
+/// `LSApplicationQueriesSchemes` in Info.plist.
+const _supportedMapApps = <MapApp>[
+  MapApp.apple,
+  MapApp.google,
+  MapApp.waze,
+  MapApp.here,
+  MapApp.tomtomgo,
+  MapApp.osmand,
+  MapApp.osmandplus,
+  MapApp.mapswithme,
+  MapApp.citymapper,
+];
 
 class ContactWidget extends StatelessWidget {
   const ContactWidget({super.key});
@@ -47,15 +61,17 @@ class ContactWidget extends StatelessWidget {
 
     mapTo() async {
       HapticFeedback.lightImpact();
-      final coords = Coords(50.551497, 3.502374);
-      const title = "Maubray";
-      const zoom = 15;
+      // Directions (not marker): Waze and Citymapper only support navigation
+      // to coordinates, so a marker request would hide them from the list.
+      final directions = MapLauncher.directions(
+        LocationCoords(50.551497, 3.502374, title: "Maubray"),
+      );
 
       showModalBottomSheet(
         context: context,
         builder: (context) {
           return FutureBuilder(
-            future: MapLauncher.installedMaps,
+            future: directions.getSupportedMaps(_supportedMapApps),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
@@ -65,7 +81,7 @@ class ContactWidget extends StatelessWidget {
                 return const Center(child: Text("No maps available"));
               }
 
-              final availableMaps = snapshot.data!;
+              final availableMaps = snapshot.data!.where((app) => app.isInstalled);
 
               return SafeArea(
                 child: SingleChildScrollView(
@@ -73,14 +89,10 @@ class ContactWidget extends StatelessWidget {
                     children: [
                       for (var map in availableMaps)
                         ListTile(
-                          onTap: () => map.showMarker(
-                            coords: coords,
-                            title: title,
-                            zoom: zoom,
-                          ),
-                          title: Text(map.mapName),
-                          leading: SvgPicture.asset(
-                            map.icon,
+                          onTap: () => map.show(),
+                          title: Text(map.name),
+                          leading: Image.memory(
+                            map.iconBytes,
                             height: 30,
                             width: 30,
                           ),
@@ -198,12 +210,12 @@ class ContactWidget extends StatelessWidget {
                 getIconButton(constraints, Icons.web, webTo),
                 getIconButton(
                   constraints,
-                  FontAwesomeIcons.instagram,
+                  FontAwesomeIcons.instagram.data,
                   launchInstagram,
                 ),
                 getIconButton(
                   constraints,
-                  FontAwesomeIcons.facebookF,
+                  FontAwesomeIcons.facebookF.data,
                   launchFacebook,
                 ),
               ],

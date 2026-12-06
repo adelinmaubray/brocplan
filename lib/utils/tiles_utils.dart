@@ -4,6 +4,7 @@ String getTilesUrlTemplate(MapType mapType) {
   switch (mapType) {
     case MapType.normal:
       return 'https://event.is-very-good.org/brocvation/osm-tiles/tile/{z}/{x}/{y}.png';
+      // return 'https://event.is-very-good.org/acceptance/osm-tiles/tile/{z}/{x}/{y}.png';
     // return 'https://tile.openstreetmap.be/osmbe/{z}/{x}/{y}.png';
     // return 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
     case MapType.satellite:

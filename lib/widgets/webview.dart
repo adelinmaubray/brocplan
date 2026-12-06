@@ -43,8 +43,9 @@ class WebviewState extends State<WebviewWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: handleBackButton,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: handleBackButton,
       child: Padding(
         padding: EdgeInsets.only(top: MediaQuery.of(context).viewPadding.top),
         child: Stack(
@@ -62,8 +63,8 @@ class WebviewState extends State<WebviewWidget> {
     );
   }
 
-  Future<bool> handleBackButton() {
+  void handleBackButton(bool didPop, Object? result) {
+    if (didPop) return;
     controller.goBack();
-    return Future.value(false);
   }
 }

@@ -10,7 +10,7 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             -   name: Checkout Repository
-                uses: actions/checkout@v4
+                uses: actions/checkout@v7
             
             -   name: Setup
                 uses: ./.github/flutter-setup
@@ -51,7 +51,7 @@ jobs:
         runs-on: macos-latest
         steps:
             -   name: Checkout Repository
-                uses: actions/checkout@v4
+                uses: actions/checkout@v7
             
             -   name: Setup
                 uses: ./.github/flutter-setup
