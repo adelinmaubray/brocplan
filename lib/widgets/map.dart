@@ -43,7 +43,6 @@ class MapWidget extends StatefulWidget {
 class MapState extends State<MapWidget> {
   // initial map state
   static const _minZoom = 14.0;
-  static const _maxZoom = 22.0;
   static const _markerZoom = 19.0; // zoom used when centering on a marker / my location
 
   // map controller
@@ -84,6 +83,22 @@ class MapState extends State<MapWidget> {
   }
 
   @override
+  void didUpdateWidget(covariant MapWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // Let the new MapOptions apply before moving the camera. Recheck the zoom
+    // afterward in case it changed while the callback was waiting.
+    if (oldWidget.mapType != widget.mapType &&
+        _currentZoom > widget.mapType.maxZoom) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _currentZoom > widget.mapType.maxZoom) {
+          _mapController.move(_currentCenter, widget.mapType.maxZoom);
+        }
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final mapType = widget.mapType;
     final categories = widget.categories;
@@ -102,7 +117,7 @@ class MapState extends State<MapWidget> {
           initialCenter: _initialCenter,
           initialZoom: _minZoom,
           minZoom: _minZoom,
-          maxZoom: _maxZoom,
+          maxZoom: mapType.maxZoom,
           onTap: (_, _) => _popupController.hideAllPopups(),
           onPositionChanged: _handlePositionChanged,
         ),
@@ -248,7 +263,7 @@ class MapState extends State<MapWidget> {
     );
   }
 
-  selectMarker(Markable markable, {double zoom = _markerZoom}) {
+  void selectMarker(Markable markable, {double zoom = _markerZoom}) {
     final selectedMarker = allMarkers
         .where((marker) => marker.key == markable.id)
         .toList();
@@ -257,7 +272,7 @@ class MapState extends State<MapWidget> {
     _getRouteFromOSRM(selectedMarker[0].point);
   }
 
-  unselectMarker() {
+  void unselectMarker() {
     _popupController.hideAllPopups();
   }
 
@@ -342,7 +357,7 @@ class MapState extends State<MapWidget> {
 
     setState(() {
       _displayNorthUpButton = camera.rotation != 0;
-      _displayZoomInButton = _currentZoom != _maxZoom;
+      _displayZoomInButton = _currentZoom < widget.mapType.maxZoom;
       _displayZoomOutButton = _currentZoom != _minZoom;
     });
   }
