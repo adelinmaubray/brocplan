@@ -42,10 +42,5 @@ double getZoomOffset(MapType mapType) {
 
 // clamped before zoomOffset is applied → own server is asked for z ≤ 20
 int getMaxNativeZoom(MapType mapType) {
-  switch (mapType) {
-    case MapType.normal:
-      return 22;
-    case MapType.satellite:
-      return 19;
-  }
+  return mapType.maxZoom.toInt();
 }
