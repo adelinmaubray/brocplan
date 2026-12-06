@@ -41,9 +41,9 @@ class MapWidget extends StatefulWidget {
 
 class MapState extends State<MapWidget> {
   // initial map state
-  static const _initialZoom = 13.0;
-  static const _maxZoom = 19.0;
   static const _minZoom = 14.0;
+  static const _markerZoom =
+      19.0; // zoom used when centering on a marker / my location
 
   // map controller
   final _mapController = MapController();
@@ -74,13 +74,35 @@ class MapState extends State<MapWidget> {
   bool _tileErrorReported = false;
 
   // Utils
-  SnackBarUtils get snackBarUtils => SnackBarUtils(context);
+  late SnackBarUtils snackBarUtils;
 
   @override
   void initState() {
     super.initState();
     _currentCenter = _initialCenter;
-    _currentZoom = _initialZoom;
+    _currentZoom = _minZoom;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        snackBarUtils = SnackBarUtils(context);
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant MapWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    // Let the new MapOptions apply before moving the camera. Recheck the zoom
+    // afterward in case it changed while the callback was waiting.
+    if (oldWidget.mapType != widget.mapType &&
+        _currentZoom > widget.mapType.maxZoom) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _currentZoom > widget.mapType.maxZoom) {
+          _mapController.move(_currentCenter, widget.mapType.maxZoom);
+        }
+      });
+    }
   }
 
   @override
@@ -100,9 +122,9 @@ class MapState extends State<MapWidget> {
         mapController: _mapController,
         options: MapOptions(
           initialCenter: _initialCenter,
-          initialZoom: _initialZoom,
+          initialZoom: _minZoom,
           minZoom: _minZoom,
-          maxZoom: _maxZoom,
+          maxZoom: mapType.maxZoom,
           onTap: (_, _) => _popupController.hideAllPopups(),
           onPositionChanged: _handlePositionChanged,
         ),
@@ -110,6 +132,9 @@ class MapState extends State<MapWidget> {
           TileLayer(
             urlTemplate: getTilesUrlTemplate(mapType),
             userAgentPackageName: 'be.ami.maubray.brocantedumarais',
+            tileDimension: getTileDimension(mapType),
+            zoomOffset: getZoomOffset(mapType),
+            maxNativeZoom: getMaxNativeZoom(mapType),
             tileProvider: NetworkTileProvider(
               cachingProvider: BuiltInMapCachingProvider.getOrCreateInstance(),
             ),
@@ -142,7 +167,7 @@ class MapState extends State<MapWidget> {
               popupDisplayOptions: PopupDisplayOptions(
                 builder: (BuildContext context, Marker marker) {
                   final selectedPoi = pois.firstWhereOrNull(
-                        (poi) => poi.id == marker.key,
+                    (poi) => poi.id == marker.key,
                   );
 
                   if (selectedPoi != null) {
@@ -155,7 +180,7 @@ class MapState extends State<MapWidget> {
                   final selectedPersonalMarker = personalMarkers
                       .firstWhereOrNull(
                         (personalMarker) => personalMarker.id == marker.key,
-                  );
+                      );
                   return MarkerPopup(
                     text: selectedPersonalMarker?.title,
                     distance: routeDistance,
@@ -173,44 +198,44 @@ class MapState extends State<MapWidget> {
                 children: [
                   ?_displayZoomInButton
                       ? FloatingActionButton(
-                    backgroundColor: BrocplanColor.light,
-                    onPressed: () {
-                      _currentZoom += 1;
-                      _mapController.move(_currentCenter, _currentZoom);
-                    },
-                    child: const Icon(
-                      Icons.add,
-                      color: BrocplanColor.primary,
-                    ),
-                  )
+                          backgroundColor: BrocplanColor.light,
+                          onPressed: () {
+                            _currentZoom += 1;
+                            _mapController.move(_currentCenter, _currentZoom);
+                          },
+                          child: const Icon(
+                            Icons.add,
+                            color: BrocplanColor.primary,
+                          ),
+                        )
                       : null,
                   ?_displayZoomOutButton
                       ? FloatingActionButton(
-                    backgroundColor: BrocplanColor.light,
-                    onPressed: () {
-                      _currentZoom -= 1;
-                      _mapController.move(_currentCenter, _currentZoom);
-                    },
-                    child: const Icon(
-                      Icons.remove,
-                      color: BrocplanColor.primary,
-                    ),
-                  )
+                          backgroundColor: BrocplanColor.light,
+                          onPressed: () {
+                            _currentZoom -= 1;
+                            _mapController.move(_currentCenter, _currentZoom);
+                          },
+                          child: const Icon(
+                            Icons.remove,
+                            color: BrocplanColor.primary,
+                          ),
+                        )
                       : null,
                   ?_displayNorthUpButton
                       ? FloatingActionButton(
-                    backgroundColor: BrocplanColor.light,
-                    onPressed: () {
-                      _mapController.rotate(0);
-                      setState(() {
-                        _displayNorthUpButton = false;
-                      });
-                    },
-                    child: const Icon(
-                      Icons.explore,
-                      color: BrocplanColor.primary,
-                    ),
-                  )
+                          backgroundColor: BrocplanColor.light,
+                          onPressed: () {
+                            _mapController.rotate(0);
+                            setState(() {
+                              _displayNorthUpButton = false;
+                            });
+                          },
+                          child: const Icon(
+                            Icons.explore,
+                            color: BrocplanColor.primary,
+                          ),
+                        )
                       : null,
                 ],
               ),
@@ -224,13 +249,13 @@ class MapState extends State<MapWidget> {
                 onPressed: () async {
                   if (await LocationUtils.askForLocationPermission(context)) {
                     final currentLocation =
-                    await Geolocator.getCurrentPosition();
+                        await Geolocator.getCurrentPosition();
                     _mapController.move(
                       LatLng(
                         currentLocation.latitude,
                         currentLocation.longitude,
                       ),
-                      19,
+                      _markerZoom,
                     );
                   }
                 },
@@ -247,7 +272,7 @@ class MapState extends State<MapWidget> {
     );
   }
 
-  selectMarker(Markable markable, {double zoom = _maxZoom}) {
+  void selectMarker(Markable markable, {double zoom = _markerZoom}) {
     final selectedMarker = allMarkers
         .where((marker) => marker.key == markable.id)
         .toList();
@@ -256,7 +281,7 @@ class MapState extends State<MapWidget> {
     _getRouteFromOSRM(selectedMarker[0].point);
   }
 
-  unselectMarker() {
+  void unselectMarker() {
     _popupController.hideAllPopups();
   }
 
@@ -316,9 +341,11 @@ class MapState extends State<MapWidget> {
     return allMarkers;
   }
 
-  void _handleMarkerTap(PopupSpec popupSpec,
-      PopupState popupState,
-      PopupController popupController,) {
+  void _handleMarkerTap(
+    PopupSpec popupSpec,
+    PopupState popupState,
+    PopupController popupController,
+  ) {
     HapticFeedback.lightImpact();
 
     setState(() {
@@ -341,7 +368,7 @@ class MapState extends State<MapWidget> {
 
     setState(() {
       _displayNorthUpButton = camera.rotation != 0;
-      _displayZoomInButton = _currentZoom != _maxZoom;
+      _displayZoomInButton = _currentZoom < widget.mapType.maxZoom;
       _displayZoomOutButton = _currentZoom != _minZoom;
     });
   }
@@ -397,8 +424,6 @@ class MapState extends State<MapWidget> {
   void _handleTileError(TileImage tile, Object error, StackTrace? stackTrace) {
     if (_tileErrorReported || !mounted) return;
     _tileErrorReported = true;
-    snackBarUtils.openSnackBar(
-      AppLocalizations.of(context)?.tiles_unavailable,
-    );
+    snackBarUtils.openSnackBar(AppLocalizations.of(context)?.tiles_unavailable);
   }
 }
