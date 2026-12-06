@@ -1,7 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class DividerUtils {
-  static getDrawerDivider() {
+  static Widget getDrawerDivider() {
     return const Divider(
       color: Colors.grey,
       thickness: 1.25,

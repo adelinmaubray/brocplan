@@ -6,13 +6,13 @@ import 'package:brocplan/models/personal_marker.dart';
 import 'package:brocplan/utils/http_utils.dart';
 import 'package:brocplan/widgets/subwidgets/marker_popup.dart';
 import 'package:collection/collection.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
 import 'package:flutter_map_marker_popup/flutter_map_marker_popup.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/brocplan_icon.dart';
 import '../models/map_type.dart';

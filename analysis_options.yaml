@@ -13,6 +13,7 @@ analyzer:
       - android/**
       - ios/**
       - web/**
+      - lib/l10n/**
 include: package:flutter_lints/flutter.yaml
 
 linter:

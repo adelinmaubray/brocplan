@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../l10n/intl.dart';
 import 'snackbar_utils.dart';

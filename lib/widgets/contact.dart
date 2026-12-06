@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mailto/mailto.dart';
 import 'package:map_launcher/map_launcher.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
@@ -226,7 +226,7 @@ class ContactWidget extends StatelessWidget {
     );
   }
 
-  static getIconButton(
+  static Widget getIconButton(
     BoxConstraints constraints,
     IconData icon,
     VoidCallback onPressedAction,

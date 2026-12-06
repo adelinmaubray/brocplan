@@ -1,8 +1,8 @@
 import 'package:brocplan/brocplan_app.dart';
 import 'package:brocplan/models/category.dart';
 import 'package:brocplan/utils/http_utils.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'constants/colors.dart';
 import 'l10n/intl.dart';
@@ -42,7 +42,12 @@ class _BrocplanState extends State<Brocplan> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Brocplan',
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // not AppLocalizations.localizationsDelegates: the generated list still
+      // uses the deprecated flutter_localizations Material delegates
+      localizationsDelegates: [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       theme: ThemeData(
         useMaterial3: true,

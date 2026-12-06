@@ -1,6 +1,6 @@
 import 'package:brocplan/models/brocplan_icon.dart';
 import 'package:brocplan/models/category.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../constants/colors.dart';
 
@@ -21,7 +21,7 @@ List<ListTile> getDrawerCategories(
       .toList();
 }
 
-getDrawerListTile({
+ListTile getDrawerListTile({
   required String text,
   required GestureTapCallback onTapFunction,
   Icon? icon,
