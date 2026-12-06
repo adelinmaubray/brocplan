@@ -1,0 +1,99 @@
+Handshake error
+
+The real mechanism is on the server. When a client connects without SNI, or with an SNI the server does not recognise, IIS falls back to a self-signed certificate:                                                                                                                                                                                        subject=CN=WINSRV.LAM.lan                                                                                                                                                issuer=CN=WINSRV.LAM.lan                                                                                                                                                                                                                                                                                                                          Any device that reaches your server that way gets exactly the error in your screenshot, because Dart verifies the hostname against that fallback certificate.
+
+Why only some devices hit it. Your domain is on a threat filter list. Quad9 returns NXDOMAIN with the "Filtered" extended error for both event.is-very-good.org and the parent domain, while Google, Cloudflare, and other resolvers answer normally. Security features on the phone or the mobile network that intercept flagged domains and present a block page would also produce a certificate for a different hostname, hence the same error. I cannot verify what the affected phones see, so to confirm, open the API URL in Chrome on one of them and inspect which certificate it shows.
+
+Server-side fixes, which are yours to make:
+
+1. Set the Let's Encrypt certificate as the default HTTPS binding in IIS, so clients without matching SNI still get a valid certificate.
+2. Request delisting of the domain from Quad9 and similar filters, or move the API to a domain with a clean reputation. A self-hosted server on a residential IP with a dynamic-looking hostname is what tends to trigger those lists.
+
+
+=========================================================================================================
+
+
+What SNI is?
+
+When a phone opens an HTTPS connection, the very first thing that happens is the TLS handshake: the phone says hello, the server hands over its certificate, and the phone checks that the certificate is trusted and that its name matches the host the app asked for. This happens before any HTTP request, so the server does not yet know which URL, path, or Host header the client wants.
+
+That is a problem for a server that hosts several websites on one IP address, which is your case: one Windows machine, one public IP, several names such as WINSRV.LAM.lan internally and event.is-very-good.org publicly. Each name has its own certificate, and the server must pick one before it has seen any request.
+
+Server Name Indication solves this. It is a small field in the client's opening "hello" message that says, in plain text, "I intend to talk to event.is-very-good.org". The server reads it, looks up the matching binding, and presents the right certificate. If the field is missing, or names something the server does not know, IIS falls back to its default binding. On your server that default is the self-signed WINSRV.LAM.lan certificate, so the phone receives a certificate for the wrong name and reports "Hostname mismatch".
+
+
+=========================================================================================================
+
+What Quad9 is?
+
+Quad9 is one of those public resolvers, run by a Swiss non-profit and reachable at the address 9.9.9.9, hence the name. Its distinguishing feature is filtering: it merges threat feeds from around twenty security companies, and when a domain appears on one of them, Quad9 refuses to answer. Instead of the IP address, the client receives "this domain does not exist", with a small extended error flag that says the answer was filtered rather than genuinely missing. That flag is what I saw when I queried your domain through Quad9, and it was absent when I asked Quad9's unfiltered sister address 9.9.9.10, which returned your server's IP normally.
+
+Why it matters for your app?
+
+Quad9 itself is not what your users hit, otherwise they would see a "host lookup failed" error rather than a certificate mismatch. Its importance is as evidence. Quad9 does not build its own blocklist; it reflects what security vendors have decided about your domain. If it filters event.is-very-good.org and even the parent is-very-good.org, those same vendor lists are being consumed by other products: antivirus apps, carrier security services, corporate and school firewalls, parental control apps, and the built-in security features on some phone brands. Each of those decides independently what to do with a flagged domain. Some drop the DNS answer like Quad9. Others let the connection start and then intercept it to show a warning page, which is the behaviour that produces your "Hostname mismatch" error.
+
+Why the domain is probably listed?
+
+I cannot see the vendor's reasoning, but the pattern fits well-known heuristics. The domain name looks like the free dynamic-DNS style hostnames that malware operators favour, the server sits on a residential ISP address rather than a hosting provider, and it exposes a self-signed certificate on its default binding. Any one of these raises a score in automated reputation systems, and together they are enough for some feeds to flag the whole domain. Nothing suggests your server was actually compromised.
+
+What can be done about it?
+
+Quad9 and most vendors accept delisting requests on their websites, but each list is separate, and a domain that keeps the same characteristics tends to get re-listed. The durable fix is to serve the backend from a domain that does not trip those heuristics, on a normal hosting IP if possible. If you keep the current setup, at least fixing the default certificate binding removes one of the signals.
+  
+  
+=========================================================================================================
+
+
+What NXDOMAIN means?
+
+Every DNS answer carries a status code. NOERROR means "here is your answer". NXDOMAIN means "Non-eXistent DOMAIN": the resolver is telling the client that the name it asked for does not exist at all. It is the same answer you would get for a typo like evnt.is-very-good.org.
+
+Where WINSRV.LAM.lan comes from?
+
+IIS is the web server built into Windows Server, and your headers show it is running with Application Request Routing, the reverse-proxy module that forwards traffic to your Java backend and OSRM. When you enable HTTPS on a Windows server, the setup wizard or an administrator typically generates a certificate for the machine's own name so that HTTPS works immediately, before a real certificate is obtained. The machine's name here is WINSRV.LAM.lan, the .lan suffix marking it as an internal, non-public name that cannot be issued a public certificate anyway. This certificate has no Subject Alternative Name extension and no chain, which are the signs of a machine-generated default rather than something deliberately configured.
+
+Why it is still exposed?
+
+IIS lets you attach several HTTPS bindings to port 443. The one with the hostname event.is-very-good.org carries the Let's Encrypt certificate and is selected when the client's SNI matches. The one without a hostname, the catch-all, carries the self-signed certificate. Whoever set up the Let's Encrypt binding most likely added it next to the default rather than replacing it, so the default still answers anything that does not match. On a well-configured public server the catch-all would either use the public certificate or not exist.     
+
+=========================================================================================================
+
+
+IIS adaptation
+
+Before you start
+
+Open PowerShell as administrator and take a snapshot of the current state so you can compare afterwards and revert if needed:
+
+netsh http show sslcert
+Get-ChildItem Cert:\LocalMachine\My | Format-Table Subject, NotAfter, Thumbprint, FriendlyName
+
+The first command lists every HTTPS binding known to Windows. You should see at least two entries. One will read IP:port : 0.0.0.0:443, which is the catch-all that currently carries the WINSRV.LAM.lan certificate. Another will read Hostname:port : event.is-very-good.org:443, which carries Let's Encrypt. Each shows a Certificate Hash, a 40-character thumbprint.
+
+The second command lists the certificates installed on the machine. Find the line whose Subject is CN=event.is-very-good.org with the latest expiry, which should be 24 November 2026, and note its Thumbprint. Confirm it matches the hash of the hostname binding. This is the certificate you will assign to the catch-all. If you see several Let's Encrypt certificates, older renewals have not been cleaned up. Only use the newest. 
+
+Also note which certificate the 0.0.0.0:443 entry uses and keep the whole output somewhere. That is your rollback information.                                                                                                                                                             
+Open IIS Manager
+
+1. Open IIS Manager from the Start menu or run inetmgr.
+2. In the left tree, expand the server node, then Sites. You will see one or more sites, typically Default Web Site and possibly a dedicated site for brocvation.
+3. Select the first site, then click Bindings in the right-hand Actions pane. A list appears showing type, host name, port, and IP address for each binding.
+4. Look for a row with type https, port 443, and an empty Host Name column. That is the catch-all. It may be on Default Web Site rather than on your application's site. Check every site until you find it.
+5. Select that row and click Edit.
+6. In the dialog, leave IP address on All Unassigned, port 443, and Host name empty. Leave the Require Server Name Indication checkbox unchecked; a catch-all must not require SNI, otherwise clients without it get a connection reset.
+7. Open the SSL certificate dropdown. Certificates are listed by friendly name. Pick the Let's Encrypt one; it will contain event.is-very-good.org in its name, often prefixed by the renewal tool's tag such as [Manual] or [Certify]. Click View if you want to confirm the thumbprint against your note.
+8. Click OK. IIS Manager may warn that the certificate is already used by another binding and ask whether to proceed. Answer Yes; a certificate can serve any number of bindings.
+9. Close the Bindings dialog. No restart is required. The change applies immediately to new connections.
+
+Do not delete the catch-all binding instead of editing it. With only a hostname binding left, a client that reaches the server without a matching SNI would receive a TLS alert and a reset connection. That is still a failure, just a different message. 
+
+
+Making it survive renewal
+
+Let's Encrypt certificates expire after 90 days, so something on the server renews them, most likely win-acme, Certify The Web, or a Posh-ACME scheduled task. When it renews, it installs a new certificate with a new thumbprint and updates IIS bindings. Whether it updates the catch-all binding depends on the tool:
+
+- win-acme updates every binding that uses the previous certificate's thumbprint, so once the catch-all points at the Let's Encrypt certificate it will keep following renewals.
+- Certify The Web by default updates bindings whose hostname matches the certificate. Open the managed certificate, go to Deployment, and choose the mode that updates all bindings using the previous certificate, or add the blank hostname explicitly, so the catch-all is not skipped.
+- A custom script must be edited to re-run the netsh http add sslcert line above with the new thumbprint.
+
+The way to be sure is to force a renewal test right after the change. In win-acme that is wacs.exe --renew --force from its install folder; Certify The Web has a Test and a Request Certificate button on the managed item. Afterwards, run netsh http show sslcert again and confirm that both the hostname binding and the 0.0.0.0:443 binding show the same new hash. If they diverge, the catch-all would silently go back to serving an expired certificate around 24 November, and the same handshake error would return for the affected phones.
