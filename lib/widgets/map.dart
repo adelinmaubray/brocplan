@@ -1,5 +1,4 @@
-import 'dart:convert';
-
+import 'package:brocplan/config/backend_config.dart';
 import 'package:brocplan/constants/colors.dart';
 import 'package:brocplan/l10n/intl.dart';
 import 'package:brocplan/models/category.dart';
@@ -13,7 +12,6 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
 import 'package:flutter_map_marker_popup/flutter_map_marker_popup.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
 import '../models/brocplan_icon.dart';
@@ -21,6 +19,7 @@ import '../models/map_type.dart';
 import '../models/markable.dart';
 import '../utils/colors.utils.dart';
 import '../utils/location_utils.dart';
+import '../utils/osrm_utils.dart';
 import '../utils/snackbar_utils.dart';
 import '../utils/tiles_utils.dart';
 
@@ -43,7 +42,8 @@ class MapWidget extends StatefulWidget {
 class MapState extends State<MapWidget> {
   // initial map state
   static const _minZoom = 14.0;
-  static const _markerZoom = 19.0; // zoom used when centering on a marker / my location
+  static const _markerZoom =
+      19.0; // zoom used when centering on a marker / my location
 
   // map controller
   final _mapController = MapController();
@@ -65,6 +65,13 @@ class MapState extends State<MapWidget> {
   // route feature
   List<LatLng> routePoints = [];
   num? routeDistance;
+
+  // increments on every routing request so that a slow, stale response
+  // cannot overwrite the route of the marker tapped last
+  int _routeRequestId = 0;
+
+  // tile failures are reported once per session
+  bool _tileErrorReported = false;
 
   // Utils
   late SnackBarUtils snackBarUtils;
@@ -124,12 +131,14 @@ class MapState extends State<MapWidget> {
         children: [
           TileLayer(
             urlTemplate: getTilesUrlTemplate(mapType),
+            userAgentPackageName: 'be.ami.maubray.brocantedumarais',
             tileDimension: getTileDimension(mapType),
             zoomOffset: getZoomOffset(mapType),
             maxNativeZoom: getMaxNativeZoom(mapType),
             tileProvider: NetworkTileProvider(
               cachingProvider: BuiltInMapCachingProvider.getOrCreateInstance(),
             ),
+            errorTileCallback: _handleTileError,
           ),
           if (routePoints.isNotEmpty)
             PolylineLayer(
@@ -166,7 +175,7 @@ class MapState extends State<MapWidget> {
               popupDisplayOptions: PopupDisplayOptions(
                 builder: (BuildContext context, Marker marker) {
                   final selectedPoi = pois.firstWhereOrNull(
-                        (poi) => poi.id == marker.key,
+                    (poi) => poi.id == marker.key,
                   );
 
                   if (selectedPoi != null) {
@@ -179,7 +188,7 @@ class MapState extends State<MapWidget> {
                   final selectedPersonalMarker = personalMarkers
                       .firstWhereOrNull(
                         (personalMarker) => personalMarker.id == marker.key,
-                  );
+                      );
                   return MarkerPopup(
                     text: selectedPersonalMarker?.title,
                     distance: routeDistance,
@@ -197,44 +206,44 @@ class MapState extends State<MapWidget> {
                 children: [
                   ?_displayZoomInButton
                       ? FloatingActionButton(
-                    backgroundColor: BrocplanColor.light,
-                    onPressed: () {
-                      _currentZoom += 1;
-                      _mapController.move(_currentCenter, _currentZoom);
-                    },
-                    child: const Icon(
-                      Icons.add,
-                      color: BrocplanColor.primary,
-                    ),
-                  )
+                          backgroundColor: BrocplanColor.light,
+                          onPressed: () {
+                            _currentZoom += 1;
+                            _mapController.move(_currentCenter, _currentZoom);
+                          },
+                          child: const Icon(
+                            Icons.add,
+                            color: BrocplanColor.primary,
+                          ),
+                        )
                       : null,
                   ?_displayZoomOutButton
                       ? FloatingActionButton(
-                    backgroundColor: BrocplanColor.light,
-                    onPressed: () {
-                      _currentZoom -= 1;
-                      _mapController.move(_currentCenter, _currentZoom);
-                    },
-                    child: const Icon(
-                      Icons.remove,
-                      color: BrocplanColor.primary,
-                    ),
-                  )
+                          backgroundColor: BrocplanColor.light,
+                          onPressed: () {
+                            _currentZoom -= 1;
+                            _mapController.move(_currentCenter, _currentZoom);
+                          },
+                          child: const Icon(
+                            Icons.remove,
+                            color: BrocplanColor.primary,
+                          ),
+                        )
                       : null,
                   ?_displayNorthUpButton
                       ? FloatingActionButton(
-                    backgroundColor: BrocplanColor.light,
-                    onPressed: () {
-                      _mapController.rotate(0);
-                      setState(() {
-                        _displayNorthUpButton = false;
-                      });
-                    },
-                    child: const Icon(
-                      Icons.explore,
-                      color: BrocplanColor.primary,
-                    ),
-                  )
+                          backgroundColor: BrocplanColor.light,
+                          onPressed: () {
+                            _mapController.rotate(0);
+                            setState(() {
+                              _displayNorthUpButton = false;
+                            });
+                          },
+                          child: const Icon(
+                            Icons.explore,
+                            color: BrocplanColor.primary,
+                          ),
+                        )
                       : null,
                 ],
               ),
@@ -248,7 +257,7 @@ class MapState extends State<MapWidget> {
                 onPressed: () async {
                   if (await LocationUtils.askForLocationPermission(context)) {
                     final currentLocation =
-                    await Geolocator.getCurrentPosition();
+                        await Geolocator.getCurrentPosition();
                     _mapController.move(
                       LatLng(
                         currentLocation.latitude,
@@ -340,15 +349,17 @@ class MapState extends State<MapWidget> {
     return allMarkers;
   }
 
-  void _handleMarkerTap(PopupSpec popupSpec,
-      PopupState popupState,
-      PopupController popupController,) {
+  void _handleMarkerTap(
+    PopupSpec popupSpec,
+    PopupState popupState,
+    PopupController popupController,
+  ) {
     HapticFeedback.lightImpact();
 
-    _getRouteFromOSRM(popupSpec.markerPoint);
     setState(() {
       routeDistance = null;
     });
+    _getRouteFromOSRM(popupSpec.markerPoint);
 
     // This is the default behavior
     // found on https://github.com/rorystephenson/flutter_map_marker_popup/blob/8ebd7a9751a3b840c417d77377f84924eef968e8/lib/src/marker_tap_behavior.dart#L13
@@ -371,72 +382,56 @@ class MapState extends State<MapWidget> {
   }
 
   Future<void> _getRouteFromOSRM(LatLng destination) async {
-    if (!await HttpUtils.checkConnectivity()) {
+    final requestId = ++_routeRequestId;
+
+    if (!await HttpUtils.connectivityCheck()) {
+      if (!mounted) return;
       snackBarUtils.openSnackBar(
-        AppLocalizations
-            .of(context)
-            ?.internet_connection,
+        AppLocalizations.of(context)?.internet_connection,
       );
       return;
     }
 
+    if (!mounted) return;
     if (!await LocationUtils.askForLocationPermission(context)) {
       return;
     }
 
     final currentLocation = await Geolocator.getCurrentPosition();
+    final from = LatLng(currentLocation.latitude, currentLocation.longitude);
 
-    // OSRM public API endpoint
-    final String baseUrl =
-        'https://event.is-very-good.org/brocvation/osrm/route/v1/';
-    // final String baseUrl = 'https://routing.openstreetmap.de/routed-foot/route/v1';
-    // final String baseUrl = 'https://router.project-osrm.org/route/v1';
-    final String profile = 'foot';
-
-    // Format coordinates (note: longitude,latitude order)
-    final String coordinates =
-        '${currentLocation.longitude},${currentLocation.latitude};${destination
-        .longitude},${destination.latitude}';
-
-    // API options
-    final String options = 'overview=full&geometries=geojson';
-
-    // Request URL
-    final String url = '$baseUrl/$profile/$coordinates?$options';
-
+    OsrmRoute? route;
     try {
-      // API request
-      final response = await http.get(Uri.parse(url));
-
+      final response = await HttpUtils.client
+          .get(BackendConfig.osrmRouteUrl(from, destination))
+          .timeout(BackendConfig.routingTimeout);
       if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-
-        if (data['code'] == 'Ok') {
-          // Extract points from GeoJSON
-          final route = data['routes'][0];
-          final geometry = route['geometry'];
-          final coordinates = geometry['coordinates'] as List;
-
-          // Extract route information
-          final distance = route['distance'] as num;
-
-          // Convert to LatLng list (note: GeoJSON uses [lng, lat] format)
-          List<LatLng> points = coordinates.map((coord) {
-            return LatLng(coord[1] as double, coord[0] as double);
-          }).toList();
-
-          setState(() {
-            routePoints = points;
-            routeDistance = distance;
-          });
-        } else {
-          throw Exception('Route calculation error: ${data['message']}');
-        }
-      } else {
-        throw Exception('API response error: ${response.statusCode}');
+        route = parseOsrmRoute(response.body);
       }
     } catch (e) {
-      debugPrint('OSRM API error: $e');
+      debugPrint('OSRM request failed: $e');
     }
+
+    // another marker was tapped in the meantime: this result is obsolete
+    if (!mounted || requestId != _routeRequestId) return;
+
+    if (route == null) {
+      snackBarUtils.openSnackBar(
+        AppLocalizations.of(context)?.route_unavailable,
+        duration: 3,
+      );
+      return;
+    }
+
+    setState(() {
+      routePoints = route!.points;
+      routeDistance = route.distance;
+    });
+  }
+
+  void _handleTileError(TileImage tile, Object error, StackTrace? stackTrace) {
+    if (_tileErrorReported || !mounted) return;
+    _tileErrorReported = true;
+    snackBarUtils.openSnackBar(AppLocalizations.of(context)?.tiles_unavailable);
   }
 }

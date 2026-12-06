@@ -23,14 +23,11 @@ import 'widgets/subwidgets/divider_utils.dart';
 import 'widgets/webview.dart';
 
 class BrocplanApp extends StatefulWidget {
+  /// Categories to display immediately (cached or bundled). The server is
+  /// queried in the background once the widget is shown.
   final List<Category> allCategories;
-  final bool noInternetConnection;
 
-  const BrocplanApp({
-    super.key,
-    required this.allCategories,
-    required this.noInternetConnection,
-  });
+  const BrocplanApp({super.key, required this.allCategories});
 
   @override
   BrocplanAppState createState() => BrocplanAppState();
@@ -62,7 +59,7 @@ class BrocplanAppState extends State<BrocplanApp>
       TextEditingController();
 
   // Utils
-  late SnackBarUtils snackBarUtils;
+  SnackBarUtils get snackBarUtils => SnackBarUtils(context);
 
   // Refresh button animation
   late AnimationController _animationController;
@@ -84,17 +81,41 @@ class BrocplanAppState extends State<BrocplanApp>
       CurvedAnimation(parent: _animationController, curve: Curves.linear),
     );
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        snackBarUtils = SnackBarUtils(context);
+    _refreshCategoriesInBackground();
+  }
 
-        if (widget.noInternetConnection) {
-          snackBarUtils.openSnackBar(
-            AppLocalizations.of(context)?.internet_connection,
-          );
-        }
-      }
-    });
+  /// Startup displays cached data at once; the server is queried afterwards
+  /// and the UI updated only if it answers. Otherwise the user is told what
+  /// happened, without blocking anything.
+  Future<void> _refreshCategoriesInBackground() async {
+    final result = await HttpUtils.getCategories();
+    if (!mounted) return;
+
+    if (result.status == FetchStatus.online) {
+      final refreshedCategories = Category.preserveMapVisibility(
+        result.categories,
+        allCategories,
+      );
+      setState(() {
+        allCategories = refreshedCategories;
+        categories = refreshedCategories
+            .where((category) => category.displayOnMap)
+            .toList();
+      });
+    } else {
+      snackBarUtils.openSnackBar(_statusMessage(result.status));
+    }
+  }
+
+  String? _statusMessage(FetchStatus status) {
+    final localization = AppLocalizations.of(context);
+    return switch (status) {
+      FetchStatus.online => null,
+      FetchStatus.offline => localization?.internet_connection,
+      FetchStatus.unreachable ||
+      FetchStatus.timeout => localization?.server_unreachable,
+      FetchStatus.serverError => localization?.server_error,
+    };
   }
 
   @override
@@ -430,7 +451,10 @@ class BrocplanAppState extends State<BrocplanApp>
       return;
     }
 
-    if (await LocationUtils.askForLocationPermission(context)) {
+    final granted = await LocationUtils.askForLocationPermission(context);
+    if (!mounted) return;
+
+    if (granted) {
       _showFullScreenDialog(context);
     } else {
       snackBarUtils.openSnackBar(
@@ -465,16 +489,29 @@ class BrocplanAppState extends State<BrocplanApp>
 
   Future<void> _refreshPoi() async {
     _animationController.repeat();
-    final localization = AppLocalizations.of(context)!;
 
-    var response = await HttpUtils.getCategories();
+    final result = await HttpUtils.getCategories();
+    if (!mounted) return;
 
-    snackBarUtils.openSnackBar(localization.poi_refreshed, duration: 3);
-
-    setState(() {
-      allCategories = response.categories;
-      categories = response.categories;
-    });
+    if (result.status == FetchStatus.online) {
+      final refreshedCategories = Category.preserveMapVisibility(
+        result.categories,
+        allCategories,
+      );
+      setState(() {
+        allCategories = refreshedCategories;
+        categories = refreshedCategories
+            .where((category) => category.displayOnMap)
+            .toList();
+      });
+      snackBarUtils.openSnackBar(
+        AppLocalizations.of(context)?.poi_refreshed,
+        duration: 3,
+      );
+    } else {
+      // keep what is displayed and say why it was not refreshed
+      snackBarUtils.openSnackBar(_statusMessage(result.status));
+    }
 
     Navigator.pop(context);
     _animationController.stop();
@@ -579,11 +616,10 @@ class BrocplanAppState extends State<BrocplanApp>
     Navigator.pop(context);
 
     final response = await HttpUtils.getSpot(spotNumber);
+    if (!mounted) return;
 
-    if (response.noInternetConnection) {
-      snackBarUtils.openSnackBar(
-        AppLocalizations.of(context)?.internet_connection,
-      );
+    if (response.status != FetchStatus.online) {
+      snackBarUtils.openSnackBar(_statusMessage(response.status));
       return;
     }
 

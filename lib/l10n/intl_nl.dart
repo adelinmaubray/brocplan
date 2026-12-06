@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'intl.dart';
 
 // ignore_for_file: type=lint
@@ -89,6 +90,26 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get spot_not_found => 'Plaats niet gevonden';
+
+  @override
+  String get server_unreachable =>
+      'De server is niet bereikbaar, opgeslagen gegevens worden getoond';
+
+  @override
+  String get server_error =>
+      'De server gaf een fout terug, opgeslagen gegevens worden getoond';
+
+  @override
+  String get route_unavailable => 'Route momenteel niet beschikbaar';
+
+  @override
+  String get tiles_unavailable => 'De kaartachtergrond kan niet worden geladen';
+
+  @override
+  String get startup_error => 'De applicatie kon niet starten';
+
+  @override
+  String get startup_error_retry => 'Opnieuw proberen';
 
   @override
   String get spot => 'Plaats n°';

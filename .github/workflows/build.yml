@@ -1,13 +1,20 @@
 name: Build Brocplan with Flutter
+
 on:
     push:
         branches:
             - develop
 
 jobs:
+    # Same tests as on every other branch, defined once in test.yml.
+    test:
+        uses: ./.github/workflows/test.yml
+
+    # Release artifacts, only once the tests pass.
     build-android:
         name: Build Brocplan for Android
         runs-on: ubuntu-latest
+        needs: test
         steps:
             -   name: Checkout Repository
                 uses: actions/checkout@v7
@@ -30,7 +37,7 @@ jobs:
                 run: flutter build appbundle --obfuscate --split-debug-info=build/app/outputs/debug-info
             
             -   name: Upload App Bundle
-                uses: actions/upload-artifact@v4
+                uses: actions/upload-artifact@v7
                 with:
                     name: release-app-bundle
                     path: |
@@ -41,7 +48,7 @@ jobs:
                 run: flutter build apk
             
             -   name: Upload APK
-                uses: actions/upload-artifact@v4
+                uses: actions/upload-artifact@v7
                 with:
                     name: release-apk
                     path: build/app/outputs/apk/release/app-release.apk
@@ -49,6 +56,7 @@ jobs:
     build-ios:
         name: Build Brocplan for iOS
         runs-on: macos-latest
+        needs: test
         steps:
             -   name: Checkout Repository
                 uses: actions/checkout@v7
@@ -65,7 +73,7 @@ jobs:
                 run: flutter build ipa --obfuscate --split-debug-info=build/ios/debug-info --no-codesign
             
             -   name: Upload IPA
-                uses: actions/upload-artifact@v4
+                uses: actions/upload-artifact@v7
                 with:
                     name: release-ios
                     path: build/ios
