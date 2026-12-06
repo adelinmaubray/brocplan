@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../constants/colors.dart';
+import '../l10n/intl.dart';
+import '../utils/snackbar_utils.dart';
 
 class WebviewWidget extends StatefulWidget {
   const WebviewWidget({super.key});
@@ -35,6 +37,16 @@ class WebviewState extends State<WebviewWidget> {
               loadingPercentage = 100;
             });
           },
+          onWebResourceError: (error) {
+            // sub-resources (images, scripts) failing is not worth a message
+            if (error.isForMainFrame == false || !mounted) return;
+            setState(() {
+              loadingPercentage = 100;
+            });
+            SnackBarUtils(context).openSnackBar(
+              AppLocalizations.of(context)?.contact_web_issue,
+            );
+          },
         ),
       )
       ..loadRequest(Uri.parse('https://brocante.maubray.be/'))
@@ -45,7 +57,9 @@ class WebviewState extends State<WebviewWidget> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: handleBackButton,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) controller.goBack();
+      },
       child: Padding(
         padding: EdgeInsets.only(top: MediaQuery.of(context).viewPadding.top),
         child: Stack(
@@ -63,8 +77,4 @@ class WebviewState extends State<WebviewWidget> {
     );
   }
 
-  void handleBackButton(bool didPop, Object? result) {
-    if (didPop) return;
-    controller.goBack();
-  }
 }

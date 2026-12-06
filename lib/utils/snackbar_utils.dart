@@ -1,5 +1,5 @@
 import 'package:brocplan/constants/colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class SnackBarUtils {
@@ -7,7 +7,7 @@ class SnackBarUtils {
 
   SnackBarUtils(this._context);
 
-  openSnackBar(String? text, {duration = 5}) {
+  void openSnackBar(String? text, {int duration = 5}) {
     if (text == null) {
       return;
     }
@@ -17,6 +17,7 @@ class SnackBarUtils {
     final snackBar = SnackBar(
       content: Text(text),
       duration: Duration(seconds: duration),
+      persist: false,
       action: SnackBarAction(
         label: 'OK',
         textColor: BrocplanColor.light,
@@ -26,7 +27,7 @@ class SnackBarUtils {
     ScaffoldMessenger.of(_context).showSnackBar(snackBar);
   }
 
-  openSnackBarOpenSettings(String? text, String? settingsLabel) {
+  void openSnackBarOpenSettings(String? text, String? settingsLabel) {
     if (text == null || settingsLabel == null) {
       return;
     }
@@ -36,6 +37,7 @@ class SnackBarUtils {
     final snackBar = SnackBar(
       content: Text(text),
       duration: const Duration(seconds: 15),
+      persist: false,
       action: SnackBarAction(label: settingsLabel, onPressed: openAppSettings),
     );
     ScaffoldMessenger.of(_context).showSnackBar(snackBar);

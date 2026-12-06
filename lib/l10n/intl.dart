@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 
 import 'intl_en.dart';
 import 'intl_fr.dart';
@@ -252,6 +252,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Spot does not exist'**
   String get spot_not_found;
+
+  /// No description provided for @server_unreachable.
+  ///
+  /// In en, this message translates to:
+  /// **'The server cannot be reached, saved data is displayed'**
+  String get server_unreachable;
+
+  /// No description provided for @server_error.
+  ///
+  /// In en, this message translates to:
+  /// **'The server returned an error, saved data is displayed'**
+  String get server_error;
+
+  /// No description provided for @route_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Route unavailable at the moment'**
+  String get route_unavailable;
+
+  /// No description provided for @tiles_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The map background cannot be loaded'**
+  String get tiles_unavailable;
+
+  /// No description provided for @startup_error.
+  ///
+  /// In en, this message translates to:
+  /// **'The application could not start'**
+  String get startup_error;
+
+  /// No description provided for @startup_error_retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get startup_error_retry;
 
   /// No description provided for @spot.
   ///
