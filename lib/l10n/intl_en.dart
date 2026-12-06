@@ -1,5 +1,6 @@
 // ignore: unused_import
 import 'package:intl/intl.dart' as intl;
+
 import 'intl.dart';
 
 // ignore_for_file: type=lint
@@ -88,6 +89,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get spot_not_found => 'Spot does not exist';
+
+  @override
+  String get server_unreachable =>
+      'The server cannot be reached, saved data is displayed';
+
+  @override
+  String get server_error =>
+      'The server returned an error, saved data is displayed';
+
+  @override
+  String get route_unavailable => 'Route unavailable at the moment';
+
+  @override
+  String get tiles_unavailable => 'The map background cannot be loaded';
+
+  @override
+  String get startup_error => 'The application could not start';
+
+  @override
+  String get startup_error_retry => 'Retry';
 
   @override
   String get spot => 'Spot n°';

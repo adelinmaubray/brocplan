@@ -1,0 +1,26 @@
+name: Test Brocplan
+
+on:
+    # Every branch except develop, which runs the tests through build.yml.
+    push:
+        branches-ignore:
+            - develop
+    # Lets build.yml run this workflow as a job.
+    workflow_call:
+
+jobs:
+    test:
+        name: Analyze and test
+        runs-on: ubuntu-latest
+        steps:
+            -   name: Checkout Repository
+                uses: actions/checkout@v7
+
+            -   name: Setup
+                uses: ./.github/flutter-setup
+
+            -   name: Analyze
+                run: flutter analyze --fatal-infos
+
+            -   name: Run tests
+                run: flutter test --reporter expanded
