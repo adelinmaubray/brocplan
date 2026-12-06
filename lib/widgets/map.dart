@@ -204,32 +204,36 @@ class MapState extends State<MapWidget> {
               child: Column(
                 spacing: 10,
                 children: [
-                  ?_displayZoomInButton
-                      ? FloatingActionButton(
+                  FloatingActionButton(
                           backgroundColor: BrocplanColor.light,
-                          onPressed: () {
+                    onPressed: _displayZoomInButton
+                        ? () {
                             _currentZoom += 1;
                             _mapController.move(_currentCenter, _currentZoom);
-                          },
-                          child: const Icon(
-                            Icons.add,
-                            color: BrocplanColor.primary,
-                          ),
-                        )
-                      : null,
-                  ?_displayZoomOutButton
-                      ? FloatingActionButton(
+                          }
+                        : null,
+                    child: Icon(
+                      Icons.add,
+                      color: _displayZoomInButton
+                          ? BrocplanColor.primary
+                          : Colors.grey,
+                    ),
+                  ),
+                  FloatingActionButton(
                           backgroundColor: BrocplanColor.light,
-                          onPressed: () {
+                    onPressed: _displayZoomOutButton
+                        ? () {
                             _currentZoom -= 1;
                             _mapController.move(_currentCenter, _currentZoom);
-                          },
-                          child: const Icon(
-                            Icons.remove,
-                            color: BrocplanColor.primary,
-                          ),
-                        )
-                      : null,
+                          }
+                        : null,
+                    child: Icon(
+                      Icons.remove,
+                      color: _displayZoomOutButton
+                          ? BrocplanColor.primary
+                          : Colors.grey,
+                    ),
+                  ),
                   ?_displayNorthUpButton
                       ? FloatingActionButton(
                           backgroundColor: BrocplanColor.light,
