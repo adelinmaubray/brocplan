@@ -36,8 +36,5 @@ class BackendConfig {
     '?overview=full&geometries=geojson',
   );
 
-  static String get osmTileUrlTemplate =>
-      '$baseUrl/osm-tiles/tile/{z}/{x}/{y}.png';
-  // 'https://tile.openstreetmap.be/osmbe/{z}/{x}/{y}.png';
-  // 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+  static String get osmTileUrlTemplate => '$baseUrl/osm-tiles/tile/{z}/{x}/{y}.png';
 }
