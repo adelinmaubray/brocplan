@@ -142,6 +142,14 @@ class MapState extends State<MapWidget> {
               ],
             ),
           CurrentLocationLayer(
+            // Workaround for flutter_map_location_marker 10.4.0: the layer
+            // stores the transient PermissionRequestingException and never
+            // clears it once positions arrive, so after granting the
+            // permission on first launch the marker stays hidden behind the
+            // "Location Access Permission Requesting" debug text until the app
+            // restarts. Treat that status as handled so it is never stored.
+            errorHandler: (exception) =>
+                exception is PermissionRequestingException ? null : exception,
             style: LocationMarkerStyle(
               marker: const DefaultLocationMarker(color: BrocplanColor.primary),
               markerSize: const Size.square(18),
