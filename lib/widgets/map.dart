@@ -51,7 +51,6 @@ class MapState extends State<MapWidget> {
   final _initialCenter = LatLng(50.55082, 3.503725);
 
   // display buttons on map
-  bool _displayZoomInButton = true;
   bool _displayZoomOutButton = true;
   bool _displayNorthUpButton = false;
 
@@ -115,6 +114,7 @@ class MapState extends State<MapWidget> {
         .expand((category) => category.pointsOfInterests)
         .toList();
     final markers = _computeMarkers(categories);
+    final canZoomIn = _currentZoom < mapType.maxZoom;
 
     return PopupScope(
       popupController: _popupController,
@@ -206,7 +206,7 @@ class MapState extends State<MapWidget> {
                 children: [
                   FloatingActionButton(
                           backgroundColor: BrocplanColor.light,
-                    onPressed: _displayZoomInButton
+                    onPressed: canZoomIn
                         ? () {
                             _currentZoom += 1;
                             _mapController.move(_currentCenter, _currentZoom);
@@ -214,9 +214,7 @@ class MapState extends State<MapWidget> {
                         : null,
                     child: Icon(
                       Icons.add,
-                      color: _displayZoomInButton
-                          ? BrocplanColor.primary
-                          : Colors.grey,
+                      color: canZoomIn ? BrocplanColor.primary : Colors.grey,
                     ),
                   ),
                   FloatingActionButton(
@@ -380,7 +378,6 @@ class MapState extends State<MapWidget> {
 
     setState(() {
       _displayNorthUpButton = camera.rotation != 0;
-      _displayZoomInButton = _currentZoom < widget.mapType.maxZoom;
       _displayZoomOutButton = _currentZoom != _minZoom;
     });
   }
