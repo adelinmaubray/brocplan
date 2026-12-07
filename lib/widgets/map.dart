@@ -42,8 +42,8 @@ class MapWidget extends StatefulWidget {
 class MapState extends State<MapWidget> {
   // initial map state
   static const _minZoom = 14.0;
-  static const _markerZoom =
-      19.0; // zoom used when centering on a marker / my location
+  // zoom used when centering on a marker / my location
+  static const _markerZoom = 19.0;
 
   // map controller
   final _mapController = MapController();
@@ -130,6 +130,10 @@ class MapState extends State<MapWidget> {
         ),
         children: [
           TileLayer(
+            // Recreate the layer when the map type changes: tileDimension and
+            // zoomOffset change with it, and reusing the same layer state left
+            // the map gray until the camera was moved.
+            key: ValueKey(mapType),
             urlTemplate: getTilesUrlTemplate(mapType),
             userAgentPackageName: 'be.ami.maubray.brocantedumarais',
             tileDimension: getTileDimension(mapType),

@@ -19,7 +19,7 @@ String getTilesAttribution(MapType mapType) {
   }
 }
 
-// own OSM server renders 1024px tiles (rendered TILESIZE=1024) up to z20
+// own OSM server renders 1024px tiles (rendered TILESIZE=1024) up to z18
 int getTileDimension(MapType mapType) {
   switch (mapType) {
     case MapType.normal:
@@ -39,7 +39,6 @@ double getZoomOffset(MapType mapType) {
   }
 }
 
-// clamped before zoomOffset is applied → own server is asked for z ≤ 20
-int getMaxNativeZoom(MapType mapType) {
-  return mapType.maxZoom.toInt();
-}
+// clamped before zoomOffset is applied → own server is asked for z ≤ 18
+// (20 - 2); beyond that, tiles are overzoomed instead of requested (404)
+int getMaxNativeZoom(MapType mapType) => mapType.maxNativeZoom;
