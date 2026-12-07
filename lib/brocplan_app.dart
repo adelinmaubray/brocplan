@@ -278,7 +278,7 @@ class BrocplanAppState extends State<BrocplanApp>
                         ),
                         Flexible(
                           child: Text(
-                            getTitlesAttribution(mapType),
+                            getTilesAttribution(mapType),
                             textAlign: TextAlign.end,
                             maxLines: 2,
                           ),

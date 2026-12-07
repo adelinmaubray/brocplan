@@ -10,7 +10,7 @@ String getTilesUrlTemplate(MapType mapType) {
   }
 }
 
-String getTitlesAttribution(MapType mapType) {
+String getTilesAttribution(MapType mapType) {
   switch (mapType) {
     case MapType.normal:
       return '© OpenStreetMap contributors';
@@ -19,7 +19,7 @@ String getTitlesAttribution(MapType mapType) {
   }
 }
 
-// own OSM server renders 1024px tiles (renderd TILESIZE=1024) up to z20
+// own OSM server renders 1024px tiles (rendered TILESIZE=1024) up to z20
 int getTileDimension(MapType mapType) {
   switch (mapType) {
     case MapType.normal:
