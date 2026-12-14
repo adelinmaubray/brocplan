@@ -17,6 +17,10 @@ flutter build apk --release --no-tree-shake-icons
 
 ### iOS
 
+```shell
+flutter build ipa --obfuscate --split-debug-info=build/ios/debug-info --no-codesign	
+```
+
 ## Backend
 
 Every backend URL derives from a single base URL in `lib/config/backend_config.dart`.
