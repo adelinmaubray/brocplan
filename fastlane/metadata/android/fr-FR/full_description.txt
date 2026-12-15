@@ -1,0 +1,12 @@
+Brocplan est l'application carte de la Brocante du Marais, le marché aux puces et d'antiquités de Bruxelles.
+
+Repérez les stands et les points d'intérêt sur une carte interactive, passez de la vue standard à la vue satellite, et obtenez l'itinéraire à pied depuis votre position jusqu'au lieu que vous souhaitez visiter.
+
+Fonctionnalités :
+- Carte interactive avec les points d'intérêt du marché
+- Votre position sur la carte (avec autorisation)
+- Itinéraires à pied vers chaque stand ou point d'intérêt
+- Ouverture de n'importe quel lieu dans l'application de cartes de votre choix
+- Fonctionne hors ligne avec les données mises en cache après le premier chargement
+
+Brocplan est un logiciel libre distribué sous licence GNU GPL v3 ou ultérieure.

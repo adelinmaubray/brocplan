@@ -1,0 +1,12 @@
+Brocplan is de kaarttoepassing voor de Brocante du Marais, de antiek- en vlooienmarkt in Brussel.
+
+Vind de kramen en interessante plaatsen op een interactieve kaart, schakel tussen de standaard- en satellietweergave en krijg wandelroutes van waar je bent naar de plek die je wil bezoeken.
+
+Functies:
+- Interactieve kaart met de interessante punten van de markt
+- Je huidige locatie op de kaart (met toestemming)
+- Wandelroutes naar elke kraam of interessante plaats
+- Elke locatie openen in je favoriete kaartapp
+- Werkt offline met gecachte gegevens na het eerste laden
+
+Brocplan is vrije software, uitgebracht onder de GNU GPL v3 of later.

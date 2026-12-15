@@ -2,6 +2,11 @@
 
 The map application for the Brocante du Marais
 
+## License
+
+Brocplan is free software, released under the GNU General Public License v3.0 or later.
+See [LICENSE](LICENSE).
+
 ## Technologies
 
 - Flutter 3.50.2

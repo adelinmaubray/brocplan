@@ -1,0 +1,12 @@
+Brocplan is the map application for the Brocante du Marais, the antiques and flea market in Brussels.
+
+Find the stalls and points of interest on an interactive map, switch between the standard and satellite views, and get walking directions from where you are to the spot you want to visit.
+
+Features:
+- Interactive map with the market's points of interest
+- Your current location on the map (with permission)
+- Walking routes to any stall or point of interest
+- Open any location in your preferred map app
+- Works offline with cached data once it has been loaded
+
+Brocplan is free software licensed under the GNU GPL v3 or later.
