@@ -1,4 +1,4 @@
-Brocplan est l'application carte de la Brocante du Marais, le marché aux puces et d'antiquités de Bruxelles.
+Brocplan est l'application carte de la Brocante du Marais, le marché aux puces et d'antiquités de Maubray (Belgique).
 
 Repérez les stands et les points d'intérêt sur une carte interactive, passez de la vue standard à la vue satellite, et obtenez l'itinéraire à pied depuis votre position jusqu'au lieu que vous souhaitez visiter.
 

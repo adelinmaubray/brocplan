@@ -1,4 +1,4 @@
-Brocplan is the map application for the Brocante du Marais, the antiques and flea market in Brussels.
+Brocplan is the map application for the Brocante du Marais, the antiques and flea market in Maubray, Belgium.
 
 Find the stalls and points of interest on an interactive map, switch between the standard and satellite views, and get walking directions from where you are to the spot you want to visit.
 
