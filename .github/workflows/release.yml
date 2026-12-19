@@ -68,11 +68,21 @@ jobs:
                     export PUB_CACHE="$PWD/.pub-cache"
                     flutter config --no-analytics
                     flutter pub get --enforce-lockfile
+                    # Drop the proprietary Google Play Services location client from
+                    # geolocator_android (the platform LocationManager is used instead).
+                    # F-Droid applies the exact same patch, keep both in sync.
+                    (
+                        cd "$PUB_CACHE"/hosted/pub.dev/geolocator_android-*/android
+                        sed -i -e '/gms/d' build.gradle
+                        cd src/main/java/com/baseflow/geolocator/location
+                        rm FusedLocationClient.java
+                        sed -i -e '/if (forceAndroidLocationManager) {/,/^  }/c return new LocationManagerClient(context, locationOptions);}' -e '/isGooglePlayServicesAvailable/,/^  }/d' -e '/gms/d' GeolocationManager.java
+                    )
                     mkdir -p dist
                     for target in android-arm:armeabi-v7a android-arm64:arm64-v8a android-x64:x86_64; do
                         platform="${target%%:*}"
                         abi="${target##*:}"
-                        flutter build apk --release --split-per-abi --target-platform="$platform" --no-tree-shake-icons
+                        flutter build apk --release --split-per-abi --target-platform="$platform" --no-tree-shake-icons --no-pub
                         cp "build/app/outputs/flutter-apk/app-${abi}-release.apk" "dist/brocplan-${GITHUB_REF_NAME}-${abi}.apk"
                     done
                     ls -l dist
